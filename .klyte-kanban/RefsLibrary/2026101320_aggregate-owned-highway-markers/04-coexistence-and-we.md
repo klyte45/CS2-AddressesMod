@@ -1,13 +1,13 @@
 # Coexistence with manual markers and Write Everywhere
 
-*Pack: [00-README](00-README.md) · WE entry: [`AdrHighwayMarkerWEFn`](../../../BelzontAdr/WriteEverywhere/AdrHighwayMarkerWEFn.cs) · Non-goals: [01](01-non-goals.md)*
+*Pack: [00-README](00-README.md) · WE entry: [`AdrHighwayMarkerWEFn`](../../../BelzontAdr/WriteEverywhere/AdrHighwayMarkerWEFn.cs) · Non-goals: [01](01-non-goals.md) · Research: [08](08-spawn-secondary-and-sip.md), [09](09-settings-units-and-addresses-tab.md), [10](10-we-facing-and-density.md)*
 
 ## Coexistence matrix
 
 | Concern | Manual (today) | Generated (future product) |
 |---------|----------------|----------------------------|
 | Placement | Object tool | Reconciler only |
-| Selectable / SIP `RoadMark` | Yes | **No** |
+| Selectable / SIP `RoadMark` | Yes | **No** (`ADRNameAggregateOwnedMarker` gate) |
 | Aggregate marker buffer | No | Yes |
 | `ADRNameAggregateOwnedMarker` | Absent | Present |
 | WE resolve | `Attached` → edge → `ADRNameAggregated` → highway | Prefer **owned aggregate** link; still need `Attached` for curve/mileage-at-marker; fallback to Attached path |
@@ -35,44 +35,31 @@ Generated markers **require BelzontWE** for useful display (same as placeable ma
 
 ### Kind → layout
 
-Per `AdrAggregateMarkerKind`, settings entity stores:
+Per `AdrAggregateMarkerKind`, settings host stores:
 
 - Custom WE layout index **N** (`ADRHighwayMarkerData.displayInformation` / CUSTOM_*)
 - Two integer params (`numericCustomParam1` / `2`)
-- Spawn prefab reference
 
-Reconciler applies these to every instance of that kind (v1: mileage only). Product UX: **new Addresses settings tab** to edit defaults per kind.
+Spawn prefab is **hard-coded** `K45_ADR_HighwayMarker` in v1 ([09](09-settings-units-and-addresses-tab.md)). Reconciler applies CUSTOM_N + ints to every instance of that kind. Product UX: **new Addresses settings tab**.
 
-### Research gap — spawn archetype vs placeable prefab
+### Spawn archetype vs placeable prefab (verified — was research gap)
 
-| Field | Detail |
-|-------|--------|
-| **Unknown** | Whether reconciler should instantiate the existing placeable `K45_ADR_HighwayMarker` prefab (then stamp Secondary/owned) or a dedicated generated-only prefab that shares WE resources; required components for WE to bind layouts on procedurally created entities; interaction with `NetObject` / `AttachedObject` prefab components when not player-placed |
-| **Why it matters** | MK-04 spawn; broken WE = feature fails acceptance |
-| **Suggested next** | Trace object-tool apply path for highway marker; list runtime components; compare with `SecondaryObjectSystem` create; document minimum spawn recipe |
+Reuse **`K45_ADR_HighwayMarker`** archetype: `PrefabRef` + `Transform` + `Attached` + `ADRHighwayMarkerData` + `Secondary` + `Owner(edge)` + owned-marker. WE binds by prefab name. Full recipe: [08](08-spawn-secondary-and-sip.md).
 
-### Research gap — WE performance / staticization
+### WE performance / staticization (verified — was research gap)
 
-| Field | Detail |
-|-------|--------|
-| **Unknown** | How many generated markers per long highway are acceptable under current WE; whether planned WE “staticization” is required before citywide enable-by-default (v1 stays opt-in, which mitigates) |
-| **Why it matters** | Dogfood / acceptance; README already flags WE perf for 0.5+ marker expansion |
-| **Suggested next** | Coordinate with BelzontWE roadmap; smoke-test dense intervals after MK-04; note limits in MK-09 |
+PSL already shipped in BelzontWE. v1 stays **opt-in**; MK-09 = dense-interval **smoke**, **no numeric density cap** in docs. Facing/density notes: [10](10-we-facing-and-density.md).
 
 ## UX surfaces (product v1)
 
 | Surface | Content |
 |---------|---------|
 | Addresses SIP + Road Grouping tool options (ADR highway block) | Mileage **enable** + **interval** (integer/half, game units) beside [`HighwayAggregateSettings`](../../../_Frontends/UI/k45_adr_vuio/src/components/HighwayAggregateSettings.tsx) |
-| Addresses window — **new tab** | Per-kind defaults (layout N, two ints, prefab/settings fields); mileage row only at first |
+| Addresses window — **new root tab** | Per-kind defaults (layout N + two ints); mileage row only at first; **new binder** — [09](09-settings-units-and-addresses-tab.md) |
 | Manual marker tool / [`RoadMarkSettings`](../../../_Frontends/UI/k45_adr_vuio/src/components/RoadMarkSettings.tsx) | Unchanged |
 | Per-aggregate km/mi override | Serialized; **no UI** in v1 |
 | Generated-marker picker | **None** — [01](01-non-goals.md) |
 
-### Research gap — Addresses tab shell
+### Addresses tab shell (verified — was research gap)
 
-| Field | Detail |
-|-------|--------|
-| **Unknown** | Best existing VUIO tab pattern in Addresses settings for a new “Aggregate markers” (or similar) tab; binder surface (new controller vs extend `AdrHighwayRoutesSystem`) |
-| **Why it matters** | MK-07 sizing |
-| **Suggested next** | In-repo scan of `k45_adr_vuio` settings tabs / region highway register as template |
+New root tab on [`AdrSettingsPanel`](../../../_Frontends/UI/k45_adr_vuio/src/settings/AdrSettingsPanel.tsx); dedicated binder; **do not** extend `AdrHighwayRoutesSystem`. Details: [09](09-settings-units-and-addresses-tab.md).

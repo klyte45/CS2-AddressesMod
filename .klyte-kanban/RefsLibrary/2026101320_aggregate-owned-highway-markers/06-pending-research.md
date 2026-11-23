@@ -1,28 +1,34 @@
 # Pending research (complement this pack)
 
-*Pack: [00-README](00-README.md) · Aggregated from **Research gap** callouts in [02](02-ownership-and-nonselect.md)–[05](05-change-map-and-mk-catalog.md)*
+*Pack: [00-README](00-README.md) · Research notes: [07](07-lane-pose-and-width-apis.md)–[10](10-we-facing-and-density.md)*
 
-This batch intentionally used **shallow** depth. Items below must be researched (or spiked during early MK tasks) before or alongside the future coding sprint. Prefer kcs2m backend MCP for Game.dll and in-repo reads for ADR/VUIO — do not invent APIs.
+Original shallow draft listed PR-01…PR-10 as open. A kcs2m + in-repo research pass **closed** them into numbered notes; design docs [02](02-ownership-and-nonselect.md)–[05](05-change-map-and-mk-catalog.md) now cite verified facts instead of Research gap callouts.
 
-| ID | Topic | Why needed | Raised in | Suggested next step | Blocks |
-|----|-------|------------|-----------|---------------------|--------|
-| PR-01 | Shoulder / median lane detection on net edge prefabs | Primary lateral pose for mileage markers | [03](03-generator-framework-and-mileage.md) | `kcs2m_backend_search` for median/shoulder / `LaneFlags` / composition; sample highway vs street prefabs; write API table | MK-03 |
-| PR-02 | Half-width + 1 m fallback reliability | Fallback when no median/shoulder | [03](03-generator-framework-and-mileage.md) | Find canonical edge/prefab half-width; test one-way / asymmetric / elevated | MK-03 |
-| PR-03 | Spawn archetype vs placeable `K45_ADR_HighwayMarker` | Procedural create must get WE + attach right | [04](04-coexistence-and-we.md) | Trace object-tool apply component list; compare `SecondaryObjectSystem` create; minimum spawn recipe | MK-04 |
-| PR-04 | Kind settings entity persistence pattern | Where per-kind WE layout/ints/prefab live across saves | [03](03-generator-framework-and-mileage.md) | Audit `HighwayData` registry / `AdrModData` / similar hosts; pick one pattern | MK-01, MK-07 |
-| PR-05 | Secondary / Owner / default-tool raycast parity | Prefab-belonging road prop behavior | [02](02-ownership-and-nonselect.md) | `kcs2m_backend_search` Secondary + raycast filters; compare vanilla road sub-prop components | MK-04, MK-05 |
-| PR-06 | ADR SIP `RoadMark` classification path | Gate generated markers out of marker SIP | [02](02-ownership-and-nonselect.md) | In-repo read `AdrSelectionInfoPanelSystem`; grep `RoadMark` / `ADRHighwayMarkerData` | MK-05 |
-| PR-07 | Game distance unit (km/mi) APIs | Interval UI + override math | [03](03-generator-framework-and-mileage.md) | Grep in-repo mile/km helpers; kcs2m game settings if missing | MK-07 |
-| PR-08 | Dual/lateral WE facing | Left/right/median may need rotation or param variants | [03](03-generator-framework-and-mileage.md) | Inspect placeable marker orientation vs `Attached`; WE default layout assumptions | MK-03, MK-04 |
-| PR-09 | Addresses settings tab shell for per-kind defaults | MK-07 UX host | [04](04-coexistence-and-we.md) | Scan `k45_adr_vuio` settings tabs; highway register as template; binder surface choice | MK-07 |
-| PR-10 | WE performance / density limits | Opt-in still can spawn many markers on long routes | [04](04-coexistence-and-we.md) | Coordinate BelzontWE roadmap; dense-interval smoke after spawn works | MK-09 |
+| ID | Topic | Status | Finding note | Blocks |
+|----|-------|--------|--------------|--------|
+| PR-01 | Shoulder / median lane detection | **Closed** | [07](07-lane-pose-and-width-apis.md) — `LeftLimit`/`RightLimit` + `NetAreaFlags.Median`; roles Left/Right/MedianLeft/MedianRight | MK-03 |
+| PR-02 | Half-width + 1 m fallback | **Closed** | [07](07-lane-pose-and-width-apis.md) — `NetCompositionData.m_Width` via `Composition.m_Edge` | MK-03 |
+| PR-03 | Spawn archetype vs placeable | **Closed** | [08](08-spawn-secondary-and-sip.md) — reuse `K45_ADR_HighwayMarker` | MK-04 |
+| PR-04 | Kind settings persistence | **Closed** | [09](09-settings-units-and-addresses-tab.md) — new `IDefaultSerializable` host; layout N + ints; prefab hard-coded | MK-01, MK-07 |
+| PR-05 | Secondary / Owner / raycast | **Closed** (+ residual smoke) | [08](08-spawn-secondary-and-sip.md) — `Secondary`+`Owner(edge)`; DefaultTool may still hit mesh | MK-04, MK-05 |
+| PR-06 | ADR SIP `RoadMark` path | **Closed** | [08](08-spawn-secondary-and-sip.md) — gate on owned-marker | MK-05 |
+| PR-07 | Game distance unit APIs | **Closed** | [09](09-settings-units-and-addresses-tab.md) — `AdrRoadAddressNumbering` | MK-07 |
+| PR-08 | Dual/lateral WE facing | **Closed** | [10](10-we-facing-and-density.md) — Transform per role; CUSTOM_N | MK-03, MK-04 |
+| PR-09 | Addresses settings tab shell | **Closed** | [09](09-settings-units-and-addresses-tab.md) — new root tab + binder | MK-07 |
+| PR-10 | WE performance / density | **Closed** (+ MK-09 smoke) | [10](10-we-facing-and-density.md) — PSL shipped; opt-in; no numeric cap | MK-09 |
+
+## Residual (optional MK spikes — not open PR blockers)
+
+- Live highway vs street prefab sampling for limit-lane / median presence.
+- DefaultTool mesh-hit feel after Secondary spawn (acceptance only).
+- Exact MedianLeft/MedianRight offset math from `NetCompositionArea` during MK-03.
 
 ## How to use
 
-1. Run research items (or document findings in new numbered notes under this folder, e.g. `07-…`).
-2. Update the raising design doc when a gap is closed (replace callout with verified facts).
-3. Check off or strike rows here as done.
-4. Start MK coding when PR-01…PR-05 are sufficiently closed for a confident MK-03–MK-05 spike (PR-06…PR-10 may parallelize).
+1. ~~Run research items~~ — done; see [07](07-lane-pose-and-width-apis.md)–[10](10-we-facing-and-density.md).
+2. Design docs updated with verified facts.
+3. PR rows marked **Closed** above.
+4. Start MK coding when a coding sprint is explicitly requested (PR-01…PR-05 sufficient for MK-03–MK-05).
 
 ## Out of scope for this list
 

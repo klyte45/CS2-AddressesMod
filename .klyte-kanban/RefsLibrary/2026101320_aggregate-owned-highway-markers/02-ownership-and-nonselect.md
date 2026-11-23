@@ -1,6 +1,6 @@
 # Ownership and non-select
 
-*Pack: [00-README](00-README.md) · Related: membership [07](../2026090907_custom-road-name-aggregation/07-membership-maintenance-edge-cases.md) · Highway host [20](../2026090907_custom-road-name-aggregation/20-highway-reattach-on-adr-aggregates.md)*
+*Pack: [00-README](00-README.md) · Related: membership [07](../2026090907_custom-road-name-aggregation/07-membership-maintenance-edge-cases.md) · Highway host [20](../2026090907_custom-road-name-aggregation/20-highway-reattach-on-adr-aggregates.md) · Research: [08](08-spawn-secondary-and-sip.md)*
 
 ## Goal
 
@@ -19,17 +19,17 @@ ADR name-aggregate entity
 Generated marker entity
   ├─ ADRNameAggregateOwnedMarker          (new) → m_Aggregate, kind, slot
   ├─ Game.Objects.Attached                → m_Parent = member edge, m_CurvePosition
-  ├─ Game.Objects.Secondary               (intended) — prefab-prop-like
+  ├─ Game.Objects.Secondary               + Game.Common.Owner → member edge
   ├─ ADRHighwayMarkerData                 (visual / WE layout fields)
-  └─ PrefabRef / Transform / …            (spawn archetype — see gaps)
+  └─ PrefabRef / Transform / …            (K45_ADR_HighwayMarker archetype — see [08](08-spawn-secondary-and-sip.md))
 ```
 
 | Side | Proposed type | Role |
 |------|---------------|------|
-| Aggregate → markers | `ADRNameAggregateMarker` (`IBufferElementData`) | `m_Marker`, `kind` (`AdrAggregateMarkerKind`), stable `slot` (e.g. kind + target chain-meters + lateral index) |
+| Aggregate → markers | `ADRNameAggregateMarker` (`IBufferElementData`) | `m_Marker`, `kind` (`AdrAggregateMarkerKind`), stable `slot` (kind + target chain-meters + **`lateralRole`**) |
 | Marker → aggregate | `ADRNameAggregateOwnedMarker` (`IComponentData`) | Logical owner; distinguishes generated from manual |
 | Spatial | `Game.Objects.Attached` | Pose on member net edge |
-| Non-select | `Game.Objects.Secondary` + owned-marker | Default tool like prefab-belonging props; exclude `RoadMark` SIP |
+| Non-select | `Game.Objects.Secondary` + `Owner(edge)` + owned-marker SIP gate | Object/Net tool ignore Secondary; SIP skips RoadMark when owned |
 
 **Do not** put markers on vanilla `Aggregate` / `Aggregated`.
 
@@ -37,26 +37,26 @@ Generated marker entity
 
 ### Stable slots (for later exclusions)
 
-`slot` must survive entity recreate across reconcile (not raw `Entity` ids). Suggested composite: `(kind, targetChainMeters, lateralIndex)` or a packed int. Future hide/exclusion sets key off `slot`; **v1 does not implement hide** — see [01-non-goals.md](01-non-goals.md).
+`slot` must survive entity recreate across reconcile (not raw `Entity` ids). Composite: `(kind, targetChainMeters, lateralRole)` where `lateralRole` ∈ {`Left`, `Right`, `MedianLeft`, `MedianRight`} (or packed 0..3). Future hide/exclusion sets key off `slot`; **v1 does not implement hide** — see [01-non-goals.md](01-non-goals.md). Lateral expansion: [07](07-lane-pose-and-width-apis.md).
 
-## Vanilla analogy (shallow)
-
-Known from prior kcs2m sampling (highway reattach / planning):
+## Vanilla analogy (verified)
 
 - `Game.Common.Owner` — child → parent entity
-- `Game.Objects.SubObject` buffer — parent → children
-- `Game.Objects.Secondary` — tag for secondary/net-owned objects
-- `SecondaryObjectSystem` / `SubObjectSystem` — create/maintain net prefab sub-objects from `NetSubObjects`
+- `Game.Objects.SubObject` buffer — parent → children (ADR does **not** use as SoT)
+- `Game.Objects.Secondary` — empty tag for secondary/net-owned objects
+- `SecondaryObjectSystem` create: `CreateEntity(archetype)` + **`Secondary` + `Owner`** with `Owner` = **net edge**
+- Raycast: skip Secondary only when `RaycastFlags.IgnoreSecondary` is set (`ObjectTool` / `NetTool`); **`DefaultTool` does not set it**
 
-ADR mirrors the **membership shape** (buffer + back-link) but keeps ownership on the **ADR aggregate**, not the edge prefab pipeline.
+ADR mirrors the **membership shape** (buffer + back-link) but keeps logical ownership on the **ADR aggregate**, not the edge prefab pipeline. Vanilla `Owner` still points at the **member edge** for Secondary parity.
 
-### Research gap — Secondary / Owner / raycast parity
+### Secondary / Owner / raycast (verified — was research gap)
 
 | Field | Detail |
 |-------|--------|
-| **Unknown** | Exact component set and raycast/default-tool behavior for “prefab-belonging road props” on nets; whether generated markers also need `Owner` pointing at the **edge** (or aggregate) for pose/hidden/temp systems; whether `Secondary` alone is sufficient to avoid `RoadMark` pick |
-| **Why it matters** | MK-04/MK-05 spawn and non-select gates; wrong archetype may break attach pose, temp tools, or still select as StaticObject |
-| **Suggested next** | `kcs2m_backend_search` on `Game.Objects.Secondary`, `SecondaryObjectSystem` create paths, default-tool raycast filters for `Secondary`; compare components on a vanilla road sub-prop vs placeable `K45_ADR_HighwayMarker` |
+| **Components** | Spawn with `Secondary` + `Owner(member edge)` alongside `Attached` and `ADRNameAggregateOwnedMarker` |
+| **RoadMark SIP** | Owned-marker gate — not Secondary alone (see below) |
+| **DefaultTool** | May still raycast Secondary meshes; v1 accepts **no RoadMark UX** via SIP gate ([08](08-spawn-secondary-and-sip.md)) |
+| **Full recipe** | [08-spawn-secondary-and-sip.md](08-spawn-secondary-and-sip.md) |
 
 ## Lifecycle hooks
 
@@ -71,13 +71,16 @@ ADR mirrors the **membership shape** (buffer + back-link) but keeps ownership on
 ## SIP / tool gates
 
 - `AdrEntityType.RoadMark` / marker SIP: **only** if marker has `ADRHighwayMarkerData` **and** lacks `ADRNameAggregateOwnedMarker`.
-- Object tool: do not treat generated markers as player-authored placeables.
-- Default tool: parent road/net interaction (prefab-prop-like), not marker options.
+- Object tool: do not treat generated markers as player-authored placeables (`IgnoreSecondary` already helps).
+- Default tool: no RoadMark options on generated; residual mesh hit is MK-09 smoke only.
 
-### Research gap — ADR SIP classification path
+### ADR SIP classification path (verified — was research gap)
 
-| Field | Detail |
-|-------|--------|
-| **Unknown** | Exact branch in [`AdrSelectionInfoPanelSystem`](../../../BelzontAdr/Systems/AdrSelectionInfoPanelSystem.cs) that assigns `RoadMark` today; whether any other ADR entity types need ownership checks |
-| **Why it matters** | MK-05 one-line gate vs broader audit |
-| **Suggested next** | In-repo read of SIP entity-type resolution; grep `RoadMark` / `ADRHighwayMarkerData` |
+[`AdrSelectionInfoPanelSystem.GetEntityOptions`](../../../BelzontAdr/Systems/AdrSelectionInfoPanelSystem.cs) today:
+
+```csharp
+if (EntityManager.HasComponent<ADRHighwayMarkerData>(e))
+    resultList.Add(… RoadMark …);
+```
+
+**MK-05 gate:** also require `!HasComponent<ADRNameAggregateOwnedMarker>(e)`. No other ADR entity types need this ownership check for RoadMark. Details: [08](08-spawn-secondary-and-sip.md).
