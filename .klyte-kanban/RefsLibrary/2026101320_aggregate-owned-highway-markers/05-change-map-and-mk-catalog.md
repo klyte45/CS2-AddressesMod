@@ -2,7 +2,7 @@
 
 *Pack: [00-README](00-README.md) · Design: [02](02-ownership-and-nonselect.md)–[04](04-coexistence-and-we.md) · Research: [07](07-lane-pose-and-width-apis.md)–[10](10-we-facing-and-density.md) · Status: [06](06-pending-research.md)*
 
-**This document is a roadmap only.** Do not implement until a coding sprint is explicitly started. Critical PR-01…PR-05 research is **closed** in [07](07-lane-pose-and-width-apis.md)–[09](09-settings-units-and-addresses-tab.md); spike only residual DefaultTool smoke / live prefab sampling during MK-03–MK-05 if needed. Kanban board tasks: **only when the user asks** via MCP.
+**This document is the file-level change map + short catalog.** Detailed single-sprint task briefs, acceptance, and epic/slug live in **[11-mileage-markers-sprint-roadmap.md](11-mileage-markers-sprint-roadmap.md)**. Do not implement until a coding sprint is explicitly started. Critical PR research is **closed**; spike only residual DefaultTool smoke / live prefab sampling during MK-03–MK-05 if needed. Kanban board tasks: **only when the user asks** via MCP.
 
 ## Prerequisites
 

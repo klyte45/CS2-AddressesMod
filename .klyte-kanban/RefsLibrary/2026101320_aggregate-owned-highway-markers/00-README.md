@@ -4,7 +4,7 @@
 
 Reference pack for **procedural ADR markers owned by highway A&N name-aggregates**. v1 product scope is **mileage markers** only, on an extensible kind/generator foundation. Manual placeable highway markers **coexist**.
 
-This pack is **documentation only**. It does **not** ship C# / VUIO / prefab / WE product code. Design docs plus verified Game/ADR/WE research notes ([07](07-lane-pose-and-width-apis.md)–[10](10-we-facing-and-density.md)) close the original PR-* gaps ([06](06-pending-research.md)). Product coding follows the MK catalog in [05-change-map-and-mk-catalog.md](05-change-map-and-mk-catalog.md) in a **future** sprint (Kanban board items only when explicitly requested).
+This pack is **documentation only**. It does **not** ship C# / VUIO / prefab / WE product code. Design docs plus verified Game/ADR/WE research notes ([07](07-lane-pose-and-width-apis.md)–[10](10-we-facing-and-density.md)) close the original PR-* gaps ([06](06-pending-research.md)). Product coding follows the **single-sprint** catalog in [11-mileage-markers-sprint-roadmap.md](11-mileage-markers-sprint-roadmap.md) (change map skeleton: [05](05-change-map-and-mk-catalog.md)). Kanban board items only when explicitly requested.
 
 ## Scope
 
@@ -13,7 +13,7 @@ This pack is **documentation only**. It does **not** ship C# / VUIO / prefab / W
 | Locked product decisions + architecture | Implementing MK-* product code |
 | Non-goals already discussed in planning | Padding non-goals from unrelated aggregation backlog |
 | Ownership / generator / coexistence / WE design | Live in-game prefab sampling (optional dogfood) |
-| Change map + MK-01…MK-09 roadmap for a future sprint | Creating Kanban board tasks / sprint via MCP |
+| Change map + single-sprint MK-01…MK-09 catalog ([11](11-mileage-markers-sprint-roadmap.md)) | Creating Kanban board tasks / sprint via MCP |
 | Verified research notes closing PR-01…PR-10 | Editing `i18n.csv` / shipping UI strings |
 
 ## Confirmed decisions
@@ -47,12 +47,13 @@ Original draft preferred decisions over exhaustive Game.dll investigation and fl
 3. [02-ownership-and-nonselect.md](02-ownership-and-nonselect.md) — buffers, Secondary + Owner, lifecycle, SIP
 4. [03-generator-framework-and-mileage.md](03-generator-framework-and-mileage.md) — kinds, reconcile, mileage algorithm, lateral/units
 5. [04-coexistence-and-we.md](04-coexistence-and-we.md) — manual vs generated; WE resolve; UX surfaces
-6. [05-change-map-and-mk-catalog.md](05-change-map-and-mk-catalog.md) — file-level map + MK-01…MK-09 for future sprint
+6. [05-change-map-and-mk-catalog.md](05-change-map-and-mk-catalog.md) — file-level change map (skeleton)
 7. [06-pending-research.md](06-pending-research.md) — PR-* status index (closed → research notes)
 8. [07-lane-pose-and-width-apis.md](07-lane-pose-and-width-apis.md) — PR-01/02
 9. [08-spawn-secondary-and-sip.md](08-spawn-secondary-and-sip.md) — PR-03/05/06
 10. [09-settings-units-and-addresses-tab.md](09-settings-units-and-addresses-tab.md) — PR-04/07/09
 11. [10-we-facing-and-density.md](10-we-facing-and-density.md) — PR-08/10
+12. [11-mileage-markers-sprint-roadmap.md](11-mileage-markers-sprint-roadmap.md) — **single-sprint** MK-01…MK-09 detailed catalog
 
 ## Success criteria (this pack)
 
@@ -61,6 +62,7 @@ Original draft preferred decisions over exhaustive Game.dll investigation and fl
 - [x] Non-goals doc limited to discussed points
 - [x] Ownership, generators/mileage, coexistence/WE, change map + MK catalog written
 - [x] Pending-research index + verified notes [07](07-lane-pose-and-width-apis.md)–[10](10-we-facing-and-density.md) close PR-01…PR-10
+- [x] Single-sprint roadmap with detailed MK tasks ([11](11-mileage-markers-sprint-roadmap.md))
 - [ ] Product MK-* code / board tasks — **explicitly not this pack**
 
 ## Related packs
