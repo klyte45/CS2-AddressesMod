@@ -1,4 +1,4 @@
-import { WhatsNewHost } from "@klyte45/vuio-commons";
+import { configureVuioCommons, WhatsNewHost } from "@klyte45/vuio-commons";
 import { ModRegistrar } from "cs2/modding";
 import { AdrEditorToolbar } from "mods/AdrEditorToolbar";
 import { AddressesLayoutRegistering } from "mods/AddressesLayoutRegistering";
@@ -24,12 +24,17 @@ const AdrWhatsNewShell = (Component: any): any => {
     return (props: any) => (
         <>
             <Component {...props} />
-            <WhatsNewHost acronym="adr" />
+            <WhatsNewHost/>
         </>
     );
 };
 
 const register: ModRegistrar = (moduleRegistry) => {
+
+    configureVuioCommons({
+        acronym: "adr"
+    });
+
     moduleRegistry.extend(
         "game-ui/game/components/selected-info-panel/selected-info-sections/selected-info-sections.tsx",
         "selectedInfoSectionComponents",
