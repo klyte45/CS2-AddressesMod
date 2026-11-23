@@ -41,21 +41,21 @@ Do **not** start MK-* before ADR aggregates + highway data exist; generated mark
 | Epic slug | `adr-agg-markers` (≤15 chars for board) |
 | Sprint plan | **Single sprint** — MK-01…MK-09 end-to-end |
 | Effort band | Sized like HW reattach (one sprint); MK-03/MK-04 are the L spikes |
-| Board IDs | *TBD when board created via MCP* |
+| Board IDs | **0099–0107** (backlog `N`, epic `adr-agg-markers`; sprint **not** started) |
 
 ## Task catalog
 
 | Order | ID | Board | Title | Size | Depends | Outcome |
 |-------|-----|-------|-------|------|---------|---------|
-| 1 | MK-01 | *TBD* | Components + kind settings host + aggregate lifecycle | M | prereqs | Types serialize; empty marker buffer + default rules; settings host skeleton |
-| 2 | MK-02 | *TBD* | Reconcile skeleton + generator registry | M | MK-01 | Dirty path runs; no-op until mileage registered |
-| 3 | MK-03 | *TBD* | Mileage generator: chain distance + lateral roles | L | MK-02 | Desired slots = algorithm (up to 4/chain-meter) |
-| 4 | MK-04 | *TBD* | Spawn / despawn / pose (`Attached`, Secondary+Owner, CUSTOM_N) | L | MK-03 | Markers appear in world with facing |
-| 5 | MK-05 | *TBD* | Non-select + SIP / object-tool gates | M | MK-04 | No `RoadMark` on generated |
-| 6 | MK-06 | *TBD* | WE resolve prefer ownership + formula smoke | M | MK-04 | Route/mileage text from aggregate |
-| 7 | MK-07 | *TBD* | SIP + Road Grouping enable/interval; Addresses kind tab; i18n | M | MK-01 setters | Player can opt in + edit kind defaults |
-| 8 | MK-08 | *TBD* | Dirty wiring (membership / highway / rules / geometry / kind settings) | M | MK-02 | Edits refresh markers |
-| 9 | MK-09 | *TBD* | Acceptance / dogfood checklist | S | MK-05…MK-08 | Checklist green |
+| 1 | MK-01 | **0099** | Components + kind settings host + aggregate lifecycle | M | prereqs | Types serialize; empty marker buffer + default rules; settings host skeleton |
+| 2 | MK-02 | **0100** | Reconcile skeleton + generator registry | M | MK-01 / 0099 | Dirty path runs; no-op until mileage registered |
+| 3 | MK-03 | **0101** | Mileage generator: chain distance + lateral roles | L | MK-02 / 0100 | Desired slots = algorithm (up to 4/chain-meter) |
+| 4 | MK-04 | **0102** | Spawn / despawn / pose (`Attached`, Secondary+Owner, CUSTOM_N) | L | MK-03 / 0101 | Markers appear in world with facing |
+| 5 | MK-05 | **0103** | Non-select + SIP / object-tool gates | M | MK-04 / 0102 | No `RoadMark` on generated |
+| 6 | MK-06 | **0104** | WE resolve prefer ownership + formula smoke | M | MK-04 / 0102 | Route/mileage text from aggregate |
+| 7 | MK-07 | **0105** | SIP + Road Grouping enable/interval; Addresses kind tab; i18n | M | MK-01 / 0099 | Player can opt in + edit kind defaults |
+| 8 | MK-08 | **0106** | Dirty wiring (membership / highway / rules / geometry / kind settings) | M | MK-02 / 0100 | Edits refresh markers |
+| 9 | MK-09 | **0107** | Acceptance / dogfood checklist | S | MK-05…MK-08 / 0103–0106 | Checklist green |
 
 ```text
 prereqs (HW + membership + research)
