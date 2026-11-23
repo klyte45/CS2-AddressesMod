@@ -56,19 +56,34 @@ namespace BelzontAdr
             return true;
         }
 
-        [ModFormula(typeof(Colossal.Hash128), RequiredUpdateGroups = new uint[] { AdrUpdateGroups.HighwayRouteNaming, AdrUpdateGroups.AttachedParentNet })]
+        [ModFormula(typeof(Colossal.Hash128), RequiredUpdateGroups = new uint[]
+        {
+            AdrUpdateGroups.HighwayRouteNaming,
+            AdrUpdateGroups.AdrNameAggregateMembership,
+            AdrUpdateGroups.AttachedParentNet,
+        })]
         public static Colossal.Hash128 GetHighwayDataId(Entity marker)
             => TryResolveAdrHighwayFromMarker(marker, out _, out _, out _, out var highway)
                 ? highway.highwayDataId
                 : default;
 
-        [ModFormula(typeof(int), RequiredUpdateGroups = new uint[] { AdrUpdateGroups.HighwayRouteNaming, AdrUpdateGroups.AttachedParentNet })]
+        [ModFormula(typeof(int), RequiredUpdateGroups = new uint[]
+        {
+            AdrUpdateGroups.HighwayRouteNaming,
+            AdrUpdateGroups.AdrNameAggregateMembership,
+            AdrUpdateGroups.AttachedParentNet,
+        })]
         public static int GetRouteDirection(Entity marker)
             => TryResolveAdrHighwayFromMarker(marker, out _, out _, out _, out var highway)
                 ? (int)highway.routeDirection
                 : (int)ADRNameAggregateHighwayData.RouteDirection.NONE;
 
-        [ModFormula(typeof(string), RequiredUpdateGroups = new uint[] { AdrUpdateGroups.HighwayRouteNaming, AdrUpdateGroups.AttachedParentNet })]
+        [ModFormula(typeof(string), RequiredUpdateGroups = new uint[]
+        {
+            AdrUpdateGroups.HighwayRouteNaming,
+            AdrUpdateGroups.AdrNameAggregateMembership,
+            AdrUpdateGroups.AttachedParentNet,
+        })]
         public static string GetRoutePrefix(Entity marker)
         {
             var id = GetHighwayDataId(marker);
@@ -77,7 +92,12 @@ namespace BelzontAdr
                 : HighwayRoutes.TryGetHighwayData(id, out var data) ? data.prefix ?? string.Empty : string.Empty;
         }
 
-        [ModFormula(typeof(string), RequiredUpdateGroups = new uint[] { AdrUpdateGroups.HighwayRouteNaming, AdrUpdateGroups.AttachedParentNet })]
+        [ModFormula(typeof(string), RequiredUpdateGroups = new uint[]
+        {
+            AdrUpdateGroups.HighwayRouteNaming,
+            AdrUpdateGroups.AdrNameAggregateMembership,
+            AdrUpdateGroups.AttachedParentNet,
+        })]
         public static string GetRouteSuffix(Entity marker)
         {
             var id = GetHighwayDataId(marker);
@@ -86,7 +106,12 @@ namespace BelzontAdr
                 : HighwayRoutes.TryGetHighwayData(id, out var data) ? data.suffix ?? string.Empty : string.Empty;
         }
 
-        [ModFormula(typeof(string), RequiredUpdateGroups = new uint[] { AdrUpdateGroups.HighwayRouteNaming, AdrUpdateGroups.AttachedParentNet })]
+        [ModFormula(typeof(string), RequiredUpdateGroups = new uint[]
+        {
+            AdrUpdateGroups.HighwayRouteNaming,
+            AdrUpdateGroups.AdrNameAggregateMembership,
+            AdrUpdateGroups.AttachedParentNet,
+        })]
         public static string GetRouteFullName(Entity marker)
         {
             var id = GetHighwayDataId(marker);
@@ -95,7 +120,13 @@ namespace BelzontAdr
                 : HighwayRoutes.TryGetHighwayData(id, out var data) ? data.name ?? string.Empty : string.Empty;
         }
 
-        [ModFormula(typeof(string), RequiredUpdateGroups = new uint[] { AdrUpdateGroups.HighwayRouteNaming, AdrUpdateGroups.AttachedParentNet, AdrUpdateGroups.GameLocale })]
+        [ModFormula(typeof(string), RequiredUpdateGroups = new uint[]
+        {
+            AdrUpdateGroups.HighwayRouteNaming,
+            AdrUpdateGroups.AdrNameAggregateMembership,
+            AdrUpdateGroups.AttachedParentNet,
+            AdrUpdateGroups.GameLocale,
+        })]
         public static string GetRouteDirectionLabel(Entity marker)
         {
             if (!TryResolveAdrHighwayFromMarker(marker, out _, out _, out _, out var highway)
@@ -113,6 +144,7 @@ namespace BelzontAdr
         [ModFormula(typeof(string), RequiredUpdateGroups = new uint[]
         {
             AdrUpdateGroups.HighwayRouteNaming,
+            AdrUpdateGroups.AdrNameAggregateMembership,
             AdrUpdateGroups.AttachedParentNet,
             AdrUpdateGroups.BuildingAddress,
             AdrUpdateGroups.WeFormatCulture,
@@ -144,6 +176,7 @@ namespace BelzontAdr
         [ModFormula(typeof(string), RequiredUpdateGroups = new uint[]
         {
             AdrUpdateGroups.HighwayRouteNaming,
+            AdrUpdateGroups.AdrNameAggregateMembership,
             AdrUpdateGroups.AttachedParentNet,
             AdrUpdateGroups.BuildingAddress,
             AdrUpdateGroups.GameLocale,

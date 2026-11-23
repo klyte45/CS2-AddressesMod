@@ -80,6 +80,7 @@ namespace BelzontAdr
                         if (sourceClassName == "UpdateGroupBridge")
                             pslBridgePatched = true;
                     }
+                    AdrWERoadFnOverrides.TryPatch(weAssembly, new Harmony($"{typeof(AddressesCs2Mod).Assembly.FullName}.WERoadFn"));
                     RegisterModFiles();
                     WeAvailable = true;
                     if (pslBridgePatched)

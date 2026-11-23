@@ -390,7 +390,7 @@ namespace BelzontAdr
                 newData.RegenerateId();
             }
             highwaysDataRegistry[newData.Id] = newData;
-            AdrPslRegistration.RefreshHighwayRouteNaming();
+            AdrPslRegistration.NotifyHighwayRegistryChanged();
         }
 
         #endregion

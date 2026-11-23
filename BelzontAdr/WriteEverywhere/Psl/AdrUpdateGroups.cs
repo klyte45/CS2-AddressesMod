@@ -6,6 +6,8 @@ namespace BelzontAdr.Psl
 
         public const uint RoadMarkerParams = 0xF4500101u;
         public const uint HighwayRouteNaming = 0xF4500201u;
+        /// <summary>ADRNameAggregated links / member buffer order / fork topology.</summary>
+        public const uint AdrNameAggregateMembership = 0xF4500301u;
 
         // WE overridable / systemwide builtins referenced by Addresses formulae (not registered here).
         public const uint BuildingAddress = 0x00001201u;

@@ -51,6 +51,8 @@ namespace BelzontAdr
         [ModFormula(typeof(StreetNumberRange), RequiredUpdateGroups = new uint[]
         {
             AdrUpdateGroups.BuildingAddress,
+            AdrUpdateGroups.AdrNameAggregateMembership,
+            AdrUpdateGroups.RoadAggregation,
             AdrUpdateGroups.RoadNodeExtraData,
         })]
         public static StreetNumberRange GetNumberRange(Entity reference, Dictionary<string, string> vars)
@@ -64,7 +66,10 @@ namespace BelzontAdr
             var em = World.DefaultGameObjectInjectionWorld.EntityManager;
             if (em.TryGetComponent<AdrStreetNumberRangeCache>(reference, out var cachedData))
             {
-                if (cachedData.IsUpToDate(data.RefEdge, data.VersionIdentifier))
+                // Edge address caches are dropped on ADR membership changes; do not trust prop cache then.
+                bool edgeCachesLive = em.HasComponent<AdrEdgeNodeInformation>(cachedData.thisEdge)
+                    && (cachedData.otherEdge == Entity.Null || em.HasComponent<AdrEdgeNodeInformation>(cachedData.otherEdge));
+                if (cachedData.IsUpToDate(data.RefEdge, data.VersionIdentifier) && edgeCachesLive)
                 {
                     return ToRange(data.RefEdge, cachedData);
                 }
@@ -165,9 +170,7 @@ namespace BelzontAdr
 
                 if (em.TryGetBuffer<ConnectedEdge>(otherNode, true, out var edgesConnected)
                     && edgesConnected.Length == 2
-                    && em.TryGetComponent<Aggregated>(edgesConnected[0].m_Edge, out var agg0)
-                    && em.TryGetComponent<Aggregated>(edgesConnected[1].m_Edge, out var agg1)
-                    && agg0.m_Aggregate == agg1.m_Aggregate)
+                    && SameAddressAggregation(em, edgesConnected[0].m_Edge, edgesConnected[1].m_Edge))
                 {
                     nextEdge = edgesConnected[0].m_Edge == nextEdge
                         ? edgesConnected[1].m_Edge
@@ -192,6 +195,22 @@ namespace BelzontAdr
             var edgeCurve = em.GetComponentData<Curve>(data.RefEdge);
 
             nodeIsMinNumber = (Vector3)edgeCurve.m_Bezier.a == (Vector3)data.CenterPoint == (startSegmentNumber < endSegmentNumber);
+        }
+
+        /// <summary>
+        /// Continuity for plate number-range walks: prefer ADR membership when either edge is linked; else vanilla <see cref="Aggregated"/>.
+        /// </summary>
+        private static bool SameAddressAggregation(EntityManager em, Entity edgeA, Entity edgeB)
+        {
+            bool aAdr = AdrRoadAddressNumbering.TryGetAdrAggregate(em, edgeA, out var adrA);
+            bool bAdr = AdrRoadAddressNumbering.TryGetAdrAggregate(em, edgeB, out var adrB);
+            if (aAdr || bAdr)
+                return aAdr && bAdr && adrA == adrB;
+
+            return em.TryGetComponent(edgeA, out Aggregated aggA)
+                && em.TryGetComponent(edgeB, out Aggregated aggB)
+                && aggA.m_Aggregate == aggB.m_Aggregate
+                && aggA.m_Aggregate != Entity.Null;
         }
     }
 }

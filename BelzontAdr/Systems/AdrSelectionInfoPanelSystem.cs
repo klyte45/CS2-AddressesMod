@@ -300,6 +300,8 @@ namespace BelzontAdr
             }
             EntityManager.AddComponent<Updated>(target);
             EntityManager.AddComponent<Updated>(namingUiSource);
+            AdrPslRegistration.RefreshBuildingAddress();
+            AdrPslRegistration.RefreshEntityDisplayName();
             return true;
         }
 
@@ -311,6 +313,7 @@ namespace BelzontAdr
                 data.Redraw();
                 EntityManager.SetComponentData(target, data);
                 EntityManager.AddComponent<Updated>(target);
+                AdrPslRegistration.RefreshEntityDisplayName();
                 return true;
             }
             else
@@ -325,6 +328,7 @@ namespace BelzontAdr
                 rand.AddDelta(delta);
                 EntityManager.SetComponentData(target, rand);
                 EntityManager.AddComponent<Updated>(target);
+                AdrPslRegistration.RefreshEntityDisplayName();
                 return true;
             }
             else
@@ -544,19 +548,7 @@ namespace BelzontAdr
         }
 
         private void DirtyAdrAggregateConsumers(Entity adrAggregate)
-        {
-            if (!EntityManager.HasComponent<Updated>(adrAggregate))
-            {
-                EntityManager.AddComponent<Updated>(adrAggregate);
-            }
-            if (!EntityManager.HasComponent<BatchesUpdated>(adrAggregate))
-            {
-                EntityManager.AddComponent<BatchesUpdated>(adrAggregate);
-            }
-            mainSystem.MarkRoadsDirty();
-            AdrPslRegistration.RefreshHighwayRouteNaming();
-            AdrPslRegistration.RefreshBuildingAddress();
-        }
+            => AdrPslRegistration.DirtyAdrAggregateConsumers(EntityManager, adrAggregate);
 
         private HashSet<Entity> GetRoadOptionsForBuildingEntity(Building buildingData)
         {

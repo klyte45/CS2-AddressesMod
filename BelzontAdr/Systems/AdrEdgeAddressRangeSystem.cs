@@ -28,7 +28,32 @@ namespace BelzontAdr
 
         public static void UpdateEdgeData(Entity edge)
         {
-            Instance.m_edgesToWork.Add(edge);
+            Instance?.m_edgesToWork.Add(edge);
+        }
+
+        /// <summary>Queue removal of <see cref="AdrEdgeNodeInformation"/> so ranges rebuild on next formula pass.</summary>
+        public static void InvalidateEdge(Entity edge)
+        {
+            if (Instance is null || edge == Entity.Null)
+                return;
+            var em = Instance.EntityManager;
+            if (!em.Exists(edge) || !em.HasComponent<AdrEdgeNodeInformation>(edge))
+                return;
+            var edgeEntity = edge;
+            EnqueueToRun(ecb => ecb.RemoveComponent<AdrEdgeNodeInformation>(edgeEntity));
+        }
+
+        /// <summary>Invalidate all edges listed on an ADR name-aggregate member buffer.</summary>
+        public static void InvalidateAggregateEdges(Entity adrAggregate)
+        {
+            if (Instance is null || adrAggregate == Entity.Null)
+                return;
+            var em = Instance.EntityManager;
+            if (!em.Exists(adrAggregate)
+                || !em.TryGetBuffer(adrAggregate, true, out DynamicBuffer<ADRNameAggregateElement> elements))
+                return;
+            for (int i = 0; i < elements.Length; i++)
+                InvalidateEdge(elements[i].m_Edge);
         }
 
         protected override void OnCreate()
