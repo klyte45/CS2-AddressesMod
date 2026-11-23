@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { translate } from "../../translate";
 import styles from "../../styles/regionEditor.module.scss";
 import { MapDiv } from "./MapDiv";
+import { translate as translateVuio } from "utility/translate";
+import { AggregateMarkerKindSettingsCmp } from "../aggregateMarkers/AggregateMarkerKindSettingsCmp";
 import { HighwayRegisterManagement } from "./subpages/HighwayRegisterManagement";
 import { RegionCitiesManagement } from "./subpages/RegionCitiesManagement";
 
@@ -23,7 +25,7 @@ enum RegionMapType {
     Air,
 }
 
-type RegionTabKey = "highways" | "cities";
+type RegionTabKey = "highways" | "cities" | "markingStyles";
 
 interface ObjectOutsideConnectionResponse {
     entity: Entity;
@@ -158,6 +160,7 @@ export const RegionEditor = () => {
     const listItems = useMemo(() => [
         { displayName: translate("highwayRegisterEditor.tabTitle"), value: "highways" as RegionTabKey },
         { displayName: translate("regionCityEditor.tabTitle"), value: "cities" as RegionTabKey },
+        { displayName: translateVuio("aggregateMarkerSettings.tabTitle"), value: "markingStyles" as RegionTabKey },
     ], []);
     const VR = VanillaComponentResolver.instance;
     const TabBar = VR.TabBar;
@@ -179,7 +182,9 @@ export const RegionEditor = () => {
                 setExtraPoints={setExtraMapPoints}
             />
         )
-        : <RegionCitiesManagement onCitiesChanged={() => void reloadNeighborhoods()} />;
+        : currentTab === "cities"
+            ? <RegionCitiesManagement onCitiesChanged={() => void reloadNeighborhoods()} />
+            : <AggregateMarkerKindSettingsCmp />;
 
     return (
         <div className={styles.regionEditor}>
