@@ -198,6 +198,8 @@ namespace BelzontAdr
                 isDirtyRoads = true;
                 OnChangedRoadNameGenerationRules();
             }
+            // Custom addressing / naming rules can change house numbers without WE RoadConnectionUpdated.
+            Psl.AdrPslRegistration.RefreshBuildingAddress();
         }
         internal void MarkDistrictsDirty()
         {

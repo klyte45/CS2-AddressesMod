@@ -1,5 +1,6 @@
 using Belzont.Interfaces;
 using Belzont.Utils;
+using BelzontAdr.Psl;
 using Colossal.Entities;
 using Colossal.UI.Binding;
 using Game.Areas;
@@ -553,6 +554,8 @@ namespace BelzontAdr
                 EntityManager.AddComponent<BatchesUpdated>(adrAggregate);
             }
             mainSystem.MarkRoadsDirty();
+            AdrPslRegistration.RefreshHighwayRouteNaming();
+            AdrPslRegistration.RefreshBuildingAddress();
         }
 
         private HashSet<Entity> GetRoadOptionsForBuildingEntity(Building buildingData)

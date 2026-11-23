@@ -1,6 +1,7 @@
 using Belzont.Interfaces;
 using Belzont.Serialization;
 using Belzont.Utils;
+using BelzontAdr.Psl;
 using BridgeWE;
 using Colossal.Entities;
 using Colossal.OdinSerializer.Utilities;
@@ -236,6 +237,8 @@ namespace BelzontAdr
                     {
                         currentItem = x(newVal, currentItem, target);
                         EntityManager.SetComponentData(target, currentItem);
+                        if (typeof(W) == typeof(ADRHighwayMarkerData))
+                            AdrPslRegistration.RefreshMarkerParams(target);
                     }
                 });
             }
@@ -387,6 +390,7 @@ namespace BelzontAdr
                 newData.RegenerateId();
             }
             highwaysDataRegistry[newData.Id] = newData;
+            AdrPslRegistration.RefreshHighwayRouteNaming();
         }
 
         #endregion

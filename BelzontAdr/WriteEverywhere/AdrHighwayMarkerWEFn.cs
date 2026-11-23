@@ -1,4 +1,5 @@
 using Belzont.Utils;
+using BelzontAdr.Psl;
 using Colossal.Entities;
 using Game.Objects;
 using Game.Tools;
@@ -13,6 +14,7 @@ namespace BelzontAdr
     /// <see cref="ADRNameAggregateHighwayData"/> → highway registry.
     /// Markers stay visual-only; route/mileage/direction are not read from <see cref="ADRHighwayMarkerData"/>.
     /// </summary>
+    [ModFormulaCategory("K45::ADR.formulaCategory[highwayMarker]")]
     public static class AdrHighwayMarkerWEFn
     {
         private static AdrHighwayRoutesSystem m_highwayRoutes;
@@ -54,16 +56,19 @@ namespace BelzontAdr
             return true;
         }
 
+        [ModFormula(typeof(Colossal.Hash128), RequiredUpdateGroups = new uint[] { AdrUpdateGroups.HighwayRouteNaming, AdrUpdateGroups.AttachedParentNet })]
         public static Colossal.Hash128 GetHighwayDataId(Entity marker)
             => TryResolveAdrHighwayFromMarker(marker, out _, out _, out _, out var highway)
                 ? highway.highwayDataId
                 : default;
 
+        [ModFormula(typeof(int), RequiredUpdateGroups = new uint[] { AdrUpdateGroups.HighwayRouteNaming, AdrUpdateGroups.AttachedParentNet })]
         public static int GetRouteDirection(Entity marker)
             => TryResolveAdrHighwayFromMarker(marker, out _, out _, out _, out var highway)
                 ? (int)highway.routeDirection
                 : (int)ADRNameAggregateHighwayData.RouteDirection.NONE;
 
+        [ModFormula(typeof(string), RequiredUpdateGroups = new uint[] { AdrUpdateGroups.HighwayRouteNaming, AdrUpdateGroups.AttachedParentNet })]
         public static string GetRoutePrefix(Entity marker)
         {
             var id = GetHighwayDataId(marker);
@@ -72,6 +77,7 @@ namespace BelzontAdr
                 : HighwayRoutes.TryGetHighwayData(id, out var data) ? data.prefix ?? string.Empty : string.Empty;
         }
 
+        [ModFormula(typeof(string), RequiredUpdateGroups = new uint[] { AdrUpdateGroups.HighwayRouteNaming, AdrUpdateGroups.AttachedParentNet })]
         public static string GetRouteSuffix(Entity marker)
         {
             var id = GetHighwayDataId(marker);
@@ -80,6 +86,7 @@ namespace BelzontAdr
                 : HighwayRoutes.TryGetHighwayData(id, out var data) ? data.suffix ?? string.Empty : string.Empty;
         }
 
+        [ModFormula(typeof(string), RequiredUpdateGroups = new uint[] { AdrUpdateGroups.HighwayRouteNaming, AdrUpdateGroups.AttachedParentNet })]
         public static string GetRouteFullName(Entity marker)
         {
             var id = GetHighwayDataId(marker);
@@ -88,6 +95,7 @@ namespace BelzontAdr
                 : HighwayRoutes.TryGetHighwayData(id, out var data) ? data.name ?? string.Empty : string.Empty;
         }
 
+        [ModFormula(typeof(string), RequiredUpdateGroups = new uint[] { AdrUpdateGroups.HighwayRouteNaming, AdrUpdateGroups.AttachedParentNet, AdrUpdateGroups.GameLocale })]
         public static string GetRouteDirectionLabel(Entity marker)
         {
             if (!TryResolveAdrHighwayFromMarker(marker, out _, out _, out _, out var highway)
@@ -102,6 +110,13 @@ namespace BelzontAdr
         /// <summary>
         /// Formatted mileage at the marker attachment point (game unit system), or empty when not on an ADR highway.
         /// </summary>
+        [ModFormula(typeof(string), RequiredUpdateGroups = new uint[]
+        {
+            AdrUpdateGroups.HighwayRouteNaming,
+            AdrUpdateGroups.AttachedParentNet,
+            AdrUpdateGroups.BuildingAddress,
+            AdrUpdateGroups.WeFormatCulture,
+        })]
         public static string GetMileageLabel(Entity marker)
         {
             if (!TryResolveAdrHighwayFromMarker(marker, out var edge, out var curvePos, out _, out _))
@@ -126,6 +141,14 @@ namespace BelzontAdr
         /// Compact multi-line summary for ORIGINAL display: route id, mileage, direction.
         /// Empty lines omitted when ADR highway context is missing.
         /// </summary>
+        [ModFormula(typeof(string), RequiredUpdateGroups = new uint[]
+        {
+            AdrUpdateGroups.HighwayRouteNaming,
+            AdrUpdateGroups.AttachedParentNet,
+            AdrUpdateGroups.BuildingAddress,
+            AdrUpdateGroups.GameLocale,
+            AdrUpdateGroups.WeFormatCulture,
+        })]
         public static string GetHighwaySummary(Entity marker)
         {
             var sb = new StringBuilder(64);
