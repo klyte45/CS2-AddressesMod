@@ -1,3 +1,4 @@
+using BelzontAdr.Psl;
 using Colossal.Entities;
 using Game.Buildings;
 using Game.Common;
@@ -938,13 +939,19 @@ namespace BelzontAdr
             if (buffer.Length == 0)
             {
                 DestroyAggregate(aggregate);
+                // Detached edge is no longer on any ADR buffer — still fan-out RoadAggregation + caches.
+                AdrPslRegistration.DirtyAdrAggregateConsumers(EntityManager, Entity.Null, Entity.Null, edge);
                 return true;
             }
 
             if (resort)
             {
                 ResortMembers(aggregate);
-                EnsureNameDirty(aggregate);
+                EnsureNameDirty(aggregate, edge);
+            }
+            else
+            {
+                AdrPslRegistration.SignalAffectedEdges(EntityManager, new[] { edge });
             }
 
             return true;
@@ -969,11 +976,12 @@ namespace BelzontAdr
             if (buffer.Length == 0)
             {
                 DestroyAggregate(aggregate);
+                AdrPslRegistration.DirtyAdrAggregateConsumers(EntityManager, Entity.Null, Entity.Null, edge);
                 return true;
             }
 
             ResortMembers(aggregate);
-            EnsureNameDirty(aggregate);
+            EnsureNameDirty(aggregate, edge);
             return true;
         }
 
@@ -1004,6 +1012,7 @@ namespace BelzontAdr
             {
                 buffer.Insert(toIndex, element);
             }
+            EnsureNameDirty(aggregate);
             return true;
         }
 
@@ -1037,6 +1046,7 @@ namespace BelzontAdr
                 buffer.Add(rebuilt[i]);
                 ApplyEdgeLink(rebuilt[i].m_Edge, aggregate, rebuilt[i]);
             }
+            EnsureNameDirty(aggregate);
             return true;
         }
 
@@ -1060,6 +1070,7 @@ namespace BelzontAdr
             element.numberOverride = numberOverride;
             buffer[index] = element;
             ApplyEdgeLink(edge, aggregate, element);
+            EnsureNameDirty(aggregate);
             return true;
         }
 
@@ -1082,6 +1093,7 @@ namespace BelzontAdr
             element.numberOverride = numberOverride;
             buffer[index] = element;
             ApplyEdgeLink(element.m_Edge, aggregate, element);
+            EnsureNameDirty(aggregate);
             return true;
         }
 
@@ -1144,6 +1156,7 @@ namespace BelzontAdr
             m_nameSystem.SetCustomName(adrAggregate, customName);
             // Clear original so leftover vanilla edges use generated S2 (CustomName removed).
             m_nameSystem.SetCustomName(vanillaAggregate, string.Empty);
+            AdrPslRegistration.DirtyAdrAggregateConsumers(EntityManager, adrAggregate);
         }
 
         /// <summary>
@@ -1267,6 +1280,9 @@ namespace BelzontAdr
                     ApplyEdgeLink(edge, aggregate, element);
                 }
             }
+
+            // Path drag / reorder may call ResortMembers without EnsureNameDirty.
+            AdrPslRegistration.DirtyAdrAggregateConsumers(EntityManager, aggregate);
         }
 
         private List<Entity> OrderIslandStraight(
@@ -1526,17 +1542,8 @@ namespace BelzontAdr
             list.Add(edge);
         }
 
-        private void EnsureNameDirty(Entity entity)
-        {
-            if (!EntityManager.HasComponent<BatchesUpdated>(entity))
-            {
-                EntityManager.AddComponent<BatchesUpdated>(entity);
-            }
-            if (!EntityManager.HasComponent<Updated>(entity))
-            {
-                EntityManager.AddComponent<Updated>(entity);
-            }
-        }
+        private void EnsureNameDirty(Entity entity, Entity extraEdge = default)
+            => AdrPslRegistration.DirtyAdrAggregateConsumers(EntityManager, entity, stolenFrom: default, extraEdge);
 
         private static int IndexOfEdge(DynamicBuffer<ADRNameAggregateElement> buffer, Entity edge)
         {

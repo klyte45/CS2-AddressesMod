@@ -1,5 +1,6 @@
 ﻿using Belzont.Interfaces;
 using Belzont.Utils;
+using BelzontAdr.Psl;
 using BridgeWE;
 using Game;
 using Game.SceneFlow;
@@ -51,23 +52,39 @@ namespace BelzontAdr
                     && weAssembly.GetExportedTypes().FirstOrDefault(x => x.Name == "WEVehicleFn") is Type t)
                 {
                     var exportedTypes = weAssembly.ExportedTypes;
+                    var pslBridgePatched = false;
                     foreach (var (type, sourceClassName) in new List<(Type, string)>() {
                     (typeof(WEFontManagementBridge), "FontManagementBridge"),
                     (typeof(WEImageManagementBridge), "ImageManagementBridge"),
                     (typeof(WETemplatesManagementBridge), "TemplatesManagementBridge"),
                     (typeof(WEMeshManagementBridge), "MeshManagementBridge"),
+                    (typeof(WEUpdateGroupBridge), "UpdateGroupBridge"),
+                    (typeof(WERoadFnBridge), "RoadFnBridge"),
                 })
                     {
-                        var targetType = exportedTypes.First(x => x.Name == sourceClassName);
+                        var targetType = exportedTypes.FirstOrDefault(x => x.Name == sourceClassName);
+                        if (targetType is null)
+                        {
+                            if (sourceClassName == "UpdateGroupBridge")
+                                LogUtils.DoWarnLog("PSL: UpdateGroupBridge not found (Write Everywhere too old?); skipping PSL.");
+                            else
+                                LogUtils.DoWarnLog($"WE type not found while patching: {sourceClassName}");
+                            continue;
+                        }
                         foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.Static))
                         {
                             var srcMethod = targetType.GetMethod(method.Name, RedirectorUtils.allFlags, null, method.GetParameters().Select(x => x.ParameterType).ToArray(), null);
                             if (srcMethod != null) Harmony.ReversePatch(srcMethod, new HarmonyMethod(method));
-                            else LogUtils.DoWarnLog($"Method not found while patching WE: {targetType.FullName} {srcMethod.Name}({string.Join(", ", method.GetParameters().Select(x => $"{x.ParameterType}"))})");
+                            else LogUtils.DoWarnLog($"Method not found while patching WE: {targetType.FullName}.{method.Name}({string.Join(", ", method.GetParameters().Select(x => $"{x.ParameterType}"))})");
                         }
+                        if (sourceClassName == "UpdateGroupBridge")
+                            pslBridgePatched = true;
                     }
+                    AdrWERoadFnOverrides.TryPatch(weAssembly, new Harmony($"{typeof(AddressesCs2Mod).Assembly.FullName}.WERoadFn"));
                     RegisterModFiles();
                     WeAvailable = true;
+                    if (pslBridgePatched)
+                        AdrPslRegistration.Register();
                 }
                 if (!WeAvailable)
                 {

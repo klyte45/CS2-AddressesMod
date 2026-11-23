@@ -49,6 +49,9 @@ namespace BelzontAdr
             updateSystem.UpdateAt<TempRoadMarkerTooltip>(SystemUpdatePhase.UITooltip);
             updateSystem.UpdateAt<AdrRoadGroupingTooltipSystem>(SystemUpdatePhase.UITooltip);
             updateSystem.UpdateAt<AdrHighwayRoutesSystem>(SystemUpdatePhase.ModificationEnd);
+            updateSystem.UpdateAt<AdrHighwayMarkerPslObserver>(SystemUpdatePhase.Modification2B);
+            updateSystem.UpdateAt<AdrEdgeAddressRangeInvalidateSystem>(SystemUpdatePhase.Modification2B);
+            updateSystem.UpdateAt<AdrEdgeAddressRangeSystem>(SystemUpdatePhase.Rendering);
             updateSystem.UpdateAt<AdrRegionsSystem>(SystemUpdatePhase.ModificationEnd);
             // UIUpdate: segment number-card projection tracks camera like SelectedInfoUISystem.
             updateSystem.UpdateAt<AdrRoadGroupingController>(SystemUpdatePhase.UIUpdate);

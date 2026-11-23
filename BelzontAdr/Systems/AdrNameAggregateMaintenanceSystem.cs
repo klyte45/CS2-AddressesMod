@@ -1,3 +1,4 @@
+using BelzontAdr.Psl;
 using Colossal.Entities;
 using Game.Common;
 using Game.Net;
@@ -779,15 +780,6 @@ namespace BelzontAdr
         }
 
         private void MarkDirty(Entity entity)
-        {
-            if (!EntityManager.HasComponent<BatchesUpdated>(entity))
-            {
-                EntityManager.AddComponent<BatchesUpdated>(entity);
-            }
-            if (!EntityManager.HasComponent<Updated>(entity))
-            {
-                EntityManager.AddComponent<Updated>(entity);
-            }
-        }
+            => AdrPslRegistration.DirtyAdrAggregateConsumers(EntityManager, entity);
     }
 }

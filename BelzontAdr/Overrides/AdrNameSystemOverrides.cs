@@ -296,6 +296,13 @@ namespace BelzontAdr
                 return false;
             }
 
+            // ACT-04: edge with ADR link → name the ADR host (not vanilla Aggregated.m_Aggregate).
+            if (AdrRoadAddressNumbering.TryGetAdrAggregate(entityManager, entity, out Entity adrFromEdge)
+                && adrFromEdge != entity)
+            {
+                return GetName_Internal(ref __result, ref __instance, adrFromEdge, omitAddressQualifier);
+            }
+
             if (entityManager.TryGetComponent<ADRRegionCityReference>(entity, out var cityRef) && entityManager.TryGetComponent<ADRRegionCity>(cityRef.cityEntity, out var cityData))
             {
                 __result = Name.CustomName(cityData.name.ToString());
@@ -331,6 +338,16 @@ namespace BelzontAdr
                     default:
                         return true;
                 }
+            }
+            // Vanilla Aggregate whose every member edge shares one ADR host → that ADR name
+            // (VTO / callers that still resolve Aggregated.m_Aggregate after a full ADR association).
+            // Mixed S1 remainder keeps the vanilla Aggregate path below (split naming).
+            if (entityManager.HasComponent<Aggregate>(entity)
+                && !entityManager.HasComponent<ADRNameAggregate>(entity)
+                && TryGetSoleAdrHostForVanillaAggregate(entity, out Entity soleAdr)
+                && soleAdr != entity)
+            {
+                return GetName_Internal(ref __result, ref __instance, soleAdr, omitAddressQualifier);
             }
             if (entityManager.HasComponent<Aggregate>(entity) || entityManager.HasComponent<ADRNameAggregate>(entity))
             {
@@ -493,6 +510,40 @@ namespace BelzontAdr
             return refAggregate;
         }
 
+
+        /// <summary>
+        /// When every edge on a vanilla <see cref="Aggregate"/> is linked to the same ADR name-aggregate, that host owns the display name.
+        /// Returns false when any edge is unlinked (S1 remainder) or ADR hosts differ.
+        /// </summary>
+        private static bool TryGetSoleAdrHostForVanillaAggregate(Entity vanillaAggregate, out Entity adrAggregate)
+        {
+            adrAggregate = Entity.Null;
+            if (!entityManager.TryGetBuffer(vanillaAggregate, true, out DynamicBuffer<AggregateElement> elements)
+                || elements.Length == 0)
+            {
+                return false;
+            }
+
+            Entity sole = Entity.Null;
+            for (int i = 0; i < elements.Length; i++)
+            {
+                if (!AdrRoadAddressNumbering.TryGetAdrAggregate(entityManager, elements[i].m_Edge, out Entity linked))
+                {
+                    return false;
+                }
+                if (sole == Entity.Null)
+                {
+                    sole = linked;
+                }
+                else if (sole != linked)
+                {
+                    return false;
+                }
+            }
+
+            adrAggregate = sole;
+            return sole != Entity.Null;
+        }
 
         /// <summary>
         /// Name priority for ADR aggregates (same as pre-ACT-01 Aggregate highway rules, ADR host only):
