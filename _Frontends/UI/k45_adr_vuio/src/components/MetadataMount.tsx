@@ -1,11 +1,16 @@
-import { MultiUIValueBinding } from "@klyte45/vuio-commons";
 import { ObjectTyped } from "object-typed";
 import { useState, useEffect } from "react";
 import { AdrFields, AdrFieldData, Condition } from "service/AdrHighwayRoutesSystem";
 
+/** Minimal number binding used by SIP/tool MultiUIValueBinding and settings local state. */
+export type MetadataParamBinding = {
+    value: number;
+    set: (value: number) => any;
+};
+
 type MetadataProps = {
     metadata: AdrFields<string>;
-    parameters: MultiUIValueBinding<number>[];
+    parameters: MetadataParamBinding[];
     output: React.FC<MountMetadataComponentProps>;
 };
 export const MetadataMount = ({ metadata, parameters, output: Output }: MetadataProps) => {

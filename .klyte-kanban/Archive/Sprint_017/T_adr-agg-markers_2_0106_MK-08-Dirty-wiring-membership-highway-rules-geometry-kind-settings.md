@@ -1,7 +1,8 @@
+**End time:** 2026-11-23 01:36 -0300
+**Start time:** 2026-11-23 01:36 -0300
 # [0106] MK-08-Dirty-wiring-membership-highway-rules-geometry-kind-settings
 
-**Developed by:** 
-
+**Developed by:** Auto <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026101320_aggregate-owned-highway-markers/11-mileage-markers-sprint-roadmap.md MK-08; 02-ownership-and-nonselect.md
@@ -28,14 +29,14 @@ Dirty AdrAggregateMarkerReconcileSystem from membership add/remove/reorder/remap
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] Membership changes dirty marker reconcile
-- [ ] Highway data writes dirty marker reconcile
-- [ ] MarkerRules writes dirty marker reconcile
-- [ ] Kind-settings writes dirty marker reconcile
-- [ ] Member edge geometry updates dirty marker reconcile
-- [ ] Clearing highway or disabling mileage removes generated Mileage only
-- [ ] Manual markers never destroyed by reconcile
-- [ ] Compile succeeds after build verify or user build
+- [x] Membership changes dirty marker reconcile
+- [x] Highway data writes dirty marker reconcile
+- [x] MarkerRules writes dirty marker reconcile
+- [x] Kind-settings writes dirty marker reconcile
+- [x] Member edge geometry updates dirty marker reconcile
+- [x] Clearing highway or disabling mileage removes generated Mileage only
+- [x] Manual markers never destroyed by reconcile
+- [x] Compile succeeds after build verify or user build
 
 ---
 
@@ -43,6 +44,10 @@ Dirty AdrAggregateMarkerReconcileSystem from membership add/remove/reorder/remap
 
 1. Hook AdrNameAggregateMembershipSystem and AdrNameAggregateMaintenanceSystem
 2. Reuse same dirty bit/tag pattern as other ADR rules
+3. EnsureNameDirty marks marker reconcile
+4. SIP highway + marker-rules setters MarkAggregateMarkersDirty
+5. Maintenance remaps dirty markers
+6. Kind settings IsDirty consumed by reconcile
 
 ---
 

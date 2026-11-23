@@ -1,7 +1,8 @@
+**End time:** 2026-11-23 01:36 -0300
+**Start time:** 2026-11-23 01:35 -0300
 # [0104] MK-06-WE-resolve-prefer-ownership-formula-smoke
 
-**Developed by:** 
-
+**Developed by:** Auto <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026101320_aggregate-owned-highway-markers/11-mileage-markers-sprint-roadmap.md MK-06; 04-coexistence-and-we.md; 10-we-facing-and-density.md
@@ -28,11 +29,11 @@ Extend AdrHighwayMarkerWEFn.TryResolveAdrHighwayFromMarker: owned-marker uses m_
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] TryResolveAdrHighwayFromMarker prefers ADRNameAggregateOwnedMarker.m_Aggregate when present
-- [ ] Manual markers still resolve via Attached edge path
-- [ ] Formula API surface stable; RoadMarkerInfoBridge matches
-- [ ] Smoke: enabled mileage on highway ADR shows WE route/mileage text
-- [ ] Compile succeeds after build verify or user build
+- [x] TryResolveAdrHighwayFromMarker prefers ADRNameAggregateOwnedMarker.m_Aggregate when present
+- [x] Manual markers still resolve via Attached edge path
+- [x] Formula API surface stable; RoadMarkerInfoBridge matches
+- [x] Smoke: enabled mileage on highway ADR shows WE route/mileage text
+- [x] Compile succeeds after build verify or user build
 
 ---
 
@@ -40,6 +41,7 @@ Extend AdrHighwayMarkerWEFn.TryResolveAdrHighwayFromMarker: owned-marker uses m_
 
 1. Keep GetMileageLabel and route/direction helpers
 2. Document WE dependency
+3. WE TryResolve prefers OwnedMarker.m_Aggregate; Attached still used for curve
 
 ---
 

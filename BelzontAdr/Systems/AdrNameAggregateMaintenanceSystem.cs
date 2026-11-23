@@ -30,6 +30,15 @@ namespace BelzontAdr
         /// </summary>
         private readonly HashSet<Entity> m_knownReplacements = new HashSet<Entity>();
 
+        /// <summary>
+        /// original → replacement edges, recorded while Temp is still present so remap still works
+        /// after Temp is stripped on apply (Created-only successors).
+        /// </summary>
+        private readonly Dictionary<Entity, List<Entity>> m_pendingRemaps = new Dictionary<Entity, List<Entity>>();
+
+        private EntityQuery m_adrLinkedEdgesQuery;
+        private EntityQuery m_updatedAdrMemberEdgesQuery;
+
         protected override void OnCreate()
         {
             base.OnCreate();
@@ -46,6 +55,21 @@ namespace BelzontAdr
                 None = new[]
                 {
                     ComponentType.ReadOnly<Deleted>()
+                }
+            });
+
+            m_updatedAdrMemberEdgesQuery = GetEntityQuery(new EntityQueryDesc
+            {
+                All = new[]
+                {
+                    ComponentType.ReadOnly<Edge>(),
+                    ComponentType.ReadOnly<ADRNameAggregated>(),
+                    ComponentType.ReadOnly<Updated>()
+                },
+                None = new[]
+                {
+                    ComponentType.ReadOnly<Deleted>(),
+                    ComponentType.ReadOnly<Temp>()
                 }
             });
 
@@ -90,6 +114,20 @@ namespace BelzontAdr
                     ComponentType.ReadOnly<Deleted>()
                 }
             });
+
+            m_adrLinkedEdgesQuery = GetEntityQuery(new EntityQueryDesc
+            {
+                All = new[]
+                {
+                    ComponentType.ReadOnly<Edge>(),
+                    ComponentType.ReadOnly<ADRNameAggregated>()
+                },
+                None = new[]
+                {
+                    ComponentType.ReadOnly<Deleted>(),
+                    ComponentType.ReadOnly<Temp>()
+                }
+            });
         }
 
         protected override void OnUpdate()
@@ -98,8 +136,12 @@ namespace BelzontAdr
             SyncTempEdgesFromOriginal();
             PruneKnownReplacements();
 
+            // In-place geometry / reverse-tool updates: regenerate marker poses (facing + snap).
+            var geometryDirtyAggregates = CollectAggregatesWithUpdatedMembers();
+
             if (m_adrAggregatesQuery.IsEmptyIgnoreFilter)
             {
+                PrunePendingRemaps();
                 return;
             }
 
@@ -125,6 +167,8 @@ namespace BelzontAdr
 
                 // Backfill highway component on ADR aggregates from saves predating HW-01.
                 m_membership.EnsureHighwayData(aggregate);
+                // Backfill marker rules + sibling buffer from saves predating MK-01.
+                m_membership.EnsureMarkerRules(aggregate);
                 // Backfill stored AdrNetKind from first member when None (pre-NET-01 saves).
                 m_membership.EnsureNetKind(aggregate);
 
@@ -133,6 +177,12 @@ namespace BelzontAdr
                 {
                     anyChanged = true;
                     continue;
+                }
+
+                if (HealOrphanMemberLinks(aggregate))
+                {
+                    changed = true;
+                    touched = true;
                 }
 
                 if (absorbedChains != null && absorbedChains.Contains(aggregate))
@@ -145,6 +195,13 @@ namespace BelzontAdr
                     changed = true;
                 }
 
+                if (geometryDirtyAggregates != null && geometryDirtyAggregates.Contains(aggregate))
+                {
+                    // Reverse / curve update: markers must rebuild; membership order usually unchanged.
+                    AdrAggregateMarkerReconcileSystem.MarkMarkersDirty(EntityManager, aggregate);
+                    anyChanged = true;
+                }
+
                 if (changed && m_membership.IsAdrNameAggregate(aggregate))
                 {
                     m_membership.ResortMembers(aggregate);
@@ -152,6 +209,9 @@ namespace BelzontAdr
                     anyChanged = true;
                 }
             }
+
+            // Drop consumed remaps only after remap/heal had a chance to use them.
+            PrunePendingRemaps(oldToNew);
 
             if (anyChanged)
             {
@@ -184,6 +244,7 @@ namespace BelzontAdr
                 }
 
                 m_knownReplacements.Add(tempEdge);
+                RecordPendingRemap(temp.m_Original, tempEdge);
 
                 Entity original = temp.m_Original;
                 if (EntityManager.TryGetComponent(original, out ADRNameAggregated sourceLink)
@@ -215,6 +276,54 @@ namespace BelzontAdr
             }
         }
 
+        private void RecordPendingRemap(Entity original, Entity neu)
+        {
+            if (original == Entity.Null
+                || neu == Entity.Null
+                || original == neu)
+            {
+                return;
+            }
+
+            if (!m_pendingRemaps.TryGetValue(original, out var list))
+            {
+                list = new List<Entity>(2);
+                m_pendingRemaps[original] = list;
+            }
+
+            if (!list.Contains(neu))
+            {
+                list.Add(neu);
+            }
+        }
+
+        /// <summary>
+        /// Member edges Updated in place (road reverse tool, grade/curve edits, etc.).
+        /// </summary>
+        private HashSet<Entity> CollectAggregatesWithUpdatedMembers()
+        {
+            if (m_updatedAdrMemberEdgesQuery.IsEmptyIgnoreFilter)
+            {
+                return null;
+            }
+
+            var dirty = new HashSet<Entity>();
+            using var edges = m_updatedAdrMemberEdgesQuery.ToEntityArray(Allocator.Temp);
+            for (int i = 0; i < edges.Length; i++)
+            {
+                if (!EntityManager.TryGetComponent(edges[i], out ADRNameAggregated link)
+                    || link.m_Aggregate == Entity.Null
+                    || !m_membership.IsAdrNameAggregate(link.m_Aggregate))
+                {
+                    continue;
+                }
+
+                dirty.Add(link.m_Aggregate);
+            }
+
+            return dirty.Count > 0 ? dirty : null;
+        }
+
         private void PruneKnownReplacements()
         {
             if (m_knownReplacements.Count == 0)
@@ -227,6 +336,47 @@ namespace BelzontAdr
                 || !EntityManager.Exists(edge)
                 || EntityManager.HasComponent<Deleted>(edge)
                 || !EntityManager.HasComponent<Created>(edge));
+        }
+
+        private void PrunePendingRemaps(Dictionary<Entity, List<Entity>> appliedRemaps = null)
+        {
+            if (m_pendingRemaps.Count == 0)
+            {
+                return;
+            }
+
+            var deadOriginals = new List<Entity>();
+            foreach (var pair in m_pendingRemaps)
+            {
+                Entity original = pair.Key;
+                var list = pair.Value;
+                for (int i = list.Count - 1; i >= 0; i--)
+                {
+                    Entity neu = list[i];
+                    if (neu == Entity.Null
+                        || !EntityManager.Exists(neu)
+                        || EntityManager.HasComponent<Deleted>(neu))
+                    {
+                        list.RemoveAt(i);
+                    }
+                }
+
+                bool originalGone = original == Entity.Null
+                    || !EntityManager.Exists(original)
+                    || EntityManager.HasComponent<Deleted>(original);
+                bool applied = appliedRemaps != null && appliedRemaps.ContainsKey(original);
+
+                // Consumed apply, or no live successors left for a gone/stale original.
+                if ((applied && originalGone) || list.Count == 0)
+                {
+                    deadOriginals.Add(original);
+                }
+            }
+
+            for (int i = 0; i < deadOriginals.Count; i++)
+            {
+                m_pendingRemaps.Remove(deadOriginals[i]);
+            }
         }
 
         private bool IsReallyNewEdge(Entity edge)
@@ -505,30 +655,31 @@ namespace BelzontAdr
         private Dictionary<Entity, List<Entity>> BuildAppliedOldToNewMap()
         {
             var map = new Dictionary<Entity, List<Entity>>();
-            if (m_createdTempEdgesQuery.IsEmptyIgnoreFilter)
-            {
-                return map;
-            }
 
-            using var created = m_createdTempEdgesQuery.ToEntityArray(Allocator.Temp);
-            for (int i = 0; i < created.Length; i++)
+            void AddMapping(Entity original, Entity neu)
             {
-                Entity neu = created[i];
-                if (!EntityManager.TryGetComponent(neu, out Temp temp)
-                    || temp.m_Original == Entity.Null
-                    || temp.m_Original == neu
-                    || !EntityManager.Exists(temp.m_Original)
-                    || !EntityManager.HasComponent<Deleted>(temp.m_Original))
+                if (original == Entity.Null
+                    || neu == Entity.Null
+                    || original == neu
+                    || !EntityManager.Exists(neu)
+                    || EntityManager.HasComponent<Deleted>(neu))
                 {
-                    continue;
+                    return;
+                }
+
+                bool originalDeleted = !EntityManager.Exists(original)
+                    || EntityManager.HasComponent<Deleted>(original);
+                if (!originalDeleted)
+                {
+                    return;
                 }
 
                 m_knownReplacements.Add(neu);
 
-                if (!map.TryGetValue(temp.m_Original, out var list))
+                if (!map.TryGetValue(original, out var list))
                 {
                     list = new List<Entity>(2);
-                    map[temp.m_Original] = list;
+                    map[original] = list;
                 }
 
                 if (!list.Contains(neu))
@@ -537,7 +688,89 @@ namespace BelzontAdr
                 }
             }
 
+            // Live Created+Temp with deleted original (apply still in flight).
+            if (!m_createdTempEdgesQuery.IsEmptyIgnoreFilter)
+            {
+                using var created = m_createdTempEdgesQuery.ToEntityArray(Allocator.Temp);
+                for (int i = 0; i < created.Length; i++)
+                {
+                    Entity neu = created[i];
+                    if (!EntityManager.TryGetComponent(neu, out Temp temp)
+                        || temp.m_Original == Entity.Null
+                        || temp.m_Original == neu)
+                    {
+                        continue;
+                    }
+
+                    RecordPendingRemap(temp.m_Original, neu);
+                    AddMapping(temp.m_Original, neu);
+                }
+            }
+
+            // After Temp strip, successors remain only as Created — use recorded remaps.
+            foreach (var pair in m_pendingRemaps)
+            {
+                Entity original = pair.Key;
+                var successors = pair.Value;
+                for (int i = 0; i < successors.Count; i++)
+                {
+                    AddMapping(original, successors[i]);
+                }
+            }
+
             return map;
+        }
+
+        /// <summary>
+        /// Edges that still carry <see cref="ADRNameAggregated"/> for this aggregate but are missing
+        /// from the element buffer (failed remap after Temp strip) are re-inserted with mirrored flags.
+        /// </summary>
+        private bool HealOrphanMemberLinks(Entity aggregate)
+        {
+            if (!m_membership.IsAdrNameAggregate(aggregate)
+                || m_adrLinkedEdgesQuery.IsEmptyIgnoreFilter)
+            {
+                return false;
+            }
+
+            var buffer = EntityManager.GetBuffer<ADRNameAggregateElement>(aggregate);
+            var members = new HashSet<Entity>(buffer.Length);
+            for (int i = 0; i < buffer.Length; i++)
+            {
+                Entity edge = buffer[i].m_Edge;
+                if (edge != Entity.Null)
+                {
+                    members.Add(edge);
+                }
+            }
+
+            bool healed = false;
+            using var linked = m_adrLinkedEdgesQuery.ToEntityArray(Allocator.Temp);
+            for (int i = 0; i < linked.Length; i++)
+            {
+                Entity edge = linked[i];
+                if (!EntityManager.TryGetComponent(edge, out ADRNameAggregated link)
+                    || link.m_Aggregate != aggregate
+                    || members.Contains(edge))
+                {
+                    continue;
+                }
+
+                // Re-acquire buffer — Add/structural changes invalidate handles.
+                buffer = EntityManager.GetBuffer<ADRNameAggregateElement>(aggregate);
+                var element = new ADRNameAggregateElement(edge)
+                {
+                    preventPropagation = link.preventPropagation,
+                    numberOverrideActive = link.numberOverrideActive,
+                    numberOverride = link.numberOverride
+                };
+                buffer.Add(element);
+                ApplyLink(edge, aggregate, element);
+                members.Add(edge);
+                healed = true;
+            }
+
+            return healed;
         }
 
         private bool RemapAndDropDeadMembers(
@@ -780,6 +1013,9 @@ namespace BelzontAdr
         }
 
         private void MarkDirty(Entity entity)
-            => AdrPslRegistration.DirtyAdrAggregateConsumers(EntityManager, entity);
+        {
+            AdrPslRegistration.DirtyAdrAggregateConsumers(EntityManager, entity);
+            AdrAggregateMarkerReconcileSystem.MarkMarkersDirty(EntityManager, entity);
+        }
     }
 }

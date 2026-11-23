@@ -1,7 +1,8 @@
+**End time:** 2026-11-23 01:30 -0300
+**Start time:** 2026-11-23 01:27 -0300
 # [0099] MK-01-Components-kind-settings-host-aggregate-lifecycle
 
-**Developed by:** 
-
+**Developed by:** Auto <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026101320_aggregate-owned-highway-markers/11-mileage-markers-sprint-roadmap.md MK-01; 02-ownership-and-nonselect.md; 09-settings-units-and-addresses-tab.md
@@ -29,15 +30,15 @@ First task of epic adr-agg-markers (single-sprint catalog in RefsLibrary 11). Ad
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] AdrAggregateMarkerKind enum with Mileage=0 and reserved values
-- [ ] ADRNameAggregateMarker buffer with m_Marker, kind, stable slot (kind+meters+lateralRole)
-- [ ] ADRNameAggregateOwnedMarker with m_Aggregate, kind, slot
-- [ ] ADRNameAggregateMarkerRules with mileageEnabled default false, mileageIntervalMeters default 1000, mileageIntervalUnitOverride FollowGame/ForceKm/ForceMi; versioned reserve; no hide behavior
-- [ ] EnsureMarkerRules + empty marker buffer on CreateAggregate; maintenance backfill
-- [ ] DestroyAggregate destroys all buffered generated markers then clears buffer
-- [ ] Kind settings IDefaultSerializable host stores CUSTOM_N + two ints; not AdrModData; not overloading AdrHighwayRoutesSystem
-- [ ] Components ISerializable and registered like other ADR types
-- [ ] Compile succeeds after kcs2m_build_verify or user build
+- [x] AdrAggregateMarkerKind enum with Mileage=0 and reserved values
+- [x] ADRNameAggregateMarker buffer with m_Marker, kind, stable slot (kind+meters+lateralRole)
+- [x] ADRNameAggregateOwnedMarker with m_Aggregate, kind, slot
+- [x] ADRNameAggregateMarkerRules with mileageEnabled default false, mileageIntervalMeters default 1000, mileageIntervalUnitOverride FollowGame/ForceKm/ForceMi; versioned reserve; no hide behavior
+- [x] EnsureMarkerRules + empty marker buffer on CreateAggregate; maintenance backfill
+- [x] DestroyAggregate destroys all buffered generated markers then clears buffer
+- [x] Kind settings IDefaultSerializable host stores CUSTOM_N + two ints; not AdrModData; not overloading AdrHighwayRoutesSystem
+- [x] Components ISerializable and registered like other ADR types
+- [x] Compile succeeds after kcs2m_build_verify or user build
 
 ---
 
@@ -49,6 +50,14 @@ First task of epic adr-agg-markers (single-sprint catalog in RefsLibrary 11). Ad
 4. Always-present MarkerRules with defaults
 5. Stable slot composite includes lateralRole
 6. No SubObject as SoT; no picker/hide
+7. Added AdrAggregateMarkerKind, LateralRole, UnitOverride enums
+8. Added ADRNameAggregateMarker buffer + AdrAggregateMarkerSlot
+9. Added ADRNameAggregateOwnedMarker and ADRNameAggregateMarkerRules
+10. CreateAggregate ensures marker buffer + EnsureMarkerRules; DestroyAggregate destroys generated markers
+11. Maintenance backfills EnsureMarkerRules
+12. AdrAggregateMarkerKindSettingsSystem IDefaultSerializable host (CUSTOM_N + two ints)
+13. Registered in AddressesCs2Mod UIUpdate
+14. Build verify OK
 
 ---
 

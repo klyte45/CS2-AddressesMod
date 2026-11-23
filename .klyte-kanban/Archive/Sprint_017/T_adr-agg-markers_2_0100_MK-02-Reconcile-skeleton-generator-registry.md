@@ -1,7 +1,8 @@
+**End time:** 2026-11-23 01:34 -0300
+**Start time:** 2026-11-23 01:34 -0300
 # [0100] MK-02-Reconcile-skeleton-generator-registry
 
-**Developed by:** 
-
+**Developed by:** Auto <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026101320_aggregate-owned-highway-markers/11-mileage-markers-sprint-roadmap.md MK-02; 03-generator-framework-and-mileage.md
@@ -27,12 +28,12 @@ Add AdrAggregateMarkerReconcileSystem and generator strategy table (CollectDesir
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] AdrAggregateMarkerReconcileSystem (or equivalent) exists and can run on dirty aggregates
-- [ ] Generator registry/strategy interface supports CollectDesiredSlots and ApplyVisualDefaults
-- [ ] Match by stable slot id with hooks for spawn/move/destroy
-- [ ] Clearing highway or disabling mileage destroys Mileage kind siblings only
-- [ ] Manual markers never destroyed by reconcile path
-- [ ] Compile succeeds after build verify or user build
+- [x] AdrAggregateMarkerReconcileSystem (or equivalent) exists and can run on dirty aggregates
+- [x] Generator registry/strategy interface supports CollectDesiredSlots and ApplyVisualDefaults
+- [x] Match by stable slot id with hooks for spawn/move/destroy
+- [x] Clearing highway or disabling mileage destroys Mileage kind siblings only
+- [x] Manual markers never destroyed by reconcile path
+- [x] Compile succeeds after build verify or user build
 
 ---
 
@@ -41,6 +42,9 @@ Add AdrAggregateMarkerReconcileSystem and generator strategy table (CollectDesir
 1. Register only no-op or stub until MK-03 registers mileage
 2. Wire enough dirty entry for MK-08 to expand
 3. Membership teardown already destroys via MK-01
+4. AdrAggregateMarkerReconcileSystem + IAdrAggregateMarkerGenerator registry
+5. ADRNameAggregateMarkersDirty tag
+6. Mileage generator registered; spawn/destroy hooks for owned markers only
 
 ---
 

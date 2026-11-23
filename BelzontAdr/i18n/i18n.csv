@@ -388,3 +388,13 @@ K45::ADR.vuio[roadGrouping.hint.cancelDrag]	Cancel drag	Cancelar arraste
 ::HroadGrouping.hint.cancelSelection	Clear selection	Limpar seleção
 ::HroadGrouping.hint.exitTool	Exit tool	Sair da ferramenta
 ::HroadGrouping.hint.cancelDrag	Cancel drag	Cancelar arraste
+K45::ADR.vuio[HighwayAggregateSettings.MileageMarkers]	Generate mileage markers	Gerar marcadores de quilometragem
+K45::ADR.vuio[HighwayAggregateSettings.MileageIntervalKm]	Interval (km)	Intervalo (km)
+K45::ADR.vuio[HighwayAggregateSettings.MileageIntervalMi]	Interval (mi)	Intervalo (mi)
+K45::ADR.vuio[aggregateMarkerSettings.title]	Aggregate markers	Marcadores de agregação
+K45::ADR.vuio[aggregateMarkerSettings.mileageKind]	Mileage markers (defaults)	Marcadores de quilometragem (padrões)
+K45::ADR.vuio[aggregateMarkerSettings.customLayoutN]	WE custom layout (1–7)	Layout WE personalizado (1–7)
+K45::ADR.vuio[aggregateMarkerSettings.param1]	Custom parameter 1	Parâmetro personalizado 1
+K45::ADR.vuio[aggregateMarkerSettings.param2]	Custom parameter 2	Parâmetro personalizado 2
+K45::ADR.vuio[aggregateMarkerSettings.tabTitle]	Marking Styles (WE)	Estilos de marcação (WE)
+K45::ADR.vuio[aggregateMarkerSettings.mileageCard]	Mileage markers	Marcadores de quilometragem

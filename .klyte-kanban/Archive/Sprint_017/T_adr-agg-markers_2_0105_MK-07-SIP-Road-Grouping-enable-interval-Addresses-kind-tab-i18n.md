@@ -1,7 +1,8 @@
+**End time:** 2026-11-23 01:36 -0300
+**Start time:** 2026-11-23 01:36 -0300
 # [0105] MK-07-SIP-Road-Grouping-enable-interval-Addresses-kind-tab-i18n
 
-**Developed by:** 
-
+**Developed by:** Auto <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026101320_aggregate-owned-highway-markers/11-mileage-markers-sprint-roadmap.md MK-07; 09-settings-units-and-addresses-tab.md
@@ -28,13 +29,13 @@ SIP + Road Grouping: mileageEnabled + interval (integer/half steps in global gam
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] SIP ADR highway block exposes mileage enable + interval (half steps, game units)
-- [ ] Road Grouping tool options parity for same fields
-- [ ] Per-aggregate unit override serializes with no UI
-- [ ] Addresses root tab edits mileage kind CUSTOM_N + two ints via dedicated binder
-- [ ] Writes dirty reconcile consumers
-- [ ] i18n via kcs2m_i18n_* only (no hand-edit locale CSV)
-- [ ] Frontend build succeeds for changed VUIO package
+- [x] SIP ADR highway block exposes mileage enable + interval (half steps, game units)
+- [x] Road Grouping tool options parity for same fields
+- [x] Per-aggregate unit override serializes with no UI
+- [x] Addresses root tab edits mileage kind CUSTOM_N + two ints via dedicated binder
+- [x] Writes dirty reconcile consumers
+- [x] i18n via kcs2m_i18n_* only (no hand-edit locale CSV)
+- [x] Frontend build succeeds for changed VUIO package
 
 ---
 
@@ -42,6 +43,11 @@ SIP + Road Grouping: mileageEnabled + interval (integer/half steps in global gam
 
 1. Do not extend AdrHighwayRoutesSystem for kind settings
 2. Reuse AdrRoadAddressNumbering unit helpers
+3. HighwayAggregateSettings SIP+tool: mileageMarkersEnabled + interval half-steps
+4. Addresses root tab aggregateMarkers + AggregateMarkerKindSettingsCmp
+5. SelectInfoPanelService + AggregateMarkerKindService binders
+6. i18n via kcs2m_i18n_master_append
+7. Build verify OK
 
 ---
 

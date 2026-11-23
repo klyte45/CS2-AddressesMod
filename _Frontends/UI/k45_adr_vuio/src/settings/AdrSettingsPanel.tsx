@@ -5,13 +5,15 @@ import { getModule } from "cs2/modding";
 import { JSX } from "react";
 import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import { translate } from "./translate";
+import { translate as translateVuio } from "utility/translate";
 import { CityNamesetLibraryCmp } from "./tabs/namesets/CityNamesetLibraryCmp";
 import { OverrideSettingsCmp } from "./tabs/overrides/OverrideSettingsCmp";
 import { RegionEditor } from "./tabs/region/RegionEditor";
 import { RoadPrefixCmp } from "./tabs/roadPrefix/RoadPrefixCmp";
+import { AggregateMarkerKindSettingsCmp } from "./tabs/aggregateMarkers/AggregateMarkerKindSettingsCmp";
 import styles from "./AdrSettingsPanel.module.scss";
 
-type RootTabKey = "namesets" | "overrides" | "roadPrefix" | "region";
+type RootTabKey = "namesets" | "overrides" | "roadPrefix" | "region" | "aggregateMarkers";
 
 type AdrSettingsPanelProps = {
     onClose: () => void;
@@ -35,7 +37,7 @@ type AdrSettingsShellProps = {
     children: (parts: AdrSettingsShellParts) => JSX.Element;
 };
 
-const rootTabs: RootTabKey[] = ["namesets", "overrides", "roadPrefix", "region"];
+const rootTabs: RootTabKey[] = ["namesets", "overrides", "roadPrefix", "region", "aggregateMarkers"];
 
 const tabPlaceholders: Partial<Record<RootTabKey, string>> = {
     roadPrefix: "Road prefix — Sprint 4",
@@ -68,6 +70,7 @@ export const AdrSettingsShell = ({ titleBar, children }: AdrSettingsShellProps):
         overrides: translate("overrideSettings.title"),
         roadPrefix: translate("roadPrefixSettings.title"),
         region: translate("regionSettings.title"),
+        aggregateMarkers: translateVuio("aggregateMarkerSettings.tabTitle"),
     }), []);
 
     const VR = VanillaComponentResolver.instance;
@@ -111,6 +114,9 @@ export const AdrSettingsShell = ({ titleBar, children }: AdrSettingsShellProps):
         }
         if (selectedTab === "region") {
             return <RegionEditor />;
+        }
+        if (selectedTab === "aggregateMarkers") {
+            return <AggregateMarkerKindSettingsCmp />;
         }
         return <div className={styles.tabPlaceholder}>{tabPlaceholders[selectedTab]}</div>;
     })();

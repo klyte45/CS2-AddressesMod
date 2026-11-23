@@ -1,0 +1,103 @@
+using Belzont.Utils;
+using Colossal.Serialization.Entities;
+using System;
+using Unity.Entities;
+
+namespace BelzontAdr
+{
+    /// <summary>
+    /// Sibling buffer on an ADR name-aggregate listing generated (aggregate-owned) marker entities.
+    /// Stable <see cref="slot"/> survives entity recreate across reconcile.
+    /// </summary>
+    [InternalBufferCapacity(0)]
+    public struct ADRNameAggregateMarker : IBufferElementData, IEquatable<ADRNameAggregateMarker>, ISerializable
+    {
+        private const uint CURRENT_VERSION = 0;
+
+        public Entity m_Marker;
+        public AdrAggregateMarkerKind kind;
+        /// <summary>Packed stable id: kind + target chain meters + lateral role.</summary>
+        public AdrAggregateMarkerSlot slot;
+
+        public ADRNameAggregateMarker(Entity marker, AdrAggregateMarkerKind kind, AdrAggregateMarkerSlot slot)
+        {
+            m_Marker = marker;
+            this.kind = kind;
+            this.slot = slot;
+        }
+
+        public void Serialize<TWriter>(TWriter writer) where TWriter : IWriter
+        {
+            writer.Write(CURRENT_VERSION);
+            writer.Write(m_Marker);
+            writer.Write((byte)kind);
+            slot.Serialize(writer);
+        }
+
+        public void Deserialize<TReader>(TReader reader) where TReader : IReader
+        {
+            reader.CheckVersionK45(CURRENT_VERSION, GetType());
+            reader.Read(out m_Marker);
+            reader.Read(out byte kindByte);
+            kind = (AdrAggregateMarkerKind)kindByte;
+            slot.Deserialize(reader);
+        }
+
+        public readonly bool Equals(ADRNameAggregateMarker other) => m_Marker.Equals(other.m_Marker);
+
+        public override readonly int GetHashCode() => m_Marker.GetHashCode();
+    }
+
+    /// <summary>
+    /// Stable slot key for generated markers (not entity ids).
+    /// </summary>
+    public struct AdrAggregateMarkerSlot : IEquatable<AdrAggregateMarkerSlot>, ISerializable
+    {
+        private const uint CURRENT_VERSION = 0;
+
+        public AdrAggregateMarkerKind kind;
+        public int targetChainMeters;
+        public AdrAggregateMarkerLateralRole lateralRole;
+
+        public AdrAggregateMarkerSlot(AdrAggregateMarkerKind kind, int targetChainMeters, AdrAggregateMarkerLateralRole lateralRole)
+        {
+            this.kind = kind;
+            this.targetChainMeters = targetChainMeters;
+            this.lateralRole = lateralRole;
+        }
+
+        public void Serialize<TWriter>(TWriter writer) where TWriter : IWriter
+        {
+            writer.Write(CURRENT_VERSION);
+            writer.Write((byte)kind);
+            writer.Write(targetChainMeters);
+            writer.Write((byte)lateralRole);
+        }
+
+        public void Deserialize<TReader>(TReader reader) where TReader : IReader
+        {
+            reader.CheckVersionK45(CURRENT_VERSION, GetType());
+            reader.Read(out byte kindByte);
+            kind = (AdrAggregateMarkerKind)kindByte;
+            reader.Read(out targetChainMeters);
+            reader.Read(out byte roleByte);
+            lateralRole = (AdrAggregateMarkerLateralRole)roleByte;
+        }
+
+        public readonly bool Equals(AdrAggregateMarkerSlot other)
+            => kind == other.kind
+               && targetChainMeters == other.targetChainMeters
+               && lateralRole == other.lateralRole;
+
+        public override readonly int GetHashCode()
+        {
+            unchecked
+            {
+                int hash = (int)kind;
+                hash = (hash * 397) ^ targetChainMeters;
+                hash = (hash * 397) ^ (int)lateralRole;
+                return hash;
+            }
+        }
+    }
+}

@@ -1,6 +1,7 @@
 using Belzont.Utils;
 using BelzontAdr.Psl;
 using Colossal.Entities;
+using Game.Common;
 using Game.Objects;
 using Game.Tools;
 using System.Text;
@@ -10,8 +11,7 @@ namespace BelzontAdr
 {
     /// <summary>
     /// WE formulae entry points for highway markers.
-    /// Resolve path: marker → <see cref="Attached"/> edge → <see cref="ADRNameAggregated"/> →
-    /// <see cref="ADRNameAggregateHighwayData"/> → highway registry.
+    /// Resolve path: owned marker edge/curve (or manual <see cref="Attached"/>) → aggregate highway → registry.
     /// Markers stay visual-only; route/mileage/direction are not read from <see cref="ADRHighwayMarkerData"/>.
     /// </summary>
     [ModFormulaCategory("K45::ADR.formulaCategory[highwayMarker]")]
@@ -42,9 +42,15 @@ namespace BelzontAdr
             highway = default;
 
             var em = World.DefaultGameObjectInjectionWorld.EntityManager;
-            if (!TryGetAttachedNetEdge(em, marker, out attachedEdge, out curvePos))
+            if (!TryGetMarkerNetAttachment(em, marker, out attachedEdge, out curvePos, out var ownedAggregate))
             {
                 return false;
+            }
+
+            if (ownedAggregate != Entity.Null && em.Exists(ownedAggregate))
+            {
+                adrAggregate = ownedAggregate;
+                return em.TryGetComponent(adrAggregate, out highway);
             }
 
             if (!AdrRoadAddressNumbering.TryGetAdrAggregate(em, attachedEdge, out adrAggregate)
@@ -215,10 +221,43 @@ namespace BelzontAdr
             return sb.Length > 0 ? sb.ToString() : string.Empty;
         }
 
-        private static bool TryGetAttachedNetEdge(EntityManager em, Entity marker, out Entity edge, out float curvePos)
+        private static bool TryGetMarkerNetAttachment(
+            EntityManager em,
+            Entity marker,
+            out Entity edge,
+            out float curvePos,
+            out Entity ownedAggregate)
         {
             edge = Entity.Null;
             curvePos = 0f;
+            ownedAggregate = Entity.Null;
+
+            if (em.TryGetComponent(marker, out ADRNameAggregateOwnedMarker owned)
+                && owned.m_Aggregate != Entity.Null
+                && em.Exists(owned.m_Aggregate))
+            {
+                ownedAggregate = owned.m_Aggregate;
+                edge = owned.m_Edge;
+                curvePos = owned.m_CurvePosition;
+                if (edge == Entity.Null && em.TryGetComponent(marker, out Owner owner))
+                {
+                    edge = owner.m_Owner;
+                }
+
+                if (edge != Entity.Null)
+                {
+                    if (em.TryGetComponent(edge, out Temp tempOwned) && tempOwned.m_Original != Entity.Null)
+                    {
+                        edge = tempOwned.m_Original;
+                    }
+
+                    if (em.Exists(edge))
+                    {
+                        return true;
+                    }
+                }
+            }
+
             if (!em.TryGetComponent<Attached>(marker, out var attached) || attached.m_Parent == Entity.Null)
             {
                 return false;

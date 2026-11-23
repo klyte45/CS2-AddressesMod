@@ -28,12 +28,12 @@ Lateral instances use stable roles: **`Left`**, **`Right`**, **`MedianLeft`**, *
 
 | Role | Pose source | Facing |
 |------|-------------|--------|
-| **Left** | Lateral X of `Road` + `LeftLimit` lane (else fallback left) | Traffic on that shoulder |
-| **Right** | Lateral X of `Road` + `RightLimit` lane (else fallback right) | Traffic on that shoulder |
-| **MedianLeft** | Median area / centerline offset (**two-way only**) | Toward one carriageway |
-| **MedianRight** | Same median strip, **2 m** from MedianLeft (lateral, not chain) | Toward opposite carriageway |
+| **Left** | `SnapSegmentAreas` on buildable non-median, lowest `m_Position.x` | Invert → Left/Right of area tangent; **two-way always +180° Y**; one-way may +180° by drive side |
+| **Right** | Same, highest `m_Position.x` | Same |
+| **MedianLeft** | Halfway center→left border (`Position.x − Width/4`) | Opposite of game median (`−Right(tangent)`) |
+| **MedianRight** | Halfway center→right border (`Position.x + Width/4`) | Game median default (`Right(tangent)`) — no blanket 180° |
 
-Constant: **`MedianPairSeparationMeters = 2f`**.
+Owned markers **keep** `Attached` (WE siblings). `AdrAttachPositionOverrides` excludes `ADRNameAggregateOwnedMarker` from `AttachPositionSystem`; pose comes from `AdrAggregateMarkerPoseUtil` snap.
 
 ### Instance counts per chain-meter slot
 
@@ -42,7 +42,7 @@ Constant: **`MedianPairSeparationMeters = 2f`**.
 | No usable limit lanes, no median | **Left**, **Right** | Fallback: `±(m_Width * 0.5f + 1f)` from centerline |
 | Limits, **one-way** | **Left**, **Right** only | **No** MedianLeft/MedianRight. Any median treatment **aligns with shoulder** lines. Side without lanes in default travel direction → **Transform Y +180°** |
 | Limits, **two-way**, no median | **Left**, **Right** | |
-| Limits, **two-way**, **+ median** | **Left**, **Right**, **MedianLeft**, **MedianRight** | **4**; 2 m between median instances |
+| Limits, **two-way**, **+ median** | **Left**, **Right**, **MedianLeft**, **MedianRight** | **4**; median pair halfway from center toward each strip border |
 
 Stable slot composite includes **`lateralRole`** (`Left` / `Right` / `MedianLeft` / `MedianRight`, or packed index 0..3). See [03](03-generator-framework-and-mileage.md).
 

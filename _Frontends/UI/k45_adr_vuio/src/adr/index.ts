@@ -388,6 +388,10 @@ export type SelectedInfoOptions = {
     /** Chain-start baseline in meters (component storage). UI converts to km/mi. */
     mileageOverrideMeters?: number;
     reverseCounting?: boolean;
+    /** Opt-in generated mileage markers on this ADR aggregate. */
+    mileageMarkersEnabled?: boolean;
+    /** Interval in meters (component storage). UI converts to km/mi half-steps. */
+    mileageIntervalMeters?: number;
 };
 
 export enum AdrEntityType {
@@ -440,6 +444,30 @@ export class SelectInfoPanelService {
     /** Pass meters; component storage is always meters. */
     static async setMileageOverrideMeters(x: Entity, mileageMeters: number): Promise<boolean> { return await engine.call("k45::adr.selectionPanel.setMileageOverrideMeters", x, mileageMeters); }
     static async setReverseCounting(x: Entity, reverse: boolean): Promise<boolean> { return await engine.call("k45::adr.selectionPanel.setReverseCounting", x, reverse); }
+    static async setMileageMarkersEnabled(x: Entity, enabled: boolean): Promise<boolean> { return await engine.call("k45::adr.selectionPanel.setMileageMarkersEnabled", x, enabled); }
+    /** Pass meters; component storage is always meters. */
+    static async setMileageIntervalMeters(x: Entity, intervalMeters: number): Promise<boolean> { return await engine.call("k45::adr.selectionPanel.setMileageIntervalMeters", x, intervalMeters); }
+}
+
+const AGG_MARKER_KIND_PREFIX = "k45::adr.aggregateMarkerKind.";
+export type AggregateMarkerKindDefaults = {
+    displayInformation: number;
+    numericCustomParam1: number;
+    numericCustomParam2: number;
+    pylonCount: number;
+    pylonSpacing: number;
+    pylonMaterial: number;
+    pylonFormat: number;
+    pylonHeight: number;
+};
+
+export class AggregateMarkerKindService {
+    static async getMileageDefaults(): Promise<AggregateMarkerKindDefaults> {
+        return await engine.call(AGG_MARKER_KIND_PREFIX + "getMileageDefaults");
+    }
+    static async setMileageDefaults(data: AggregateMarkerKindDefaults): Promise<void> {
+        await engine.call(AGG_MARKER_KIND_PREFIX + "setMileageDefaults", data);
+    }
 }
 
 const VEHICLE_PREFIX = "k45::adr.vehicles.";

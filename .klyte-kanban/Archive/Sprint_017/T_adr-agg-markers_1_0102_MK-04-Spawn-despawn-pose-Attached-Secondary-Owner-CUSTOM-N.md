@@ -1,7 +1,8 @@
+**End time:** 2026-11-23 01:34 -0300
+**Start time:** 2026-11-23 01:34 -0300
 # [0102] MK-04-Spawn-despawn-pose-Attached-Secondary-Owner-CUSTOM-N
 
-**Developed by:** 
-
+**Developed by:** Auto <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026101320_aggregate-owned-highway-markers/11-mileage-markers-sprint-roadmap.md MK-04; 08-spawn-secondary-and-sip.md; 10-we-facing-and-density.md
@@ -28,14 +29,14 @@ Create from K45_ADR_HighwayMarker archetype. PrefabRef, Transform with per-role 
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] Missing slots spawn entities from K45_ADR_HighwayMarker archetype
-- [ ] Extras destroyed; moves update Attached and Transform
-- [ ] Secondary + Owner(member edge) + owned-marker on each generated entity
-- [ ] ADRHighwayMarkerData Initialized with CUSTOM_N and two ints from kind settings; WE/PSL refreshed
-- [ ] Transform facing per lateral role; one-way non-driven Y+180
-- [ ] Edge SubObject not used as source of truth
-- [ ] Markers visible in world when mileage enabled on a highway ADR aggregate
-- [ ] Compile succeeds after build verify or user build
+- [x] Missing slots spawn entities from K45_ADR_HighwayMarker archetype
+- [x] Extras destroyed; moves update Attached and Transform
+- [x] Secondary + Owner(member edge) + owned-marker on each generated entity
+- [x] ADRHighwayMarkerData Initialized with CUSTOM_N and two ints from kind settings; WE/PSL refreshed
+- [x] Transform facing per lateral role; one-way non-driven Y+180
+- [x] Edge SubObject not used as source of truth
+- [x] Markers visible in world when mileage enabled on a highway ADR aggregate
+- [x] Compile succeeds after build verify or user build
 
 ---
 
@@ -43,6 +44,7 @@ Create from K45_ADR_HighwayMarker archetype. PrefabRef, Transform with per-role 
 
 1. Same CUSTOM_N for all roles
 2. Reuse placeable prefab; no second prefab in v1
+3. Spawn via AdrAggregateMarkerPrefabUtil from K45_ADR_HighwayMarker; Secondary+Owner+Attached+CUSTOM_N
 
 ---
 

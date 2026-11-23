@@ -23,11 +23,12 @@ Reuse placeable prefab **`K45_ADR_HighwayMarker`**. Stamp **`Secondary` + `Owner
 1. `CreateEntity` from `ObjectData.m_Archetype` of `K45_ADR_HighwayMarker` (same pattern as `SecondaryObjectSystem`).
 2. Set `PrefabRef` to that prefab.
 3. Set `Transform` (world pose **including facing** — see [07](07-lane-pose-and-width-apis.md) / [10](10-we-facing-and-density.md)).
-4. Set `Attached { m_Parent = member edge, m_CurvePosition = t }`.
+4. Set `Attached { m_Parent = member edge, m_CurvePosition = t }` (required for WE sibling formulas). **`AdrAttachPositionOverrides`** rebuilds `AttachPositionSystem.m_UpdateQuery` to `Exclude<ADRNameAggregateOwnedMarker>` so owned markers are not snapped to placeable road rules.
 5. Initialize `ADRHighwayMarkerData` (`Initialized`, `displayInformation` = CUSTOM_N from kind settings, numeric params); refresh PSL registration after writes.
 6. Add **`Secondary`** + **`Owner(member edge)`**.
-7. Add **`ADRNameAggregateOwnedMarker`**; append `ADRNameAggregateMarker` buffer on aggregate.
+7. Add **`ADRNameAggregateOwnedMarker`** (aggregate + slot + edge + curve t); append `ADRNameAggregateMarker` buffer on aggregate.
 8. **Do not** register into edge `SubObject` as source of truth (ADR buffer owns lifecycle).
+9. WE resolve: owned edge/curve first, else `Attached` (manuals).
 
 **Recommendation:** reuse the placeable prefab (shared WE name/layout). Do **not** invent a second prefab for v1.
 

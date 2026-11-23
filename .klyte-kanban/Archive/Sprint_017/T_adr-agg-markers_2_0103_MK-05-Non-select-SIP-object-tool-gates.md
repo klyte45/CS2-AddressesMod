@@ -1,7 +1,8 @@
+**End time:** 2026-11-23 01:35 -0300
+**Start time:** 2026-11-23 01:35 -0300
 # [0103] MK-05-Non-select-SIP-object-tool-gates
 
-**Developed by:** 
-
+**Developed by:** Auto <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026101320_aggregate-owned-highway-markers/11-mileage-markers-sprint-roadmap.md MK-05; 08-spawn-secondary-and-sip.md; 01-non-goals.md
@@ -27,11 +28,11 @@ Gate AdrSelectionInfoPanelSystem GetEntityOptions: RoadMark only if ADRHighwayMa
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] GetEntityOptions adds RoadMark only when ADRHighwayMarkerData present AND ADRNameAggregateOwnedMarker absent
-- [ ] Manual placeable markers still get RoadMark
-- [ ] No generated-marker picker or hide UI shipped
-- [ ] Object tool does not treat generated as player-authored placeables
-- [ ] Compile succeeds after build verify or user build
+- [x] GetEntityOptions adds RoadMark only when ADRHighwayMarkerData present AND ADRNameAggregateOwnedMarker absent
+- [x] Manual placeable markers still get RoadMark
+- [x] No generated-marker picker or hide UI shipped
+- [x] Object tool does not treat generated as player-authored placeables
+- [x] Compile succeeds after build verify or user build
 
 ---
 
@@ -39,6 +40,7 @@ Gate AdrSelectionInfoPanelSystem GetEntityOptions: RoadMark only if ADRHighwayMa
 
 1. One-condition gate in AdrSelectionInfoPanelSystem
 2. No Harmony invent for DefaultTool
+3. SIP RoadMark requires !ADRNameAggregateOwnedMarker
 
 ---
 

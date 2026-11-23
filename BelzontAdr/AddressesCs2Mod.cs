@@ -34,6 +34,9 @@ namespace BelzontAdr
             // Name transfers use NameSystem.SetCustomName → EndFrameBarrier (allowed in MainLoop only).
             updateSystem.UpdateAt<AdrNameAggregateMembershipSystem>(SystemUpdatePhase.MainLoop);
             updateSystem.UpdateAt<AdrNameAggregateMaintenanceSystem>(SystemUpdatePhase.ModificationEnd);
+            // Must run before Objects.SearchSystem (also Mod5): Created/Updated are cleaned same frame,
+            // and SearchSystem is what registers Static objects for MeshBatch / CullingInfo.
+            updateSystem.UpdateBefore<AdrAggregateMarkerReconcileSystem, Game.Objects.SearchSystem>(SystemUpdatePhase.Modification5);
             // LBL-02/03/04: TMP bake + placement + FillNameMeshes (after vanilla AggregateMeshSystem prefab init).
             updateSystem.UpdateAfter<AdrRoadNameLabelMeshSystem, AggregateMeshSystem>(SystemUpdatePhase.PreCulling);
             updateSystem.UpdateBefore<PreDeserialize<AdrRoadNameLabelMeshSystem>>(SystemUpdatePhase.Deserialize);
@@ -49,6 +52,7 @@ namespace BelzontAdr
             updateSystem.UpdateAt<TempRoadMarkerTooltip>(SystemUpdatePhase.UITooltip);
             updateSystem.UpdateAt<AdrRoadGroupingTooltipSystem>(SystemUpdatePhase.UITooltip);
             updateSystem.UpdateAt<AdrHighwayRoutesSystem>(SystemUpdatePhase.ModificationEnd);
+            updateSystem.UpdateAt<AdrAggregateMarkerKindSettingsSystem>(SystemUpdatePhase.UIUpdate);
             updateSystem.UpdateAt<AdrHighwayMarkerPslObserver>(SystemUpdatePhase.Modification2B);
             updateSystem.UpdateAt<AdrEdgeAddressRangeInvalidateSystem>(SystemUpdatePhase.Modification2B);
             updateSystem.UpdateAt<AdrEdgeAddressRangeSystem>(SystemUpdatePhase.Rendering);

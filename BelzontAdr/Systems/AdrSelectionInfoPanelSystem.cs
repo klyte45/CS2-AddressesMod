@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.Entities;
+using Unity.Mathematics;
 using static Belzont.Utils.NameSystemExtensions;
 
 namespace BelzontAdr
@@ -41,6 +42,8 @@ namespace BelzontAdr
             eventCaller("selectionPanel.setMileageOverrideActive", SetMileageOverrideActive);
             eventCaller("selectionPanel.setMileageOverrideMeters", SetMileageOverrideMeters);
             eventCaller("selectionPanel.setReverseCounting", SetReverseCounting);
+            eventCaller("selectionPanel.setMileageMarkersEnabled", SetMileageMarkersEnabled);
+            eventCaller("selectionPanel.setMileageIntervalMeters", SetMileageIntervalMeters);
         }
 
         public void SetupCaller(Action<string, object[]> eventCaller)
@@ -80,7 +83,8 @@ namespace BelzontAdr
         private List<AdrEntityBase> GetEntityOptions(Entity e)
         {
             var resultList = new List<AdrEntityBase>();
-            if (EntityManager.HasComponent<ADRHighwayMarkerData>(e))
+            if (EntityManager.HasComponent<ADRHighwayMarkerData>(e)
+                && !EntityManager.HasComponent<ADRNameAggregateOwnedMarker>(e))
             {
                 resultList.Add(new() { type = AdrEntityType.RoadMark });
             }
@@ -388,6 +392,13 @@ namespace BelzontAdr
             result.mileageOverrideActive = highway.mileageOverrideActive;
             result.mileageOverrideMeters = highway.mileageOverrideMeters;
             result.reverseCounting = highway.reverseCounting;
+
+            membershipSystem.EnsureMarkerRules(host);
+            if (EntityManager.TryGetComponent(host, out ADRNameAggregateMarkerRules markerRules))
+            {
+                result.mileageMarkersEnabled = markerRules.mileageEnabled;
+                result.mileageIntervalMeters = markerRules.mileageIntervalMeters;
+            }
         }
 
         /// <summary>
@@ -456,6 +467,7 @@ namespace BelzontAdr
             if (IsClearedHighwayDataId(highwayDataId))
             {
                 EntityManager.SetComponentData(adr, ADRNameAggregateHighwayData.CreateDefault());
+                membershipSystem.MarkAggregateMarkersDirty(adr);
                 DirtyAdrAggregateConsumers(adr);
                 return true;
             }
@@ -468,6 +480,7 @@ namespace BelzontAdr
 
             highway.highwayDataId = id;
             EntityManager.SetComponentData(adr, highway);
+            membershipSystem.MarkAggregateMarkersDirty(adr);
             DirtyAdrAggregateConsumers(adr);
             return true;
         }
@@ -501,6 +514,7 @@ namespace BelzontAdr
 
             highway.routeDirection = (ADRNameAggregateHighwayData.RouteDirection)routeDirection;
             EntityManager.SetComponentData(adr, highway);
+            membershipSystem.MarkAggregateMarkersDirty(adr);
             DirtyAdrAggregateConsumers(adr);
             return true;
         }
@@ -515,6 +529,7 @@ namespace BelzontAdr
 
             highway.mileageOverrideActive = active;
             EntityManager.SetComponentData(adr, highway);
+            membershipSystem.MarkAggregateMarkersDirty(adr);
             DirtyAdrAggregateConsumers(adr);
             return true;
         }
@@ -529,6 +544,7 @@ namespace BelzontAdr
 
             highway.mileageOverrideMeters = mileageMeters;
             EntityManager.SetComponentData(adr, highway);
+            membershipSystem.MarkAggregateMarkersDirty(adr);
             DirtyAdrAggregateConsumers(adr);
             return true;
         }
@@ -543,6 +559,39 @@ namespace BelzontAdr
 
             highway.reverseCounting = reverse;
             EntityManager.SetComponentData(adr, highway);
+            membershipSystem.MarkAggregateMarkersDirty(adr);
+            DirtyAdrAggregateConsumers(adr);
+            return true;
+        }
+
+        private bool SetMileageMarkersEnabled(Entity entity, bool enabled)
+        {
+            if (!TryResolveAdrHighwayHost(entity, out Entity adr))
+            {
+                return false;
+            }
+
+            membershipSystem.EnsureMarkerRules(adr);
+            var rules = EntityManager.GetComponentData<ADRNameAggregateMarkerRules>(adr);
+            rules.mileageEnabled = enabled;
+            EntityManager.SetComponentData(adr, rules);
+            membershipSystem.MarkAggregateMarkersDirty(adr);
+            DirtyAdrAggregateConsumers(adr);
+            return true;
+        }
+
+        private bool SetMileageIntervalMeters(Entity entity, int intervalMeters)
+        {
+            if (!TryResolveAdrHighwayHost(entity, out Entity adr))
+            {
+                return false;
+            }
+
+            membershipSystem.EnsureMarkerRules(adr);
+            var rules = EntityManager.GetComponentData<ADRNameAggregateMarkerRules>(adr);
+            rules.mileageIntervalMeters = math.max(1, intervalMeters);
+            EntityManager.SetComponentData(adr, rules);
+            membershipSystem.MarkAggregateMarkersDirty(adr);
             DirtyAdrAggregateConsumers(adr);
             return true;
         }
@@ -634,6 +683,8 @@ namespace BelzontAdr
             public bool mileageOverrideActive;
             public int mileageOverrideMeters;
             public bool reverseCounting;
+            public bool mileageMarkersEnabled;
+            public int mileageIntervalMeters;
         }
 
         private enum AdrEntityType

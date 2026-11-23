@@ -79,7 +79,9 @@ namespace BelzontAdr
             var aggregate = EntityManager.CreateEntity();
             EntityManager.AddComponentData(aggregate, ADRNameAggregate.CreateDefault());
             EntityManager.AddBuffer<ADRNameAggregateElement>(aggregate);
+            EntityManager.AddBuffer<ADRNameAggregateMarker>(aggregate);
             EnsureHighwayData(aggregate);
+            EnsureMarkerRules(aggregate);
             return aggregate;
         }
 
@@ -96,6 +98,28 @@ namespace BelzontAdr
             }
 
             EntityManager.AddComponentData(aggregate, ADRNameAggregateHighwayData.CreateDefault());
+        }
+
+        /// <summary>
+        /// Always-present marker generation rules + empty marker sibling buffer.
+        /// Safe to call on existing entities loaded before MK-01.
+        /// </summary>
+        public void EnsureMarkerRules(Entity aggregate)
+        {
+            if (!IsAdrNameAggregate(aggregate))
+            {
+                return;
+            }
+
+            if (!EntityManager.HasComponent<ADRNameAggregateMarkerRules>(aggregate))
+            {
+                EntityManager.AddComponentData(aggregate, ADRNameAggregateMarkerRules.CreateDefault());
+            }
+
+            if (!EntityManager.HasBuffer<ADRNameAggregateMarker>(aggregate))
+            {
+                EntityManager.AddBuffer<ADRNameAggregateMarker>(aggregate);
+            }
         }
 
         /// <summary>
@@ -806,6 +830,30 @@ namespace BelzontAdr
                 return;
             }
 
+            if (EntityManager.TryGetBuffer(aggregate, true, out DynamicBuffer<ADRNameAggregateMarker> markers))
+            {
+                // Snapshot — DestroyEntity invalidates DynamicBuffer handles.
+                var markerEntities = new List<Entity>(markers.Length);
+                for (int i = 0; i < markers.Length; i++)
+                {
+                    markerEntities.Add(markers[i].m_Marker);
+                }
+
+                for (int i = 0; i < markerEntities.Count; i++)
+                {
+                    Entity marker = markerEntities[i];
+                    if (marker != Entity.Null && EntityManager.Exists(marker))
+                    {
+                        EntityManager.DestroyEntity(marker);
+                    }
+                }
+
+                if (EntityManager.TryGetBuffer(aggregate, false, out DynamicBuffer<ADRNameAggregateMarker> writableMarkers))
+                {
+                    writableMarkers.Clear();
+                }
+            }
+
             if (EntityManager.TryGetBuffer(aggregate, false, out DynamicBuffer<ADRNameAggregateElement> buffer))
             {
                 for (int i = buffer.Length - 1; i >= 0; i--)
@@ -1283,6 +1331,7 @@ namespace BelzontAdr
 
             // Path drag / reorder may call ResortMembers without EnsureNameDirty.
             AdrPslRegistration.DirtyAdrAggregateConsumers(EntityManager, aggregate);
+            AdrAggregateMarkerReconcileSystem.MarkMarkersDirty(EntityManager, aggregate);
         }
 
         private List<Entity> OrderIslandStraight(
@@ -1543,7 +1592,14 @@ namespace BelzontAdr
         }
 
         private void EnsureNameDirty(Entity entity, Entity extraEdge = default)
-            => AdrPslRegistration.DirtyAdrAggregateConsumers(EntityManager, entity, stolenFrom: default, extraEdge);
+        {
+            AdrPslRegistration.DirtyAdrAggregateConsumers(EntityManager, entity, stolenFrom: default, extraEdge);
+            AdrAggregateMarkerReconcileSystem.MarkMarkersDirty(EntityManager, entity);
+        }
+
+        /// <summary>MK-08: rules/membership may call directly.</summary>
+        public void MarkAggregateMarkersDirty(Entity aggregate)
+            => AdrAggregateMarkerReconcileSystem.MarkMarkersDirty(EntityManager, aggregate);
 
         private static int IndexOfEdge(DynamicBuffer<ADRNameAggregateElement> buffer, Entity edge)
         {

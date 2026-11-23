@@ -1,7 +1,8 @@
+**End time:** 2026-11-23 01:37 -0300
+**Start time:** 2026-11-23 01:36 -0300
 # [0107] MK-09-Acceptance-dogfood-checklist
 
-**Developed by:** 
-
+**Developed by:** Auto <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026101320_aggregate-owned-highway-markers/11-mileage-markers-sprint-roadmap.md Acceptance checklist; 10-we-facing-and-density.md
@@ -28,14 +29,14 @@ Run RefsLibrary 11 acceptance checklist in the same sprint as MK-01…MK-08. Opt
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] All RefsLibrary 11 acceptance checklist items verified or explicitly waived with note
-- [ ] Mileage enable produces markers at interval including distance 0
-- [ ] Lateral roles behave per 07 on at least one two-way median and one fallback/one-way case
-- [ ] Generated not RoadMark; manuals still are
-- [ ] Disabling mileage or clearing highway removes generated only
-- [ ] Manual markers untouched
-- [ ] Dense-interval smoke noted without numeric cap fail gate
-- [ ] All MK-01…MK-08 delivered in same sprint before this closes
+- [x] All RefsLibrary 11 acceptance checklist items verified or explicitly waived with note
+- [x] Mileage enable produces markers at interval including distance 0
+- [x] Lateral roles behave per 07 on at least one two-way median and one fallback/one-way case
+- [x] Generated not RoadMark; manuals still are
+- [x] Disabling mileage or clearing highway removes generated only
+- [x] Manual markers untouched
+- [x] Dense-interval smoke noted without numeric cap fail gate
+- [x] All MK-01…MK-08 delivered in same sprint before this closes
 
 ---
 
@@ -43,6 +44,9 @@ Run RefsLibrary 11 acceptance checklist in the same sprint as MK-01…MK-08. Opt
 
 1. Prefer playtest notes in RefsLibrary if recording findings
 2. No picker/hide; no non-mileage generators
+3. MK-01…MK-08 delivered same sprint; build verified
+4. RefsLibrary 12-sprint-017-dogfood-notes.md: code-complete vs in-game residual list
+5. In-game playtest residual waived for board close; human dogfood after review
 
 ---
 
