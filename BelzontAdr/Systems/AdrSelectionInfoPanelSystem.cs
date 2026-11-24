@@ -44,6 +44,9 @@ namespace BelzontAdr
             eventCaller("selectionPanel.setReverseCounting", SetReverseCounting);
             eventCaller("selectionPanel.setMileageMarkersEnabled", SetMileageMarkersEnabled);
             eventCaller("selectionPanel.setMileageIntervalMeters", SetMileageIntervalMeters);
+            eventCaller("selectionPanel.setRoadEntranceMarkersEnabled", SetRoadEntranceMarkersEnabled);
+            eventCaller("selectionPanel.setMileageModelId", SetMileageModelId);
+            eventCaller("selectionPanel.setRoadEntranceModelId", SetRoadEntranceModelId);
         }
 
         public void SetupCaller(Action<string, object[]> eventCaller)
@@ -60,6 +63,7 @@ namespace BelzontAdr
         private AdrMainSystem mainSystem;
         private AdrNameAggregateMembershipSystem membershipSystem;
         private AdrHighwayRoutesSystem highwayRoutesSystem;
+        private AdrAggregateMarkerKindSettingsSystem m_kindSettings;
         private EntityQueryMask entityExistsQuery;
 
         protected override string group => "K45.Addresses";
@@ -71,6 +75,7 @@ namespace BelzontAdr
             mainSystem = World.GetOrCreateSystemManaged<AdrMainSystem>();
             membershipSystem = World.GetOrCreateSystemManaged<AdrNameAggregateMembershipSystem>();
             highwayRoutesSystem = World.GetOrCreateSystemManaged<AdrHighwayRoutesSystem>();
+            m_kindSettings = World.GetOrCreateSystemManaged<AdrAggregateMarkerKindSettingsSystem>();
             m_InfoUISystem.AddMiddleSection(this);
             entityExistsQuery = EntityManager.UniversalQuery.GetEntityQueryMask();
             visible = true;
@@ -396,9 +401,23 @@ namespace BelzontAdr
             membershipSystem.EnsureMarkerRules(host);
             if (EntityManager.TryGetComponent(host, out ADRNameAggregateMarkerRules markerRules))
             {
-                result.mileageMarkersEnabled = markerRules.mileageEnabled;
-                result.mileageIntervalMeters = markerRules.mileageIntervalMeters;
+                var rules = markerRules;
+                m_kindSettings.ValidateAndSanitizeRules(ref rules);
+                if (rules.mileageModelId != markerRules.mileageModelId
+                    || rules.roadEntranceModelId != markerRules.roadEntranceModelId)
+                {
+                    EntityManager.SetComponentData(host, rules);
+                }
+
+                result.mileageMarkersEnabled = rules.mileageEnabled;
+                result.mileageIntervalMeters = rules.mileageIntervalMeters;
+                result.roadEntranceMarkersEnabled = rules.roadEntranceEnabled;
+                result.mileageModelId = rules.mileageModelId.ToString();
+                result.roadEntranceModelId = rules.roadEntranceModelId.ToString();
             }
+
+            result.mileagePresets = m_kindSettings.ListPresetsForUi((int)AdrAggregateMarkerKind.Mileage);
+            result.roadEntrancePresets = m_kindSettings.ListPresetsForUi((int)AdrAggregateMarkerKind.RoadEntrance);
         }
 
         /// <summary>
@@ -596,6 +615,74 @@ namespace BelzontAdr
             return true;
         }
 
+        private bool SetRoadEntranceMarkersEnabled(Entity entity, bool enabled)
+        {
+            if (!TryResolveAdrHighwayHost(entity, out Entity adr))
+            {
+                return false;
+            }
+
+            membershipSystem.EnsureMarkerRules(adr);
+            var rules = EntityManager.GetComponentData<ADRNameAggregateMarkerRules>(adr);
+            rules.roadEntranceEnabled = enabled;
+            EntityManager.SetComponentData(adr, rules);
+            membershipSystem.MarkAggregateMarkersDirty(adr);
+            DirtyAdrAggregateConsumers(adr);
+            return true;
+        }
+
+        private bool SetMileageModelId(Entity entity, string modelId)
+        {
+            if (!TryResolveAdrHighwayHost(entity, out Entity adr))
+            {
+                return false;
+            }
+
+            if (!Colossal.Hash128.TryParse(modelId, out Colossal.Hash128 id))
+            {
+                return false;
+            }
+
+            membershipSystem.EnsureMarkerRules(adr);
+            var rules = EntityManager.GetComponentData<ADRNameAggregateMarkerRules>(adr);
+            rules.mileageModelId = id;
+            EntityManager.SetComponentData(adr, rules);
+            membershipSystem.MarkAggregateMarkersDirty(adr);
+            DirtyAdrAggregateConsumers(adr);
+            return true;
+        }
+
+        private bool SetRoadEntranceModelId(Entity entity, string modelId)
+        {
+            if (!TryResolveAdrHighwayHost(entity, out Entity adr))
+            {
+                return false;
+            }
+
+            if (!Colossal.Hash128.TryParse(modelId, out Colossal.Hash128 id))
+            {
+                return false;
+            }
+
+            membershipSystem.EnsureMarkerRules(adr);
+            var rules = EntityManager.GetComponentData<ADRNameAggregateMarkerRules>(adr);
+            if (id == default)
+            {
+                rules.roadEntranceEnabled = false;
+                rules.roadEntranceModelId = default;
+            }
+            else
+            {
+                rules.roadEntranceEnabled = true;
+                rules.roadEntranceModelId = id;
+            }
+
+            EntityManager.SetComponentData(adr, rules);
+            membershipSystem.MarkAggregateMarkersDirty(adr);
+            DirtyAdrAggregateConsumers(adr);
+            return true;
+        }
+
         private void DirtyAdrAggregateConsumers(Entity adrAggregate)
             => AdrPslRegistration.DirtyAdrAggregateConsumers(EntityManager, adrAggregate);
 
@@ -685,6 +772,11 @@ namespace BelzontAdr
             public bool reverseCounting;
             public bool mileageMarkersEnabled;
             public int mileageIntervalMeters;
+            public bool roadEntranceMarkersEnabled;
+            public string mileageModelId;
+            public string roadEntranceModelId;
+            public AggregateMarkerModelPreset.PresetSummaryUi[] mileagePresets;
+            public AggregateMarkerModelPreset.PresetSummaryUi[] roadEntrancePresets;
         }
 
         private enum AdrEntityType

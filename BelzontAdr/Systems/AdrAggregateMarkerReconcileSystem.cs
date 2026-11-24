@@ -45,6 +45,7 @@ namespace BelzontAdr
             m_highwayRoutes = World.GetOrCreateSystemManaged<AdrHighwayRoutesSystem>();
 
             m_generators.Add(new AdrAggregateMarkerMileageGenerator(m_adrMain, m_highwayRoutes));
+            m_generators.Add(new AdrAggregateMarkerRoadEntranceGenerator(m_adrMain, m_highwayRoutes));
 
             m_dirtyAggregatesQuery = GetEntityQuery(
                 ComponentType.ReadOnly<ADRNameAggregate>(),
@@ -106,8 +107,10 @@ namespace BelzontAdr
             m_desiredScratch.Clear();
             m_desiredBySlot.Clear();
 
+            bool hasHighwayRoute = HasHighwayRoute(aggregate);
             bool mileageGenerationActive = IsMileageGenerationActive(aggregate);
-            if (mileageGenerationActive)
+            bool roadEntranceGenerationActive = IsRoadEntranceGenerationActive(aggregate);
+            if (hasHighwayRoute && (mileageGenerationActive || roadEntranceGenerationActive))
             {
                 for (int g = 0; g < m_generators.Count; g++)
                 {
@@ -137,6 +140,12 @@ namespace BelzontAdr
             {
                 var entry = m_existingScratch[i];
                 if (entry.kind == AdrAggregateMarkerKind.Mileage && !mileageGenerationActive)
+                {
+                    DestroyOwnedMarker(entry.m_Marker, aggregate);
+                    continue;
+                }
+
+                if (entry.kind == AdrAggregateMarkerKind.RoadEntrance && !roadEntranceGenerationActive)
                 {
                     DestroyOwnedMarker(entry.m_Marker, aggregate);
                     continue;
@@ -172,7 +181,7 @@ namespace BelzontAdr
                     continue;
                 }
 
-                var kindDefaults = m_kindSettings.GetDefaults(desired.slot.kind);
+                var kindDefaults = m_kindSettings.GetDefaultsForAggregateSpawn(EntityManager, aggregate, desired.slot.kind);
                 bool canSpawn = TryResolveSpawnPrefab(kindDefaults, out Entity desiredPrefab, out _);
                 bool prefabMismatch = !canSpawn
                     || !EntityManager.TryGetComponent(entry.m_Marker, out PrefabRef prefabRef)
@@ -191,16 +200,18 @@ namespace BelzontAdr
                     continue;
                 }
 
-                if (m_forceKindDefaults || ShouldMoveMarker(entry.m_Marker, desired))
+                bool needsMove = ShouldMoveMarker(aggregate, entry.m_Marker, desired);
+                bool needsModDefaults = NeedsModMarkerKindDefaultsRefresh(entry.m_Marker, kindDefaults);
+                if (m_forceKindDefaults || needsMove || needsModDefaults)
                 {
-                    if (ShouldMoveMarker(entry.m_Marker, desired))
+                    if (needsMove)
                     {
-                        MoveMarker(entry.m_Marker, desired);
+                        MoveMarker(aggregate, entry.m_Marker, desired);
                     }
 
-                    if (!kindDefaults.useCustomAsset)
+                    if (!kindDefaults.useCustomAsset && (m_forceKindDefaults || needsModDefaults))
                     {
-                        ApplyKindDefaults(entry.m_Marker, desired.slot.kind);
+                        ApplyKindDefaults(entry.m_Marker, desired.slot.kind, aggregate);
                     }
                 }
 
@@ -282,6 +293,10 @@ namespace BelzontAdr
                 out archetype);
         }
 
+        private bool HasHighwayRoute(Entity aggregate)
+            => EntityManager.TryGetComponent(aggregate, out ADRNameAggregateHighwayData highway)
+               && highway.HasHighwayRoute;
+
         private bool IsMileageGenerationActive(Entity aggregate)
         {
             if (!EntityManager.TryGetComponent(aggregate, out ADRNameAggregateMarkerRules rules)
@@ -290,16 +305,29 @@ namespace BelzontAdr
                 return false;
             }
 
-            return EntityManager.TryGetComponent(aggregate, out ADRNameAggregateHighwayData highway)
-                   && highway.HasHighwayRoute;
+            return HasHighwayRoute(aggregate)
+                   && m_kindSettings.IsGenerationAllowedForKind(rules, AdrAggregateMarkerKind.Mileage);
+        }
+
+        private bool IsRoadEntranceGenerationActive(Entity aggregate)
+        {
+            if (!EntityManager.TryGetComponent(aggregate, out ADRNameAggregateMarkerRules rules)
+                || !rules.roadEntranceEnabled)
+            {
+                return false;
+            }
+
+            return HasHighwayRoute(aggregate)
+                   && m_kindSettings.IsGenerationAllowedForKind(rules, AdrAggregateMarkerKind.RoadEntrance);
         }
 
         private void GetSpawnTransform(
+            Entity aggregate,
             in AdrAggregateMarkerDesiredSlot desired,
             out float3 worldPosition,
             out quaternion rotation)
         {
-            var kindDefaults = m_kindSettings.GetDefaults(desired.slot.kind);
+            var kindDefaults = m_kindSettings.GetDefaultsForAggregateSpawn(EntityManager, aggregate, desired.slot.kind);
             if (!kindDefaults.useCustomAsset)
             {
                 worldPosition = desired.worldPosition;
@@ -316,7 +344,35 @@ namespace BelzontAdr
                 out rotation);
         }
 
-        private bool ShouldMoveMarker(Entity marker, in AdrAggregateMarkerDesiredSlot desired)
+        /// <summary>
+        /// Mod-marker spawn (not custom asset): refresh layout when preset / per-highway model slot
+        /// changes but the resolved prefab entity is unchanged.
+        /// </summary>
+        private bool NeedsModMarkerKindDefaultsRefresh(
+            Entity marker,
+            in AdrAggregateMarkerKindSettingsSystem.KindDefaults kindDefaults)
+        {
+            if (kindDefaults.useCustomAsset)
+            {
+                return false;
+            }
+
+            if (!EntityManager.TryGetComponent(marker, out ADRHighwayMarkerData current))
+            {
+                return true;
+            }
+
+            return current.displayInformation != kindDefaults.displayInformation
+                   || current.numericCustomParam1 != kindDefaults.numericCustomParam1
+                   || current.numericCustomParam2 != kindDefaults.numericCustomParam2
+                   || current.pylonCount != kindDefaults.pylonCount
+                   || math.abs(current.pylonSpacing - kindDefaults.pylonSpacing) > 0.0001f
+                   || current.pylonMaterial != kindDefaults.pylonMaterial
+                   || current.pylonFormat != kindDefaults.pylonFormat
+                   || math.abs(current.pylonHeight - kindDefaults.pylonHeight) > 0.0001f;
+        }
+
+        private bool ShouldMoveMarker(Entity aggregate, Entity marker, in AdrAggregateMarkerDesiredSlot desired)
         {
             if (!EntityManager.TryGetComponent(marker, out Attached attached)
                 || attached.m_Parent != desired.edge
@@ -337,7 +393,7 @@ namespace BelzontAdr
                 return true;
             }
 
-            GetSpawnTransform(desired, out float3 targetPosition, out quaternion targetRotation);
+            GetSpawnTransform(aggregate, desired, out float3 targetPosition, out quaternion targetRotation);
 
             if (math.distancesq(transform.m_Position, targetPosition) > 0.04f)
             {
@@ -350,9 +406,9 @@ namespace BelzontAdr
             return math.dot(currentFwd, desiredFwd) < 0.999f;
         }
 
-        private void MoveMarker(Entity marker, in AdrAggregateMarkerDesiredSlot desired)
+        private void MoveMarker(Entity aggregate, Entity marker, in AdrAggregateMarkerDesiredSlot desired)
         {
-            GetSpawnTransform(desired, out float3 worldPosition, out quaternion rotation);
+            GetSpawnTransform(aggregate, desired, out float3 worldPosition, out quaternion rotation);
             SetOrAdd(marker, new Attached
             {
                 m_Parent = desired.edge,
@@ -383,7 +439,7 @@ namespace BelzontAdr
 
         private Entity SpawnMarker(Entity aggregate, in AdrAggregateMarkerDesiredSlot desired)
         {
-            var kindDefaults = m_kindSettings.GetDefaults(desired.slot.kind);
+            var kindDefaults = m_kindSettings.GetDefaultsForAggregateSpawn(EntityManager, aggregate, desired.slot.kind);
             if (!TryResolveSpawnPrefab(kindDefaults, out Entity prefabEntity, out EntityArchetype archetype)
                 || prefabEntity == Entity.Null
                 || !archetype.Valid)
@@ -394,7 +450,7 @@ namespace BelzontAdr
 
             try
             {
-                GetSpawnTransform(desired, out float3 worldPosition, out quaternion rotation);
+                GetSpawnTransform(aggregate, desired, out float3 worldPosition, out quaternion rotation);
                 Entity marker = EntityManager.CreateEntity(archetype);
                 SetOrAdd(marker, new PrefabRef(prefabEntity));
                 SetOrAdd(marker, new Transform(worldPosition, rotation));
@@ -416,7 +472,7 @@ namespace BelzontAdr
                 });
                 if (!kindDefaults.useCustomAsset)
                 {
-                    ApplyKindDefaults(marker, desired.slot.kind);
+                    ApplyKindDefaults(marker, desired.slot.kind, aggregate);
                 }
 
                 // Mirror SecondaryObjectSystem / ApplyObjects: Applied + Created + Updated.
@@ -452,9 +508,9 @@ namespace BelzontAdr
             }
         }
 
-        private void ApplyKindDefaults(Entity marker, AdrAggregateMarkerKind kind)
+        private void ApplyKindDefaults(Entity marker, AdrAggregateMarkerKind kind, Entity aggregate)
         {
-            var defaults = m_kindSettings.GetDefaults(kind);
+            var defaults = m_kindSettings.GetDefaultsForAggregateSpawn(EntityManager, aggregate, kind);
             var data = new ADRHighwayMarkerData
             {
                 Initialized = true,

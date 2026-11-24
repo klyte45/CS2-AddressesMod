@@ -377,6 +377,41 @@ namespace BelzontAdr
             };
         }
 
+        /// <summary>Drive-side shoulder for road-entrance markers (RHT → Right, LHT → Left).</summary>
+        public static AdrAggregateMarkerLateralRole GetDriveSideShoulderRole(in CrossSection section)
+            => section.RightSideIsDriven
+                ? AdrAggregateMarkerLateralRole.Right
+                : AdrAggregateMarkerLateralRole.Left;
+
+        /// <summary>Opposite shoulder — opposite carriageway on two-way (against-chain travel).</summary>
+        public static AdrAggregateMarkerLateralRole GetOppositeDriveSideShoulderRole(in CrossSection section)
+            => GetDriveSideShoulderRole(section) == AdrAggregateMarkerLateralRole.Right
+                ? AdrAggregateMarkerLateralRole.Left
+                : AdrAggregateMarkerLateralRole.Right;
+
+        /// <summary>
+        /// Drive-side shoulder for traffic at a chain placement: composition drive side follows edge start→end;
+        /// flip when +chain walks end→start on this segment (<see cref="AdrRoadAddressNumbering.CheckSegmentReversion"/>).
+        /// One-way always uses the driven shoulder.
+        /// </summary>
+        public static AdrAggregateMarkerLateralRole GetDriveSideShoulderForChainTravel(
+            in CrossSection section,
+            bool travelAlongPlusChain,
+            bool plusChainIsEdgeStartToEnd)
+        {
+            if (section.IsOneWay)
+            {
+                return GetDriveSideShoulderRole(section);
+            }
+
+            bool travelIsStartToEnd = travelAlongPlusChain
+                ? plusChainIsEdgeStartToEnd
+                : !plusChainIsEdgeStartToEnd;
+            return travelIsStartToEnd
+                ? GetDriveSideShoulderRole(section)
+                : GetOppositeDriveSideShoulderRole(section);
+        }
+
         public static void AddLateralRoles(in CrossSection section, List<AdrAggregateMarkerLateralRole> roles)
         {
             roles.Add(AdrAggregateMarkerLateralRole.Left);

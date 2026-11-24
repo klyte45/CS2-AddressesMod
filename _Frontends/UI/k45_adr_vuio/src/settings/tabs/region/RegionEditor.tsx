@@ -5,7 +5,7 @@ import { translate } from "../../translate";
 import styles from "../../styles/regionEditor.module.scss";
 import { MapDiv } from "./MapDiv";
 import { translate as translateVuio } from "utility/translate";
-import { AggregateMarkerKindSettingsCmp } from "../aggregateMarkers/AggregateMarkerKindSettingsCmp";
+import { AggregateMarkerKindCatalogCmp } from "../aggregateMarkers/AggregateMarkerKindCatalogCmp";
 import { HighwayRegisterManagement } from "./subpages/HighwayRegisterManagement";
 import { RegionCitiesManagement } from "./subpages/RegionCitiesManagement";
 
@@ -184,7 +184,11 @@ export const RegionEditor = () => {
         )
         : currentTab === "cities"
             ? <RegionCitiesManagement onCitiesChanged={() => void reloadNeighborhoods()} />
-            : <AggregateMarkerKindSettingsCmp />;
+            : (
+                <>
+                    <AggregateMarkerKindCatalogCmp />
+                </>
+            );
 
     return (
         <div className={styles.regionEditor}>

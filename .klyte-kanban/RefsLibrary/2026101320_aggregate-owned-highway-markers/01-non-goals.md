@@ -6,13 +6,13 @@ These are **product / epic** non-goals for the future mileage-markers coding wav
 
 ---
 
-## 1. Non-mileage generators in v1
+## 1. Generators beyond Mileage + RoadEntrance
 
-**Out:** Exit / junction signs, rail auto-signaling, shields-as-generators, and other `AdrAggregateMarkerKind` implementations beyond **Mileage**.
+**Out:** Exit **numbers** / full ramp signage, rail auto-signaling, shields-as-generators, and other `AdrAggregateMarkerKind` values beyond **Mileage** and **RoadEntrance** ([13](13-road-entrance-markers-design-and-roadmap.md)).
 
-**Why:** v1 proves ownership + reconcile + WE on one generator. The foundation (kind enum, settings entity, generator registry) must stay pluggable so later kinds do not redesign ownership.
+**Why:** Mileage + road entrance prove ownership + reconcile on multiple generators without redesigning buffers.
 
-**In:** Document reserved kind values and registry hooks; register only the mileage generator in product v1.
+**In:** Register mileage + road entrance generators; document further reserved kind values for registry hooks.
 
 ---
 

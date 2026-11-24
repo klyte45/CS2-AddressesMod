@@ -53,17 +53,24 @@ namespace BelzontAdr
     /// </summary>
     public struct AdrAggregateMarkerSlot : IEquatable<AdrAggregateMarkerSlot>, ISerializable
     {
-        private const uint CURRENT_VERSION = 0;
+        private const uint CURRENT_VERSION = 1;
 
         public AdrAggregateMarkerKind kind;
         public int targetChainMeters;
         public AdrAggregateMarkerLateralRole lateralRole;
+        /// <summary>Road entrance: attachment node. Mileage: <see cref="Entity.Null"/>.</summary>
+        public Entity junctionNode;
 
-        public AdrAggregateMarkerSlot(AdrAggregateMarkerKind kind, int targetChainMeters, AdrAggregateMarkerLateralRole lateralRole)
+        public AdrAggregateMarkerSlot(
+            AdrAggregateMarkerKind kind,
+            int targetChainMeters,
+            AdrAggregateMarkerLateralRole lateralRole,
+            Entity junctionNode = default)
         {
             this.kind = kind;
             this.targetChainMeters = targetChainMeters;
             this.lateralRole = lateralRole;
+            this.junctionNode = junctionNode;
         }
 
         public void Serialize<TWriter>(TWriter writer) where TWriter : IWriter
@@ -72,22 +79,32 @@ namespace BelzontAdr
             writer.Write((byte)kind);
             writer.Write(targetChainMeters);
             writer.Write((byte)lateralRole);
+            writer.Write(junctionNode);
         }
 
         public void Deserialize<TReader>(TReader reader) where TReader : IReader
         {
-            reader.CheckVersionK45(CURRENT_VERSION, GetType());
+            uint version = reader.CheckVersionK45(CURRENT_VERSION, GetType());
             reader.Read(out byte kindByte);
             kind = (AdrAggregateMarkerKind)kindByte;
             reader.Read(out targetChainMeters);
             reader.Read(out byte roleByte);
             lateralRole = (AdrAggregateMarkerLateralRole)roleByte;
+            if (version >= 1)
+            {
+                reader.Read(out junctionNode);
+            }
+            else
+            {
+                junctionNode = Entity.Null;
+            }
         }
 
         public readonly bool Equals(AdrAggregateMarkerSlot other)
             => kind == other.kind
                && targetChainMeters == other.targetChainMeters
-               && lateralRole == other.lateralRole;
+               && lateralRole == other.lateralRole
+               && junctionNode == other.junctionNode;
 
         public override readonly int GetHashCode()
         {
@@ -96,6 +113,7 @@ namespace BelzontAdr
                 int hash = (int)kind;
                 hash = (hash * 397) ^ targetChainMeters;
                 hash = (hash * 397) ^ (int)lateralRole;
+                hash = (hash * 397) ^ junctionNode.GetHashCode();
                 return hash;
             }
         }

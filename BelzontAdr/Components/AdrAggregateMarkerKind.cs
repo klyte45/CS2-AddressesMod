@@ -6,8 +6,8 @@ namespace BelzontAdr
     public enum AdrAggregateMarkerKind : byte
     {
         Mileage = 0,
-        /// <summary>Reserved for a later epic.</summary>
-        Exit = 1,
+        /// <summary>Highway entrance / ID signs at non-member junctions — <see cref="AdrAggregateMarkerRoadEntranceGenerator"/>.</summary>
+        RoadEntrance = 1,
     }
 
     /// <summary>

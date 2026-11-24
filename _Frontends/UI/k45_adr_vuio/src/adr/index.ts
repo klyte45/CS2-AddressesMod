@@ -392,6 +392,11 @@ export type SelectedInfoOptions = {
     mileageMarkersEnabled?: boolean;
     /** Interval in meters (component storage). UI converts to km/mi half-steps. */
     mileageIntervalMeters?: number;
+    roadEntranceMarkersEnabled?: boolean;
+    mileageModelId?: string;
+    roadEntranceModelId?: string;
+    mileagePresets?: AggregateMarkerModelPresetSummary[];
+    roadEntrancePresets?: AggregateMarkerModelPresetSummary[];
 };
 
 export enum AdrEntityType {
@@ -447,7 +452,12 @@ export class SelectInfoPanelService {
     static async setMileageMarkersEnabled(x: Entity, enabled: boolean): Promise<boolean> { return await engine.call("k45::adr.selectionPanel.setMileageMarkersEnabled", x, enabled); }
     /** Pass meters; component storage is always meters. */
     static async setMileageIntervalMeters(x: Entity, intervalMeters: number): Promise<boolean> { return await engine.call("k45::adr.selectionPanel.setMileageIntervalMeters", x, intervalMeters); }
+    static async setRoadEntranceMarkersEnabled(x: Entity, enabled: boolean): Promise<boolean> { return await engine.call("k45::adr.selectionPanel.setRoadEntranceMarkersEnabled", x, enabled); }
+    static async setMileageModelId(x: Entity, modelId: string): Promise<boolean> { return await engine.call("k45::adr.selectionPanel.setMileageModelId", x, modelId ?? ""); }
+    static async setRoadEntranceModelId(x: Entity, modelId: string): Promise<boolean> { return await engine.call("k45::adr.selectionPanel.setRoadEntranceModelId", x, modelId ?? ""); }
 }
+
+export type AdrAggregateMarkerKind = 0 | 1;
 
 const AGG_MARKER_KIND_PREFIX = "k45::adr.aggregateMarkerKind.";
 export type AggregateMarkerKindDefaults = {
@@ -473,12 +483,47 @@ export type PlaceablePrefabHit = {
     thumbnail: string;
 };
 
+export type AggregateMarkerModelPresetSummary = {
+    id: string;
+    displayName: string;
+};
+
+export type AggregateMarkerModelPresetFull = AggregateMarkerModelPresetSummary & {
+    defaults: AggregateMarkerKindDefaults;
+};
+
 export class AggregateMarkerKindService {
-    static async getMileageDefaults(): Promise<AggregateMarkerKindDefaults> {
-        return await engine.call(AGG_MARKER_KIND_PREFIX + "getMileageDefaults");
+    static async listPresets(kind: AdrAggregateMarkerKind): Promise<AggregateMarkerModelPresetSummary[]> {
+        return await engine.call(AGG_MARKER_KIND_PREFIX + "listPresets", kind);
     }
-    static async setMileageDefaults(data: AggregateMarkerKindDefaults): Promise<void> {
-        await engine.call(AGG_MARKER_KIND_PREFIX + "setMileageDefaults", data);
+    static async getPreset(kind: AdrAggregateMarkerKind, id: string): Promise<AggregateMarkerModelPresetFull> {
+        return await engine.call(AGG_MARKER_KIND_PREFIX + "getPreset", kind, id ?? "");
+    }
+    static async setPreset(
+        kind: AdrAggregateMarkerKind,
+        id: string,
+        displayName: string | undefined,
+        defaults: AggregateMarkerKindDefaults,
+    ): Promise<boolean> {
+        return await engine.call(AGG_MARKER_KIND_PREFIX + "setPreset", kind, id ?? "", displayName ?? "", defaults);
+    }
+    static async addPreset(kind: AdrAggregateMarkerKind): Promise<AggregateMarkerModelPresetSummary> {
+        return await engine.call(AGG_MARKER_KIND_PREFIX + "addPreset", kind);
+    }
+    static async removePreset(kind: AdrAggregateMarkerKind, id: string): Promise<boolean> {
+        return await engine.call(AGG_MARKER_KIND_PREFIX + "removePreset", kind, id ?? "");
+    }
+    static async renamePreset(kind: AdrAggregateMarkerKind, id: string, displayName: string): Promise<boolean> {
+        return await engine.call(AGG_MARKER_KIND_PREFIX + "renamePreset", kind, id ?? "", displayName ?? "");
+    }
+    static async copyKindDefaultsToClipboard(defaults: AggregateMarkerKindDefaults): Promise<boolean> {
+        return await engine.call(AGG_MARKER_KIND_PREFIX + "copyKindDefaultsToClipboard", defaults);
+    }
+    static async pasteKindDefaultsFromClipboard(kind: AdrAggregateMarkerKind, id: string): Promise<boolean> {
+        return await engine.call(AGG_MARKER_KIND_PREFIX + "pasteKindDefaultsFromClipboard", kind, id ?? "");
+    }
+    static async getClipboardHasPayload(): Promise<boolean> {
+        return await engine.call(AGG_MARKER_KIND_PREFIX + "getClipboardHasPayload");
     }
     static async searchPlaceablePrefabs(query: string, limit = 20): Promise<PlaceablePrefabHit[]> {
         return await engine.call(AGG_MARKER_KIND_PREFIX + "searchPlaceablePrefabs", query ?? "", limit) as PlaceablePrefabHit[];

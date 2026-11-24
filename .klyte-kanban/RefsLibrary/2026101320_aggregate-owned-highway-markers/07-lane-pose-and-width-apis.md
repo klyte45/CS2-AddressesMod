@@ -40,7 +40,7 @@ Owned markers **keep** `Attached` (WE siblings). `AdrAttachPositionOverrides` ex
 | Cross-section | Emit | Notes |
 |---------------|------|-------|
 | No usable limit lanes, no median | **Left**, **Right** | Fallback: `±(m_Width * 0.5f + 1f)` from centerline |
-| Limits, **one-way** | **Left**, **Right** only | **No** MedianLeft/MedianRight. Any median treatment **aligns with shoulder** lines. Side without lanes in default travel direction → **Transform Y +180°** |
+| Limits, **one-way** | **Left**, **Right** only | **No** MedianLeft/MedianRight. Any median treatment **aligns with shoulder** lines. Side without lanes in default travel direction → **Transform Y +180°** (only when **every** chain member is one-way; a one-way **link inside a two-way highway aggregate** uses **two-way shoulder facing** + `CheckSegmentReversion` so mileage markers match the rest of the chain) |
 | Limits, **two-way**, no median | **Left**, **Right** | |
 | Limits, **two-way**, **+ median** | **Left**, **Right**, **MedianLeft**, **MedianRight** | **4**; median pair halfway from center toward each strip border |
 

@@ -19,6 +19,11 @@ namespace BelzontAdr
         public const int DenseSegmentCardThreshold = 10;
         public const float HalfKilometerMeters = 500f;
         public const float HalfMileMeters = 804.672f; // 0.5 * 1609.344
+        public const float MetersPerMile = 1609.344f;
+        /// <summary>Freedom address counting unit: 1 milli-mile = mi÷1000.</summary>
+        public const float MetersPerMilliMile = MetersPerMile / 1000f;
+        /// <summary>Meters → milli-miles (Freedom house numbers); Metric stays 1 (meters).</summary>
+        public const float FreedomAddressUnitMultiplier = 1f / MetersPerMilliMile;
 
         /// <summary>
         /// Authored ADR highway numbering context (no marker scan / no Aggregate cache).
@@ -170,10 +175,20 @@ namespace BelzontAdr
         /// </summary>
         public static int ComputeHouseNumberAtDistance(float distanceAlongMeters, in HighwayNumberingContext ctx)
         {
-            var unitMultiplier = IsFreedomUnitSystem() ? 1.09361329f : 1f;
+            var unitMultiplier = IsFreedomUnitSystem() ? FreedomAddressUnitMultiplier : 1f;
             float halfFactor = ctx.ReverseCounting ? -0.5f : 0.5f;
             float baselineHalf = ctx.ChainStartBaselineMeters * 0.5f;
             return (Mathf.RoundToInt((baselineHalf + halfFactor * distanceAlongMeters) * unitMultiplier) * 2) + 1;
+        }
+
+        /// <summary>
+        /// Chain distance in meters including authored starting-mileage baseline and reverse sign
+        /// (geometric <paramref name="distanceAlongMeters"/> from <see cref="TryGetDistanceAlongAdr"/>).
+        /// </summary>
+        public static float ComputeMileageChainMeters(float distanceAlongMeters, in HighwayNumberingContext ctx)
+        {
+            float signed = ctx.ReverseCounting ? -distanceAlongMeters : distanceAlongMeters;
+            return ctx.ChainStartBaselineMeters + signed;
         }
 
         /// <summary>
@@ -181,8 +196,7 @@ namespace BelzontAdr
         /// </summary>
         public static float ComputeMileageMajorUnits(float distanceAlongMeters, in HighwayNumberingContext ctx, float metersPerMajor)
         {
-            float signed = ctx.ReverseCounting ? -distanceAlongMeters : distanceAlongMeters;
-            return (ctx.ChainStartBaselineMeters + signed) / math.max(1f, metersPerMajor);
+            return ComputeMileageChainMeters(distanceAlongMeters, ctx) / math.max(1f, metersPerMajor);
         }
 
         public static bool IsFreedomUnitSystem() =>
@@ -252,6 +266,36 @@ namespace BelzontAdr
             }
 
             return $"{FormatHouseNumber(low, culture)}–{FormatHouseNumber(high, culture)}";
+        }
+
+        /// <summary>Road Grouping close view (Freedom): chain span in miles with 3 decimal places.</summary>
+        public static string FormatChainMileDistance(float meters, CultureInfo culture = null)
+        {
+            culture ??= GetUiCulture();
+            double miles = meters / MetersPerMile;
+            return $"{miles.ToString("N3", culture)} mi";
+        }
+
+        public static string FormatChainMileRange(float loMeters, float hiMeters, CultureInfo culture = null)
+        {
+            string a = FormatChainMileDistance(loMeters, culture);
+            string b = FormatChainMileDistance(hiMeters, culture);
+            return a == b ? a : $"{a}–{b}";
+        }
+
+        /// <summary>Road Grouping dense mileage cards (Freedom): always one decimal mi.</summary>
+        public static string FormatRoadGroupingMileageLabel(float majorUnits, CultureInfo culture = null)
+        {
+            culture ??= GetUiCulture();
+            if (!IsFreedomUnitSystem())
+            {
+                return FormatMileageLabel(false, majorUnits, culture);
+            }
+
+            bool negative = majorUnits < 0f;
+            float absUnits = math.abs(majorUnits);
+            string body = absUnits.ToString("0.0", culture);
+            return negative ? $"mi {body}-N" : $"mi {body}";
         }
 
         /// <summary>
@@ -502,7 +546,7 @@ namespace BelzontAdr
                 var t = new Bounds1(isReversedSegment ? curvePos : 0f, isReversedSegment ? 1f : curvePos);
                 float s = math.saturate(MathUtils.Length(curve.m_Bezier, t) / math.max(1f, curve.m_Length));
                 road = vanillaAggregate;
-                var unitMultiplier = IsFreedomUnitSystem() ? 1.09361329f : 1f;
+                var unitMultiplier = IsFreedomUnitSystem() ? FreedomAddressUnitMultiplier : 1f;
                 number = (Mathf.RoundToInt((.5f * math.lerp(currentDistance, newDistance, s)) * unitMultiplier) * 2) + 1;
                 ApplyBuildingSideParity(entityManager, sideEntity, curve, curvePos, isReversedSegment, ref number);
                 return true;

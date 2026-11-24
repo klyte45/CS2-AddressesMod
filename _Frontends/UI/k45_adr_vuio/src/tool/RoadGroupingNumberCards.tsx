@@ -8,17 +8,8 @@ import {
     RoadGroupingSegmentCard,
     RoadGroupingService,
 } from "tool/RoadGroupingToolOptions";
+import { CHAIN_METERS_UNSET, formatRoadGroupingCardLabel } from "tool/roadGroupingCardDisplay";
 import styles from "./RoadGroupingNumberCards.module.scss";
-
-const formatRange = (low: number, high: number) =>
-    low === high ? `${low}` : `${low}–${high}`;
-
-const cardLabel = (card: RoadGroupingSegmentCard) => {
-    if (typeof card.label === "string" && card.label.length > 0) {
-        return card.label;
-    }
-    return formatRange(card.numberLow, card.numberHigh);
-};
 
 const isCardVisible = (card: RoadGroupingSegmentCard) => {
     if (typeof card.visible === "boolean") {
@@ -43,6 +34,9 @@ const normalizeCards = (raw: unknown): RoadGroupingSegmentCard[] => {
             numberLow: Number(item.numberLow ?? item.NumberLow ?? 0),
             numberHigh: Number(item.numberHigh ?? item.NumberHigh ?? 0),
             label: String(item.label ?? item.Label ?? ""),
+            chainMeters: Number(item.chainMeters ?? item.ChainMeters ?? CHAIN_METERS_UNSET),
+            chainMetersLow: Number(item.chainMetersLow ?? item.ChainMetersLow ?? CHAIN_METERS_UNSET),
+            chainMetersHigh: Number(item.chainMetersHigh ?? item.ChainMetersHigh ?? CHAIN_METERS_UNSET),
             midX: Number(item.midX ?? item.MidX ?? 0),
             midY: Number(item.midY ?? item.MidY ?? 0),
             midZ: Number(item.midZ ?? item.MidZ ?? 0),
@@ -88,11 +82,7 @@ const toRect = (cx: number, cy: number, w: number, h: number): Rect => ({
 const overlaps = (a: Rect, b: Rect) =>
     !(a.r + PAD < b.l || a.l - PAD > b.r || a.b + PAD < b.t || a.t - PAD > b.b);
 
-const layoutCards = (
-    cards: RoadGroupingSegmentCard[],
-    screenW: number,
-    screenH: number
-): PlacedCard[] => {
+const layoutCards = (cards: RoadGroupingSegmentCard[], screenW: number, screenH: number): PlacedCard[] => {
     const placed: PlacedCard[] = [];
     const rects: Rect[] = [];
 
@@ -103,7 +93,7 @@ const layoutCards = (
 
         const anchorX = card.viewportX * screenW;
         const anchorY = (1 - card.viewportY) * screenH;
-        const label = cardLabel(card);
+        const label = formatRoadGroupingCardLabel(card);
         const w = estimateCardWidth(label);
         const h = CARD_H;
         const key = `${card.edge.Index}:${card.edge.Version}:${card.sortKey}`;
@@ -194,7 +184,7 @@ export const RoadGroupingNumberCardsOverlay = () => {
 
     const placed = useMemo(
         () => (toolActive ? layoutCards(cards, viewport.w, viewport.h) : []),
-        [toolActive, cards, viewport.w, viewport.h]
+        [toolActive, cards, viewport.w, viewport.h],
     );
 
     if (!toolActive || !placed.length) {

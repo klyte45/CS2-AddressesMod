@@ -2,7 +2,7 @@
 
 *Pack: [00-README](00-README.md) · Design: [02](02-ownership-and-nonselect.md)–[04](04-coexistence-and-we.md) · Research: [07](07-lane-pose-and-width-apis.md)–[10](10-we-facing-and-density.md) · Status: [06](06-pending-research.md)*
 
-**This document is the file-level change map + short catalog.** Detailed single-sprint task briefs, acceptance, and epic/slug live in **[11-mileage-markers-sprint-roadmap.md](11-mileage-markers-sprint-roadmap.md)**. Do not implement until a coding sprint is explicitly started. Critical PR research is **closed**; spike only residual DefaultTool smoke / live prefab sampling during MK-03–MK-05 if needed. Kanban board tasks: **only when the user asks** via MCP.
+**This document is the file-level change map + short catalog.** Detailed single-sprint task briefs: **[11-mileage-markers-sprint-roadmap.md](11-mileage-markers-sprint-roadmap.md)** (MK-*), **[14-named-model-presets-up-to-20.md](14-named-model-presets-up-to-20.md)** (MM-*). Do not implement until a coding sprint is explicitly started. Critical PR research is **closed**; spike only residual DefaultTool smoke / live prefab sampling during MK-03–MK-05 if needed. Kanban board tasks: **only when the user asks** via MCP.
 
 ## Prerequisites
 
@@ -61,6 +61,20 @@ Paths relative to repo root. Names may shift slightly at implement time; intent 
 | Vanilla `Aggregate` / `Aggregated` | No marker host |
 | Edge `SubObject` as SoT | Do not own ADR markers there |
 | `AdrHighwayRoutesSystem` | Do not overload for kind-settings host |
+
+### F. Named presets (MM-* — [14](14-named-model-presets-up-to-20.md))
+
+| Path | Change |
+|------|--------|
+| `BelzontAdr/Systems/AdrAggregateMarkerKindSettingsSystem.cs` | Per-kind preset list (v3 serialize); guid index; clipboard; migration from dict + `[3]` |
+| `BelzontAdr/Components/ADRNameAggregateMarkerRules.cs` | v2: `mileageModelId`, `roadEntranceModelId`; drop `roadEntranceModelSlot` |
+| `BelzontAdr/Systems/AdrSelectionInfoPanelSystem.cs` | Model ids + preset summaries for SIP |
+| `BelzontAdr/Systems/AdrAggregateMarkerReconcileSystem.cs` | Resolve defaults by Hash128 (if touched) |
+| `_Frontends/.../settings/tabs/aggregateMarkers/*` | Foldable kind catalog UI, copy/paste |
+| `_Frontends/.../settings/tabs/region/RegionEditor.tsx` | Host new catalog component |
+| `_Frontends/.../HighwayAggregateSettings.tsx` | Conditional model rows; string id dropdowns |
+| `_Frontends/.../adr/index.ts` | Binder typings |
+| i18n | Factory preset names per kind, copy/paste, section chrome |
 
 ## Task catalog
 

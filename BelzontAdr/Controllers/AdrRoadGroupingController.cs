@@ -188,7 +188,7 @@ namespace BelzontAdr
                 return;
             }
 
-            PushCards(BuildSegmentRangeCardsFromEdges(edges.Count, i => edges[i], camera, rebuildContent));
+            PushCards(BuildSegmentRangeCardsFromEdges(edges.Count, i => edges[i], camera, rebuildContent, Entity.Null));
         }
 
         private void PublishCardsAdr(
@@ -204,7 +204,7 @@ namespace BelzontAdr
                 return;
             }
 
-            PushCards(BuildSegmentRangeCards(elements, camera, rebuildContent));
+            PushCards(BuildSegmentRangeCards(aggregation, elements, camera, rebuildContent));
         }
 
         private int CountVisibleSegments(DynamicBuffer<AggregateElement> elements, Camera camera)
@@ -261,26 +261,21 @@ namespace BelzontAdr
         }
 
         private AdrRoadGroupingSegmentCard[] BuildSegmentRangeCards(
-            DynamicBuffer<AggregateElement> elements,
-            Camera camera,
-            bool rebuildContent)
-        {
-            return BuildSegmentRangeCardsFromEdges(elements.Length, i => elements[i].m_Edge, camera, rebuildContent);
-        }
-
-        private AdrRoadGroupingSegmentCard[] BuildSegmentRangeCards(
+            Entity adrAggregate,
             DynamicBuffer<ADRNameAggregateElement> elements,
             Camera camera,
             bool rebuildContent)
         {
-            return BuildSegmentRangeCardsFromEdges(elements.Length, i => elements[i].m_Edge, camera, rebuildContent);
+            return BuildSegmentRangeCardsFromEdges(
+                elements.Length, i => elements[i].m_Edge, camera, rebuildContent, adrAggregate);
         }
 
         private AdrRoadGroupingSegmentCard[] BuildSegmentRangeCardsFromEdges(
             int length,
             Func<int, Entity> edgeAt,
             Camera camera,
-            bool rebuildContent)
+            bool rebuildContent,
+            Entity adrAggregate)
         {
             AdrRoadGroupingSegmentCard[] previous = SegmentCards.Value;
             bool canReuse = !rebuildContent
@@ -292,7 +287,21 @@ namespace BelzontAdr
                             && !previous[0].label.StartsWith("mi ", StringComparison.Ordinal);
 
             var culture = AdrRoadAddressNumbering.GetUiCulture();
+            bool freedom = AdrRoadAddressNumbering.IsFreedomUnitSystem();
             var cards = new AdrRoadGroupingSegmentCard[length];
+            var prefixChainMeters = new float[length + 1];
+            prefixChainMeters[0] = 0f;
+            for (int p = 0; p < length; p++)
+            {
+                Entity e = edgeAt(p);
+                float len = 0f;
+                if (EntityManager.TryGetComponent(e, out Curve c))
+                {
+                    len = c.m_Length;
+                }
+
+                prefixChainMeters[p + 1] = prefixChainMeters[p] + len;
+            }
 
             for (int i = 0; i < length; i++)
             {
@@ -309,6 +318,9 @@ namespace BelzontAdr
                     {
                         edge = edge,
                         sortKey = i,
+                        chainMeters = AdrRoadGroupingSegmentCard.ChainMetersUnset,
+                        chainMetersLow = AdrRoadGroupingSegmentCard.ChainMetersUnset,
+                        chainMetersHigh = AdrRoadGroupingSegmentCard.ChainMetersUnset,
                     };
 
                     if (EntityManager.TryGetComponent(edge, out Curve curve))
@@ -332,6 +344,31 @@ namespace BelzontAdr
                     else
                     {
                         card.label = string.Empty;
+                    }
+
+                    if (adrAggregate != Entity.Null
+                        && AdrRoadAddressNumbering.TryGetDistanceAlongAdr(
+                            EntityManager, m_AdrMainSystem, m_HighwayRoutesSystem, edge, 0f, out float d0, out var hwCtx)
+                        && AdrRoadAddressNumbering.TryGetDistanceAlongAdr(
+                            EntityManager, m_AdrMainSystem, m_HighwayRoutesSystem, edge, 1f, out float d1, out _))
+                    {
+                        d0 = AdrRoadAddressNumbering.ComputeMileageChainMeters(d0, hwCtx);
+                        d1 = AdrRoadAddressNumbering.ComputeMileageChainMeters(d1, hwCtx);
+                        card.chainMetersLow = math.min(d0, d1);
+                        card.chainMetersHigh = math.max(d0, d1);
+                    }
+                    else
+                    {
+                        card.chainMetersLow = prefixChainMeters[i];
+                        card.chainMetersHigh = prefixChainMeters[i + 1];
+                    }
+
+                    if (freedom
+                        && card.chainMetersLow != AdrRoadGroupingSegmentCard.ChainMetersUnset
+                        && card.chainMetersHigh != AdrRoadGroupingSegmentCard.ChainMetersUnset)
+                    {
+                        card.label = AdrRoadAddressNumbering.FormatChainMileRange(
+                            card.chainMetersLow, card.chainMetersHigh, culture);
                     }
                 }
 
@@ -503,7 +540,10 @@ namespace BelzontAdr
                         midX = pos.x,
                         midY = pos.y,
                         midZ = pos.z,
-                        label = AdrRoadAddressNumbering.FormatMileageLabel(freedom, majorUnits, culture),
+                        chainMeters = nextMarker,
+                        chainMetersLow = AdrRoadGroupingSegmentCard.ChainMetersUnset,
+                        chainMetersHigh = AdrRoadGroupingSegmentCard.ChainMetersUnset,
+                        label = AdrRoadAddressNumbering.FormatRoadGroupingMileageLabel(majorUnits, culture),
                     };
                     ProjectCard(ref card, camera);
                     list.Add(card);

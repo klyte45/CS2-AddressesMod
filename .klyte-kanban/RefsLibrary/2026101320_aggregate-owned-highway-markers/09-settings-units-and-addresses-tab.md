@@ -1,10 +1,10 @@
 # Kind settings, distance units, Addresses tab (PR-04 / PR-07 / PR-09)
 
-*Pack: [00-README](00-README.md) · Closes gaps in [03](03-generator-framework-and-mileage.md) and [04](04-coexistence-and-we.md)*
+*Pack: [00-README](00-README.md) · Closes gaps in [03](03-generator-framework-and-mileage.md) and [04](04-coexistence-and-we.md) · **Preset catalog v2:** [14](14-named-model-presets-up-to-20.md) supersedes fixed slot count / single mileage row UX*
 
 ## Summary
 
-Per-kind defaults live in a **new city-save `IDefaultSerializable` system** (vehicle-plate pattern), **not** `AdrModData`. v1 stores **layout N + two ints** only; spawn prefab is **hard-coded** `K45_ADR_HighwayMarker`. Distance units already have ADR helpers. Addresses settings gets a **new root tab** + **dedicated binder**.
+Per-kind defaults live in **`AdrAggregateMarkerKindSettingsSystem`** (`IDefaultSerializable`), **not** `AdrModData`. **Shipped:** `KindDefaults` (WE and/or custom asset); mileage **one** global row; road entrance **three** indexed presets; regional **Marking styles** subtab under Region settings. **Planned ([14](14-named-model-presets-up-to-20.md)):** **1–20** named presets per kind, `Hash128` links on `ADRNameAggregateMarkerRules`, foldable kind sections, highway model dropdowns by player name. Distance units: [`AdrRoadAddressNumbering`](../../../BelzontAdr/Utils/AdrRoadAddressNumbering.cs).
 
 ## PR-04 — Kind settings persistence
 
@@ -22,11 +22,9 @@ Per-kind defaults live in a **new city-save `IDefaultSerializable` system** (veh
 ### Locked choice
 
 - **New thin system** implementing `IDefaultSerializable` (same family as vehicle plate/serial settings).
-- Record keyed by `AdrAggregateMarkerKind` (v1: Mileage only):
-  - `displayInformation` / CUSTOM layout index **N**
-  - `numericCustomParam1`, `numericCustomParam2`
-- **Prefab:** hard-code **`K45_ADR_HighwayMarker`** in spawn code — **no prefab field / picker in v1** (later kinds may add identity).
-- Dedicated MultiUI / binder for the Addresses tab (get/set kind defaults). Dirty kind-settings → marker reconcile.
+- **Shipped:** `KindDefaults` per kind / road-entrance slot; custom-asset picker in regional UI; binders `getMileageDefaults`, `getRoadEntrancePreset(slot)`, etc.
+- **Planned ([14](14-named-model-presets-up-to-20.md)):** `List<AggregateMarkerModelPreset>` per kind (id, name ≤30, `KindDefaults`); binders CRUD + clipboard.
+- Dirty kind-settings → marker reconcile (unchanged).
 
 Do **not** put these defaults on `AdrModData` (player options).
 
@@ -45,19 +43,20 @@ Frontend (`HighwayAggregateSettings.tsx`): `loc.unitSettings.unitSystem` (Metric
 
 **MK-07 interval UI:** reuse these helpers/constants; convert display km/mi ↔ meters using game (or per-aggregate override) unit.
 
-## PR-09 — Addresses settings tab shell
+## PR-09 — Addresses / region settings shell
 
-Shell: [`AdrSettingsPanel.tsx`](../../../_Frontends/UI/k45_adr_vuio/src/settings/AdrSettingsPanel.tsx) — root tabs `namesets` | `overrides` | `roadPrefix` | `region`.
+**Shipped:** [`RegionEditor.tsx`](../../../_Frontends/UI/k45_adr_vuio/src/settings/tabs/region/RegionEditor.tsx) — subtab **Marking styles** (`aggregateMarkerSettings.tabTitle`): mileage card + three road-entrance cards.
 
 | Recommendation | Detail |
 |----------------|--------|
-| UX host | **New root tab** (e.g. aggregate markers) — not nested under region highway register (registry CRUD + map) |
-| Binder | **New controller/service** for kind defaults — same style as highway register CRUD binders, **not** MultiUIValueBinding tool state |
-| Do not extend | `AdrHighwayRoutesSystem` already owns placeable-marker tool/SIP + highway registry serialization |
-| Form template | Overrides plate editors / road-prefix (single settings bag), not highway register list |
+| UX host | **Region → Marking styles** (not highway register map) |
+| Binder | `aggregateMarkerKind.*` on `AdrAggregateMarkerKindSettingsSystem` |
+| Do not extend | `AdrHighwayRoutesSystem` for kind presets |
 
-v1 tab content: mileage kind row — layout N + two ints (prefab fixed).
+**Planned ([14](14-named-model-presets-up-to-20.md)):** foldable **section per kind**; list up to 20 presets; copy/paste `KindDefaults` via backend clipboard.
+
+Highway per-kind model pick: [`HighwayAggregateSettings.tsx`](../../../_Frontends/UI/k45_adr_vuio/src/components/HighwayAggregateSettings.tsx) — doc 14 splits enable vs model row and uses preset **names** in dropdowns.
 
 ## Status
 
-**PR-04 / PR-07 / PR-09 closed** for MK-01 / MK-07 design.
+**PR-04 / PR-07 / PR-09 closed** for MK-01 / MK-07 design. **MM-* preset catalog:** see [14](14-named-model-presets-up-to-20.md).

@@ -15,16 +15,23 @@ using static BelzontAdr.ADRHighwayMarkerData;
 namespace BelzontAdr
 {
     /// <summary>
-    /// City-save host for per-<see cref="AdrAggregateMarkerKind"/> spawn defaults:
-    /// either WE + pole bag (mod layout) or a custom placeable PrefabID.
+    /// City-save host for per-<see cref="AdrAggregateMarkerKind"/> named model presets (1–20 per kind).
     /// </summary>
     public partial class AdrAggregateMarkerKindSettingsSystem : GameSystemBase, IBelzontBindable, IDefaultSerializable
     {
         private const string PREFIX = "aggregateMarkerKind.";
-        private const uint CURRENT_VERSION = 1;
+        private const uint CURRENT_VERSION = 3;
         private const int SearchDefaultLimit = 20;
 
-        private readonly Dictionary<AdrAggregateMarkerKind, KindDefaults> m_defaults = new();
+        /// <summary>Populated while deserializing save v2 → v3, before aggregate rules v1 → v2 upgrade.</summary>
+        internal static Colossal.Hash128 MigratedMileagePresetId;
+
+        /// <summary>Populated while deserializing save v2 → v3 (ordered preset list).</summary>
+        internal static Colossal.Hash128[] MigratedRoadEntrancePresetIds;
+
+        private readonly Dictionary<AdrAggregateMarkerKind, List<AggregateMarkerModelPreset>> m_catalog = new();
+        private readonly Dictionary<AdrAggregateMarkerKind, Dictionary<Colossal.Hash128, int>> m_idIndex = new();
+        private KindDefaults.UIData? m_clipboardDefaults;
         private bool m_dirty;
 
         private PrefabSystem m_prefabSystem;
@@ -38,25 +45,86 @@ namespace BelzontAdr
 
         public void MarkDirty() => m_dirty = true;
 
-        public KindDefaults GetDefaults(AdrAggregateMarkerKind kind)
+        public KindDefaults GetDefaultsForAggregateSpawn(
+            EntityManager entityManager,
+            Entity aggregate,
+            AdrAggregateMarkerKind kind)
         {
-            if (!m_defaults.TryGetValue(kind, out var defaults))
+            if (!entityManager.TryGetComponent(aggregate, out ADRNameAggregateMarkerRules rules))
             {
-                defaults = KindDefaults.CreateDefault(kind);
-                m_defaults[kind] = defaults;
+                return KindDefaults.SpawnBlocked();
             }
-            return KindDefaults.Normalize(defaults);
+
+            Colossal.Hash128 presetId = kind switch
+            {
+                AdrAggregateMarkerKind.Mileage => rules.mileageModelId,
+                AdrAggregateMarkerKind.RoadEntrance => rules.roadEntranceModelId,
+                _ => default,
+            };
+
+            if (presetId == default || !TryGetPresetDefaults(kind, presetId, out KindDefaults defaults))
+            {
+                return KindDefaults.SpawnBlocked();
+            }
+
+            return defaults;
         }
 
-        public void SetDefaults(AdrAggregateMarkerKind kind, KindDefaults defaults)
+        public bool TryGetPresetDefaults(AdrAggregateMarkerKind kind, Colossal.Hash128 id, out KindDefaults defaults)
         {
-            m_defaults[kind] = KindDefaults.Normalize(defaults);
-            m_dirty = true;
+            defaults = default;
+            if (id == default || !TryGetPresetIndex(kind, id, out int index))
+            {
+                return false;
+            }
+
+            defaults = KindDefaults.Normalize(m_catalog[kind][index].defaults);
+            return true;
         }
 
-        public KindDefaults GetMileageDefaults() => GetDefaults(AdrAggregateMarkerKind.Mileage);
+        public void ValidateAndSanitizeRules(ref ADRNameAggregateMarkerRules rules)
+        {
+            EnsureCatalog(AdrAggregateMarkerKind.Mileage);
+            EnsureCatalog(AdrAggregateMarkerKind.RoadEntrance);
 
-        public void SetMileageDefaults(KindDefaults defaults) => SetDefaults(AdrAggregateMarkerKind.Mileage, defaults);
+            if (rules.mileageModelId != default && !TryGetPresetIndex(AdrAggregateMarkerKind.Mileage, rules.mileageModelId, out _))
+            {
+                rules.mileageModelId = default;
+            }
+
+            if (rules.roadEntranceModelId != default && !TryGetPresetIndex(AdrAggregateMarkerKind.RoadEntrance, rules.roadEntranceModelId, out _))
+            {
+                rules.roadEntranceModelId = default;
+            }
+        }
+
+        public void ApplyDefaultModelIds(ref ADRNameAggregateMarkerRules rules)
+        {
+            EnsureCatalog(AdrAggregateMarkerKind.Mileage);
+            EnsureCatalog(AdrAggregateMarkerKind.RoadEntrance);
+
+            if (rules.mileageModelId == default && TryGetFirstPresetId(AdrAggregateMarkerKind.Mileage, out var mileageId))
+            {
+                rules.mileageModelId = mileageId;
+            }
+
+            if (rules.roadEntranceModelId == default && TryGetFirstPresetId(AdrAggregateMarkerKind.RoadEntrance, out var entranceId))
+            {
+                rules.roadEntranceModelId = entranceId;
+            }
+        }
+
+        public bool IsGenerationAllowedForKind(in ADRNameAggregateMarkerRules rules, AdrAggregateMarkerKind kind)
+        {
+            Colossal.Hash128 id = kind switch
+            {
+                AdrAggregateMarkerKind.Mileage => rules.mileageModelId,
+                AdrAggregateMarkerKind.RoadEntrance => rules.roadEntranceModelId,
+                _ => default,
+            };
+
+            return id != default && TryGetPresetIndex(kind, id, out _);
+        }
 
         protected override void OnCreate()
         {
@@ -68,12 +136,21 @@ namespace BelzontAdr
                 ComponentType.ReadOnly<PrefabData>(),
                 ComponentType.ReadOnly<StaticObjectData>(),
                 ComponentType.ReadOnly<ObjectData>());
+            EnsureCatalog(AdrAggregateMarkerKind.Mileage);
+            EnsureCatalog(AdrAggregateMarkerKind.RoadEntrance);
         }
 
         public void SetupCallBinder(Action<string, Delegate> callBinder)
         {
-            callBinder($"{PREFIX}getMileageDefaults", GetMileageDefaultsUi);
-            callBinder($"{PREFIX}setMileageDefaults", SetMileageDefaultsUi);
+            callBinder($"{PREFIX}listPresets", ListPresetsUi);
+            callBinder($"{PREFIX}getPreset", GetPresetUi);
+            callBinder($"{PREFIX}setPreset", SetPresetUi);
+            callBinder($"{PREFIX}addPreset", AddPresetUi);
+            callBinder($"{PREFIX}removePreset", RemovePresetUi);
+            callBinder($"{PREFIX}renamePreset", RenamePresetUi);
+            callBinder($"{PREFIX}copyKindDefaultsToClipboard", CopyKindDefaultsToClipboardUi);
+            callBinder($"{PREFIX}pasteKindDefaultsFromClipboard", PasteKindDefaultsFromClipboardUi);
+            callBinder($"{PREFIX}getClipboardHasPayload", GetClipboardHasPayloadUi);
             callBinder($"{PREFIX}searchPlaceablePrefabs", SearchPlaceablePrefabsUi);
             callBinder($"{PREFIX}resolvePlaceablePrefab", ResolvePlaceablePrefabUi);
         }
@@ -84,12 +161,271 @@ namespace BelzontAdr
 
         protected override void OnUpdate() { }
 
-        private KindDefaults.UIData GetMileageDefaultsUi() => GetMileageDefaults().ToUI();
+        #region Catalog
 
-        private void SetMileageDefaultsUi(KindDefaults.UIData ui)
+        private void EnsureCatalog(AdrAggregateMarkerKind kind)
         {
-            SetMileageDefaults(KindDefaults.FromUI(ui));
+            if (!m_catalog.TryGetValue(kind, out List<AggregateMarkerModelPreset> list) || list.Count == 0)
+            {
+                // existingCount: 0 — do not call GetCatalogList here (would recurse through CreateFactoryPreset).
+                m_catalog[kind] = new List<AggregateMarkerModelPreset> { CreateFactoryPreset(kind, null, 0) };
+                RebuildIndex(kind);
+            }
         }
+
+        private List<AggregateMarkerModelPreset> GetCatalogList(AdrAggregateMarkerKind kind)
+        {
+            EnsureCatalog(kind);
+            return m_catalog[kind];
+        }
+
+        private bool TryGetPresetIndex(AdrAggregateMarkerKind kind, Colossal.Hash128 id, out int index)
+        {
+            index = -1;
+            if (id == default)
+            {
+                return false;
+            }
+
+            return m_idIndex.TryGetValue(kind, out var map) && map.TryGetValue(id, out index);
+        }
+
+        private bool TryGetFirstPresetId(AdrAggregateMarkerKind kind, out Colossal.Hash128 id)
+        {
+            id = default;
+            var list = GetCatalogList(kind);
+            if (list.Count == 0)
+            {
+                return false;
+            }
+
+            id = list[0].id;
+            return id != default;
+        }
+
+        private void RebuildIndex(AdrAggregateMarkerKind kind)
+        {
+            if (!m_idIndex.TryGetValue(kind, out var map))
+            {
+                map = new Dictionary<Colossal.Hash128, int>();
+                m_idIndex[kind] = map;
+            }
+
+            map.Clear();
+            if (!m_catalog.TryGetValue(kind, out var list))
+            {
+                return;
+            }
+
+            for (int i = 0; i < list.Count; i++)
+            {
+                map[list[i].id] = i;
+            }
+        }
+
+        private void RebuildAllIndices()
+        {
+            m_idIndex.Clear();
+            foreach (AdrAggregateMarkerKind kind in Enum.GetValues(typeof(AdrAggregateMarkerKind)))
+            {
+                if (m_catalog.ContainsKey(kind))
+                {
+                    RebuildIndex(kind);
+                }
+            }
+        }
+
+        private AggregateMarkerModelPreset CreateFactoryPreset(
+            AdrAggregateMarkerKind kind,
+            string displayNameOverride,
+            int? existingCountForName = null)
+        {
+            int countForName = existingCountForName
+                ?? (m_catalog.TryGetValue(kind, out var list) ? list.Count : 0);
+
+            return new AggregateMarkerModelPreset
+            {
+                id = Guid.NewGuid(),
+                displayName = displayNameOverride ?? GetFactoryDisplayName(countForName),
+                defaults = KindDefaults.CreateFactorySeed(),
+            };
+        }
+
+        private static string GetFactoryDisplayName(int existingCount)
+        {
+            string baseName = LocalizationExtensions.Translate(
+                "K45::ADR.vuio[aggregateMarkerSettings.factoryPresetDefault]");
+            if (existingCount <= 0)
+            {
+                return AggregateMarkerModelPreset.ClampDisplayName(baseName);
+            }
+
+            return AggregateMarkerModelPreset.ClampDisplayName($"{baseName} {existingCount + 1}");
+        }
+
+        private static string GetMigratedRoadEntranceDisplayName(int slotIndex)
+        {
+            string key = slotIndex switch
+            {
+                0 => "K45::ADR.vuio[HighwayAggregateSettings.RoadEntranceModel1]",
+                1 => "K45::ADR.vuio[HighwayAggregateSettings.RoadEntranceModel2]",
+                _ => "K45::ADR.vuio[HighwayAggregateSettings.RoadEntranceModel3]",
+            };
+
+            return AggregateMarkerModelPreset.ClampDisplayName(LocalizationExtensions.Translate(key));
+        }
+
+        private void ClearHighwayRefsForPreset(AdrAggregateMarkerKind kind, Colossal.Hash128 id)
+        {
+            var query = GetEntityQuery(ComponentType.ReadWrite<ADRNameAggregateMarkerRules>(), ComponentType.ReadOnly<ADRNameAggregate>());
+            using var entities = query.ToEntityArray(Allocator.Temp);
+            for (int i = 0; i < entities.Length; i++)
+            {
+                Entity aggregate = entities[i];
+                var rules = EntityManager.GetComponentData<ADRNameAggregateMarkerRules>(aggregate);
+                bool changed = false;
+
+                if (kind == AdrAggregateMarkerKind.Mileage && rules.mileageModelId.Equals(id))
+                {
+                    rules.mileageModelId = default;
+                    changed = true;
+                }
+
+                if (kind == AdrAggregateMarkerKind.RoadEntrance && rules.roadEntranceModelId.Equals(id))
+                {
+                    rules.roadEntranceModelId = default;
+                    changed = true;
+                }
+
+                if (changed)
+                {
+                    EntityManager.SetComponentData(aggregate, rules);
+                    AdrAggregateMarkerDirtyUtil.MarkMarkersDirty(EntityManager, aggregate);
+                }
+            }
+        }
+
+        #endregion
+
+        public AggregateMarkerModelPreset.PresetSummaryUi[] ListPresetsForUi(int kindByte)
+            => ListPresetsUi(kindByte);
+
+        #region UI binders
+
+        private AggregateMarkerModelPreset.PresetSummaryUi[] ListPresetsUi(int kindByte)
+        {
+            var kind = (AdrAggregateMarkerKind)kindByte;
+            var list = GetCatalogList(kind);
+            var result = new AggregateMarkerModelPreset.PresetSummaryUi[list.Count];
+            for (int i = 0; i < list.Count; i++)
+            {
+                result[i] = list[i].ToSummaryUi();
+            }
+
+            return result;
+        }
+
+        private AggregateMarkerModelPreset.PresetUi GetPresetUi(int kindByte, string idText)
+        {
+            var kind = (AdrAggregateMarkerKind)kindByte;
+            if (!Colossal.Hash128.TryParse(idText, out Colossal.Hash128 id) || !TryGetPresetIndex(kind, id, out int index))
+            {
+                return default;
+            }
+
+            return GetCatalogList(kind)[index].ToUi();
+        }
+
+        private bool SetPresetUi(int kindByte, string idText, string displayName, KindDefaults.UIData defaultsUi)
+        {
+            var kind = (AdrAggregateMarkerKind)kindByte;
+            if (!Colossal.Hash128.TryParse(idText, out Colossal.Hash128 id) || !TryGetPresetIndex(kind, id, out int index))
+            {
+                return false;
+            }
+
+            var list = GetCatalogList(kind);
+            var preset = list[index];
+            if (!string.IsNullOrWhiteSpace(displayName))
+            {
+                preset.displayName = AggregateMarkerModelPreset.ClampDisplayName(displayName);
+            }
+
+            if (defaultsUi.customPrefabType != null || defaultsUi.useCustomAsset || defaultsUi.displayInformation != 0)
+            {
+                preset.defaults = KindDefaults.FromUI(defaultsUi);
+            }
+
+            list[index] = preset;
+            m_dirty = true;
+            return true;
+        }
+
+        private AggregateMarkerModelPreset.PresetSummaryUi AddPresetUi(int kindByte)
+        {
+            var kind = (AdrAggregateMarkerKind)kindByte;
+            var list = GetCatalogList(kind);
+            if (list.Count >= AggregateMarkerModelPreset.MaxPresetsPerKind)
+            {
+                return default;
+            }
+
+            var preset = CreateFactoryPreset(kind, null);
+            list.Add(preset);
+            RebuildIndex(kind);
+            m_dirty = true;
+            return preset.ToSummaryUi();
+        }
+
+        private bool RemovePresetUi(int kindByte, string idText)
+        {
+            var kind = (AdrAggregateMarkerKind)kindByte;
+            var list = GetCatalogList(kind);
+            if (list.Count <= 1 || !Colossal.Hash128.TryParse(idText, out Colossal.Hash128 id) || !TryGetPresetIndex(kind, id, out int index))
+            {
+                return false;
+            }
+
+            list.RemoveAt(index);
+            RebuildIndex(kind);
+            ClearHighwayRefsForPreset(kind, id);
+            m_dirty = true;
+            return true;
+        }
+
+        private bool RenamePresetUi(int kindByte, string idText, string displayName)
+        {
+            var kind = (AdrAggregateMarkerKind)kindByte;
+            if (!Colossal.Hash128.TryParse(idText, out Colossal.Hash128 id) || !TryGetPresetIndex(kind, id, out int index))
+            {
+                return false;
+            }
+
+            var list = GetCatalogList(kind);
+            var preset = list[index];
+            preset.displayName = AggregateMarkerModelPreset.ClampDisplayName(displayName);
+            list[index] = preset;
+            m_dirty = true;
+            return true;
+        }
+
+        private bool CopyKindDefaultsToClipboardUi(KindDefaults.UIData defaults)
+        {
+            m_clipboardDefaults = defaults;
+            return true;
+        }
+
+        private bool PasteKindDefaultsFromClipboardUi(int kindByte, string idText)
+        {
+            if (m_clipboardDefaults == null)
+            {
+                return false;
+            }
+
+            return SetPresetUi(kindByte, idText, null, m_clipboardDefaults.Value);
+        }
+
+        private bool GetClipboardHasPayloadUi() => m_clipboardDefaults != null;
 
         private PlaceablePrefabUi[] SearchPlaceablePrefabsUi(string query, int limit)
         {
@@ -218,49 +554,168 @@ namespace BelzontAdr
             return true;
         }
 
+        #endregion
+
         #region Serialization
 
         public void Serialize<W>(W writer) where W : IWriter
         {
             writer.Write(CURRENT_VERSION);
-            writer.Write(m_defaults.Count);
-            foreach (var kvp in m_defaults)
+            writer.Write(m_catalog.Count);
+            foreach (var kvp in m_catalog)
             {
                 writer.Write((byte)kvp.Key);
-                KindDefaults.Normalize(kvp.Value).Serialize(writer);
+                writer.Write(kvp.Value.Count);
+                for (int i = 0; i < kvp.Value.Count; i++)
+                {
+                    kvp.Value[i].Serialize(writer);
+                }
             }
         }
 
         public void Deserialize<R>(R reader) where R : IReader
         {
-            reader.CheckVersionK45(CURRENT_VERSION, GetType());
-            m_defaults.Clear();
+            uint version = reader.CheckVersionK45(CURRENT_VERSION, GetType());
+            m_catalog.Clear();
+            MigratedMileagePresetId = default;
+            MigratedRoadEntrancePresetIds = null;
+
+            if (version >= 3)
+            {
+                reader.Read(out int kindCount);
+                for (int k = 0; k < kindCount; k++)
+                {
+                    reader.Read(out byte kindByte);
+                    var kind = (AdrAggregateMarkerKind)kindByte;
+                    reader.Read(out int presetCount);
+                    var list = new List<AggregateMarkerModelPreset>(math.clamp(presetCount, 0, AggregateMarkerModelPreset.MaxPresetsPerKind));
+                    for (int i = 0; i < presetCount; i++)
+                    {
+                        var preset = new AggregateMarkerModelPreset();
+                        preset.Deserialize(reader);
+                        list.Add(preset);
+                    }
+
+                    m_catalog[kind] = list;
+                }
+
+                RebuildAllIndices();
+                EnsureAllCatalogsNonEmpty();
+                m_dirty = false;
+                return;
+            }
+
+            DeserializeFromVersion2(reader, version);
+            RebuildAllIndices();
+            EnsureAllCatalogsNonEmpty();
+            m_dirty = false;
+        }
+
+        private void DeserializeFromVersion2<R>(R reader, uint version) where R : IReader
+        {
+            var legacyDefaults = new Dictionary<AdrAggregateMarkerKind, KindDefaults>();
             reader.Read(out int count);
             for (int i = 0; i < count; i++)
             {
                 reader.Read(out byte kindByte);
                 var defaults = KindDefaults.CreateDefault((AdrAggregateMarkerKind)kindByte);
                 defaults.Deserialize(reader);
-                m_defaults[(AdrAggregateMarkerKind)kindByte] = KindDefaults.Normalize(defaults);
+                legacyDefaults[(AdrAggregateMarkerKind)kindByte] = KindDefaults.Normalize(defaults);
             }
 
-            EnsureMileageEntry();
-            m_dirty = false;
+            KindDefaults mileagePayload = legacyDefaults.TryGetValue(AdrAggregateMarkerKind.Mileage, out var mileage)
+                ? mileage
+                : KindDefaults.CreateDefault(AdrAggregateMarkerKind.Mileage);
+
+            var mileagePreset = new AggregateMarkerModelPreset
+            {
+                id = Guid.NewGuid(),
+                displayName = GetFactoryDisplayName(0),
+                defaults = mileagePayload,
+            };
+            m_catalog[AdrAggregateMarkerKind.Mileage] = new List<AggregateMarkerModelPreset> { mileagePreset };
+            MigratedMileagePresetId = mileagePreset.id;
+
+            var roadEntranceList = new List<AggregateMarkerModelPreset>();
+            const int legacyRoadEntranceCount = 3;
+            if (version >= 2)
+            {
+                reader.Read(out int presetCount);
+                int readCount = math.min(presetCount, legacyRoadEntranceCount);
+                for (int i = 0; i < readCount; i++)
+                {
+                    var presetDefaults = CreateLegacyRoadEntranceDefault(i);
+                    presetDefaults.Deserialize(reader);
+                    roadEntranceList.Add(new AggregateMarkerModelPreset
+                    {
+                        id = Guid.NewGuid(),
+                        displayName = GetMigratedRoadEntranceDisplayName(i),
+                        defaults = KindDefaults.Normalize(presetDefaults),
+                    });
+                }
+
+                for (int i = readCount; i < presetCount; i++)
+                {
+                    var skip = CreateLegacyRoadEntranceDefault(0);
+                    skip.Deserialize(reader);
+                }
+            }
+
+            if (roadEntranceList.Count == 0)
+            {
+                roadEntranceList.Add(CreateFactoryPreset(AdrAggregateMarkerKind.RoadEntrance, GetFactoryDisplayName(0)));
+            }
+
+            m_catalog[AdrAggregateMarkerKind.RoadEntrance] = roadEntranceList;
+            MigratedRoadEntrancePresetIds = new Colossal.Hash128[roadEntranceList.Count];
+            for (int i = 0; i < roadEntranceList.Count; i++)
+            {
+                MigratedRoadEntrancePresetIds[i] = roadEntranceList[i].id;
+            }
+        }
+
+        private static KindDefaults CreateLegacyRoadEntranceDefault(int slotIndex)
+        {
+            string assetName = slotIndex switch
+            {
+                0 => "MotorwaySign01 Placeholder",
+                1 => "EU_MotorwaySign01",
+                _ => "NA_MotorwaySign01",
+            };
+
+            return KindDefaults.Normalize(new KindDefaults
+            {
+                useCustomAsset = true,
+                customPrefabType = AdrAggregateMarkerPrefabUtil.HighwayMarkerPrefabType,
+                customPrefabName = assetName,
+                rotationOffset = new float3(0f, -90f, 0f),
+            });
+        }
+
+        private void EnsureAllCatalogsNonEmpty()
+        {
+            EnsureCatalog(AdrAggregateMarkerKind.Mileage);
+            EnsureCatalog(AdrAggregateMarkerKind.RoadEntrance);
         }
 
         public void SetDefaults(Context context)
         {
-            m_defaults.Clear();
-            EnsureMileageEntry();
-            m_dirty = false;
-        }
+            m_catalog.Clear();
+            m_idIndex.Clear();
+            MigratedMileagePresetId = default;
+            MigratedRoadEntrancePresetIds = null;
 
-        private void EnsureMileageEntry()
-        {
-            if (!m_defaults.ContainsKey(AdrAggregateMarkerKind.Mileage))
+            m_catalog[AdrAggregateMarkerKind.Mileage] = new List<AggregateMarkerModelPreset>
             {
-                m_defaults[AdrAggregateMarkerKind.Mileage] = KindDefaults.CreateDefault(AdrAggregateMarkerKind.Mileage);
-            }
+                CreateFactoryPreset(AdrAggregateMarkerKind.Mileage, GetFactoryDisplayName(0)),
+            };
+            m_catalog[AdrAggregateMarkerKind.RoadEntrance] = new List<AggregateMarkerModelPreset>
+            {
+                CreateFactoryPreset(AdrAggregateMarkerKind.RoadEntrance, GetFactoryDisplayName(0)),
+            };
+            RebuildAllIndices();
+            m_clipboardDefaults = null;
+            m_dirty = false;
         }
 
         #endregion
@@ -302,22 +757,52 @@ namespace BelzontAdr
                    && !string.IsNullOrWhiteSpace(customPrefabType)
                    && !string.IsNullOrWhiteSpace(customPrefabName);
 
-            public static KindDefaults CreateDefault(AdrAggregateMarkerKind kind) => Normalize(new()
+            public static KindDefaults CreateFactorySeed()
             {
-                useCustomAsset = false,
-                customPrefabType = string.Empty,
-                customPrefabName = string.Empty,
-                displayInformation = DisplayInformation.CUSTOM_1,
-                numericCustomParam1 = 0,
-                numericCustomParam2 = 0,
-                pylonCount = 1,
-                pylonSpacing = 0.25f,
-                pylonMaterial = PylonMaterial.Metal,
-                pylonFormat = PylonFormat.Cylinder,
-                pylonHeight = 2f,
-                positionOffset = float3.zero,
-                rotationOffset = float3.zero
-            });
+                return Normalize(new KindDefaults
+                {
+                    useCustomAsset = true,
+                    customPrefabType = AdrAggregateMarkerPrefabUtil.HighwayMarkerPrefabType,
+                    customPrefabName = "MotorwaySign01 Placeholder",
+                    rotationOffset = new float3(0f, -90f, 0f),
+                });
+            }
+
+            /// <summary>Defaults that never resolve a spawn prefab (invalid / missing preset pick).</summary>
+            public static KindDefaults SpawnBlocked()
+            {
+                return Normalize(new KindDefaults
+                {
+                    useCustomAsset = true,
+                    customPrefabType = AdrAggregateMarkerPrefabUtil.HighwayMarkerPrefabType,
+                    customPrefabName = string.Empty,
+                });
+            }
+
+            public static KindDefaults CreateDefault(AdrAggregateMarkerKind kind)
+            {
+                if (kind == AdrAggregateMarkerKind.RoadEntrance)
+                {
+                    return CreateFactorySeed();
+                }
+
+                return Normalize(new()
+                {
+                    useCustomAsset = false,
+                    customPrefabType = string.Empty,
+                    customPrefabName = string.Empty,
+                    displayInformation = DisplayInformation.CUSTOM_1,
+                    numericCustomParam1 = 0,
+                    numericCustomParam2 = 0,
+                    pylonCount = 1,
+                    pylonSpacing = 0.25f,
+                    pylonMaterial = PylonMaterial.Metal,
+                    pylonFormat = PylonFormat.Cylinder,
+                    pylonHeight = 2f,
+                    positionOffset = float3.zero,
+                    rotationOffset = float3.zero
+                });
+            }
 
             public static KindDefaults Normalize(KindDefaults defaults)
             {

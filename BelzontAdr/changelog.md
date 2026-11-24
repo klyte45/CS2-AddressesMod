@@ -1,3 +1,48 @@
-# v0.4.0r1 (27-OCT-26)
-- Small change to be compatible with City Watachdog.
-- Minor UI fixes
+# v0.5.0r0 (02-DEC-26)
+
+## New features
+
+### Aggregate-owned mileage markers (highway ADR groups)
+
+- Opt-in **mileage markers** along ADR name-aggregates that have a highway route: posts at **chain distance 0** and every configured interval along the aggregate chain.
+- Placement respects road layout: shoulder roles **Left / Right**, and on two-way roads with a median up to **MedianLeft / MedianRight** (up to four posts per chain station on medians; one-way roads use shoulders only).
+- Enable and set interval from the **highway aggregate panel** (selection info) and from **Road Grouping** tool options for the selected aggregate. Intervals respect the city’s km/mi setting (half-step choices; stored internally in meters).
+- Per-city **Addresses → aggregate marker defaults** tab: edit the mileage marker **Write Everywhere CUSTOM_N** layout (two integer fields) and choose between the mod’s default marker prop or a **custom placeable asset** (prefab picker, position/rotation offsets).
+- When **Write Everywhere** is installed, generated posts resolve route and mileage text from the **owning aggregate** (not per-marker authorship). Kind defaults can drive CUSTOM_N for mod markers or custom assets.
+- Markers **reconcile** when membership, highway data, marker rules, geometry, or global kind defaults change. Disabling mileage or clearing highway data removes **generated mileage markers only**; manual markers are untouched.
+- New internal stack: marker rules and buffers on aggregates, reconcile system, mileage generator, spawn via `K45_ADR_HighwayMarker` archetype (Secondary + Owner + Attached). Generated markers keep `Attached` for WE but are **excluded from vanilla AttachPositionSystem** so procedural poses are not re-snapped to placeable rules.
+
+### Aggregate-owned road entrance markers (reassurance / highway ID signs)
+
+- Opt-in **road entrance markers** on highway ADR aggregates: reassurance-style signs placed **300 m** down-chain from junctions where a **non-member** road meets the aggregate (drive-side shoulder; RHT → right, LHT → left).
+- **Mileage-aware anchoring** when mileage posts exist in the junction window; **crossing suppression** avoids duplicate signs when another attachment falls in the scan range.
+- Slots **discarded** when the target segment has no travel lane in the sign’s facing direction.
+- Per-aggregate **Model 1 / 2 / 3** choice (or off) in the highway panel and Road Grouping; three global presets editable under Addresses (default assets: placeholder / EU / NA motorway sign props with −90° Y rotation; custom asset per slot supported).
+- Product copy moved from “welcome sign” to **road entrance marker** in UI strings (rebranding pass).
+- Shares the same reconcile, ownership, SIP non-select, and custom-asset machinery as mileage markers.
+
+### Write Everywhere — PSL formulas and refresh
+
+- Registers ADR **parameter sheet (PSL)** update groups when Write Everywhere is present (graceful no-op on older WE).
+- **Highway route naming** group: formula hooks for road-marker parameters and highway-aware naming consumers.
+- **Street address number ranges** for street plates moved behind WE **BuildingAddress** overridables (`AdrStreetAddressWEFn`), with edge range data maintained by `AdrEdgeAddressRangeSystem` / invalidation on aggregate membership changes.
+- Marker parameter and membership changes trigger targeted PSL **refresh** for affected edges and entities.
+
+### UI and frontend
+
+- New **aggregate marker kind defaults** UI (mileage + three road-entrance preset cards): custom asset toggle, search, CUSTOM_N editor, rotation/offset fields; focus handling fixes in dense forms.
+- **Highway aggregate settings** expanded: mileage enable/interval dropdown, road entrance enable/model dropdown, mileage override display fixes (km/mi not passed through game Length incorrectly).
+- **Road Grouping** number cards updated for imperial milli-mile display and mileage-related fields.
+- **vuio-commons** submodule bump (shared VUIO widgets/bindings).
+- WE-related **markers settings** tab routing fix.
+
+## Behavior changes
+
+- **Freedom (imperial) addressing** — House numbers and highway chain distances no longer use yards. Distances use **milli-miles** (miles ÷ 1000), aligned with metric meter-style stepping. Road Grouping mileage cards and close-view span text use normalized mile formatting (including dense cards at one decimal mile).
+- **Highway names in the game** — Roads linked to an ADR aggregate with a highway route prefer the **authored highway registry name** over vanilla segment names when the game resolves `GetName` / rendered road labels (unchanged manual placeable markers).
+- **Generated vs manual highway markers** — Procedural aggregate-owned markers are **not** treated as player-placed RoadMark objects in the selection panel; manually placed highway markers keep full RoadMark options.
+
+## Bug fixes
+
+- Minor region editor stylesheet alignment (vuio commons path).
+- Many bugs supressed by the changes from topics above.

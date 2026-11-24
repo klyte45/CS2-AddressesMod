@@ -61,7 +61,8 @@ namespace BelzontAdr
                         elements,
                         chainMeters,
                         out Entity edge,
-                        out float curvePos))
+                        out float curvePos,
+                        out bool isReveresed))
                 {
                     continue;
                 }
@@ -74,7 +75,7 @@ namespace BelzontAdr
                 int segmentIndex = IndexOfEdge(elements, edge);
                 bool segmentReversed = segmentIndex >= 0
                     && AdrRoadAddressNumbering.CheckSegmentReversion(
-                        entityManager, elements, isInverseAggregate, segmentIndex, elements[segmentIndex]);
+                        entityManager, elements, isInverseAggregate, segmentIndex, elements[segmentIndex]) ^ isReveresed;
 
                 var crossSection = AdrAggregateMarkerPoseUtil.AnalyzeCrossSection(entityManager, edge);
                 m_roleScratch.Clear();

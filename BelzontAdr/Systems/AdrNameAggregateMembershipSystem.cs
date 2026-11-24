@@ -113,7 +113,21 @@ namespace BelzontAdr
 
             if (!EntityManager.HasComponent<ADRNameAggregateMarkerRules>(aggregate))
             {
-                EntityManager.AddComponentData(aggregate, ADRNameAggregateMarkerRules.CreateDefault());
+                var rules = ADRNameAggregateMarkerRules.CreateDefault();
+                var kindSettings = World.GetOrCreateSystemManaged<AdrAggregateMarkerKindSettingsSystem>();
+                kindSettings.ApplyDefaultModelIds(ref rules);
+                EntityManager.AddComponentData(aggregate, rules);
+            }
+            else if (EntityManager.TryGetComponent(aggregate, out ADRNameAggregateMarkerRules existingRules))
+            {
+                var kindSettings = World.GetOrCreateSystemManaged<AdrAggregateMarkerKindSettingsSystem>();
+                var rules = existingRules;
+                kindSettings.ValidateAndSanitizeRules(ref rules);
+                if (rules.mileageModelId != existingRules.mileageModelId
+                    || rules.roadEntranceModelId != existingRules.roadEntranceModelId)
+                {
+                    EntityManager.SetComponentData(aggregate, rules);
+                }
             }
 
             if (!EntityManager.HasBuffer<ADRNameAggregateMarker>(aggregate))

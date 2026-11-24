@@ -17,6 +17,10 @@ export type RoadGroupingSegmentCard = {
     numberLow: number;
     numberHigh: number;
     label?: string;
+    /** Chain distance along aggregate (m); -1 when unset. */
+    chainMeters?: number;
+    chainMetersLow?: number;
+    chainMetersHigh?: number;
     midX: number;
     midY: number;
     midZ: number;

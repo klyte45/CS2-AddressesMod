@@ -1,17 +1,17 @@
 # Generator framework and mileage algorithm
 
-*Pack: [00-README](00-README.md) · Numbering helpers: [`AdrRoadAddressNumbering`](../../../BelzontAdr/Utils/AdrRoadAddressNumbering.cs) · Research: [07](07-lane-pose-and-width-apis.md), [09](09-settings-units-and-addresses-tab.md), [10](10-we-facing-and-density.md)*
+*Pack: [00-README](00-README.md) · Numbering helpers: [`AdrRoadAddressNumbering`](../../../BelzontAdr/Utils/AdrRoadAddressNumbering.cs) · Research: [07](07-lane-pose-and-width-apis.md), [09](09-settings-units-and-addresses-tab.md), [10](10-we-facing-and-density.md) · Preset catalog v2: [14](14-named-model-presets-up-to-20.md)*
 
 ## Kind-pluggable foundation
 
 | Piece | Role |
 |-------|------|
-| `AdrAggregateMarkerKind` | Enum: `Mileage = 0`, reserved for later (`Exit`, …) |
-| Kind **settings host** | New city-save `IDefaultSerializable` system (vehicle-plate pattern): WE layout index N + two ints; prefab hard-coded in v1 — [09](09-settings-units-and-addresses-tab.md) |
+| `AdrAggregateMarkerKind` | `Mileage = 0`, `RoadEntrance = 1`; further values reserved |
+| Kind **settings host** | City-save `IDefaultSerializable` — **shipped:** mileage `KindDefaults` + road entrance **3** presets; **planned (doc 14):** **1–20** named presets/kind, `Hash128` ids — [09](09-settings-units-and-addresses-tab.md), [14](14-named-model-presets-up-to-20.md) |
 | `IAdrAggregateMarkerGenerator` (or strategy table) | `CollectDesiredSlots(aggregate) → slots`; `ApplyVisualDefaults(marker, slot)` via settings host |
 | `AdrAggregateMarkerReconcileSystem` | Dirty-driven create / move / destroy to match desired slots vs `ADRNameAggregateMarker` buffer |
 
-v1 registers **only** the mileage generator. Adding a kind = new strategy + rules/settings fields; ownership unchanged.
+Product registers **mileage** + **road entrance** generators ([13](13-road-entrance-markers-design-and-roadmap.md)). Adding another kind = new strategy + rules/settings fields; ownership unchanged.
 
 ### Kind settings persistence (verified — was research gap)
 
@@ -29,9 +29,12 @@ Always present with defaults (same discipline as `EnsureHighwayData`).
 | `mileageEnabled` | `bool` / **false** | Opt-in; assigning highway alone does not flood markers |
 | `mileageIntervalMeters` | `int` / **1000** | Internal storage |
 | `mileageIntervalUnitOverride` | enum: FollowGame / ForceKm / ForceMi | Used in reconcile + future UI; **no v1 UI** (UI always FollowGame) |
+| `roadEntranceEnabled` | `bool` / **false** | Road entrance generator — [13](13-road-entrance-markers-design-and-roadmap.md) |
+| `roadEntranceModelSlot` | `byte` 0–2 | **Shipped; superseded by doc 14** → `roadEntranceModelId` (`Hash128`) |
+| (planned doc 14) | `mileageModelId`, `roadEntranceModelId` | Per-highway preset pick; invalid id cleared, silent no spawn — [14](14-named-model-presets-up-to-20.md) |
 | (reserved) | versioned | Future kinds; optional hidden-slot hooks |
 
-Highway identity stays on `ADRNameAggregateHighwayData`. Mileage generator runs only when `HasHighwayRoute` **and** `mileageEnabled`.
+Highway identity stays on `ADRNameAggregateHighwayData`. Mileage generator runs only when `HasHighwayRoute` **and** `mileageEnabled` (and valid `mileageModelId` after doc 14).
 
 ### Interval authoring (product v1 UI)
 

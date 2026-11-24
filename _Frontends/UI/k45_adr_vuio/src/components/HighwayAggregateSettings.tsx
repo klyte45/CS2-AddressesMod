@@ -1,9 +1,17 @@
-import { Entity, HighwayData, HighwayRoutesService, SelectInfoPanelService, SelectedInfoOptions } from "adr";
+import {
+    AggregateMarkerModelPresetSummary,
+    Entity,
+    HighwayData,
+    HighwayRoutesService,
+    SelectInfoPanelService,
+    SelectedInfoOptions,
+} from "adr";
 import { LocElementType, VanillaComponentResolver, VanillaFnResolver, VanillaWidgets, VectorSectionEditable } from "@klyte45/vuio-commons";
 import { DropdownItem, LocElement } from "cs2/bindings";
+import type { Localization } from "cs2/l10n";
 import { FocusDisabled } from "cs2/input";
 import { ObjectTyped } from "object-typed";
-import { useEffect, useState } from "react";
+import { CSSProperties, useEffect, useState } from "react";
 import { translate } from "utility/translate";
 
 /** Matches ADRNameAggregateHighwayData.RouteDirection ordinals. */
@@ -35,6 +43,18 @@ const METERS_PER_MILE = 1609.344;
 /** Hash128.ToString() is 32 hex chars with no dashes (not Guid format). */
 const DEFAULT_HIGHWAY_ID = "00000000000000000000000000000000";
 
+/** Mileage interval dropdown (not stored meters). */
+const MILEAGE_INTERVAL_NONE = -1;
+const MILEAGE_INTERVAL_ONE_UNIT = 0;
+const MILEAGE_INTERVAL_HALF_UNIT = 1;
+/** Fixed km / mi intervals (mi rows always last in the dropdown). */
+const MILEAGE_INTERVAL_FIXED_HALF_MILE = 2;
+const MILEAGE_INTERVAL_FIXED_ONE_MILE = 3;
+const MILEAGE_INTERVAL_METERS_ONE_KM = 1000;
+const MILEAGE_INTERVAL_METERS_HALF_KM = 500;
+const MILEAGE_INTERVAL_METERS_HALF_MILE = 805;
+const MILEAGE_INTERVAL_METERS_ONE_MILE = 1609;
+
 /** Dropdown values must be non-empty — empty string does not select in vanilla DropdownField. */
 function highwayDropdownValue(id?: string): string {
     if (!id || id === DEFAULT_HIGHWAY_ID || id === "00000000-0000-0000-0000-000000000000") {
@@ -52,10 +72,76 @@ function displayToMeters(display: number, useMiles: boolean): number {
     return Math.round(meters);
 }
 
-/** Interval UI allows integer or half steps only (e.g. 1, 1.5, 2). */
-function snapHalfStep(display: number): number {
-    if (!Number.isFinite(display) || display <= 0) return 0.5;
-    return Math.max(0.5, Math.round(display * 2) / 2);
+/** mileageDraft is already km or mi — do not pass through game Length (mi×1000 was shown as ~9.7 for 25 km). */
+function formatMileageOverrideDisplay(displayKmOrMi: number, loc: Localization): string {
+    return VanillaFnResolver.instance.localizedNumber.formatFloat(
+        loc,
+        displayKmOrMi,
+        false,
+        undefined,
+        true,
+        undefined,
+        3,
+    );
+}
+
+const MILEAGE_INTERVAL_CHOICE_METERS: ReadonlyArray<readonly [number, number]> = [
+    [MILEAGE_INTERVAL_ONE_UNIT, MILEAGE_INTERVAL_METERS_ONE_KM],
+    [MILEAGE_INTERVAL_HALF_UNIT, MILEAGE_INTERVAL_METERS_HALF_KM],
+    [MILEAGE_INTERVAL_FIXED_HALF_MILE, MILEAGE_INTERVAL_METERS_HALF_MILE],
+    [MILEAGE_INTERVAL_FIXED_ONE_MILE, MILEAGE_INTERVAL_METERS_ONE_MILE],
+];
+
+function mileageIntervalMetersForChoice(choice: number): number {
+    for (const [value, meters] of MILEAGE_INTERVAL_CHOICE_METERS) {
+        if (choice === value) {
+            return meters;
+        }
+    }
+    return MILEAGE_INTERVAL_METERS_ONE_KM;
+}
+
+function presetDropdownItems(presets: AggregateMarkerModelPresetSummary[] | undefined): DropdownItem<string>[] {
+    return (presets ?? []).map((preset) => ({
+        value: preset.id,
+        displayName: { __Type: LocElementType.String, value: preset.displayName } as LocElement,
+    }));
+}
+
+function reassuranceSignDropdownItems(presets: AggregateMarkerModelPresetSummary[] | undefined): DropdownItem<string>[] {
+    return [
+        {
+            value: DEFAULT_HIGHWAY_ID,
+            displayName: {
+                __Type: LocElementType.String,
+                value: translate("HighwayAggregateSettings.RoadEntranceModelNone"),
+            } as LocElement,
+        },
+        ...presetDropdownItems(presets),
+    ];
+}
+
+function reassuranceSignDropdownValue(markersEnabled: boolean, modelId: string | undefined): string {
+    if (!markersEnabled) {
+        return DEFAULT_HIGHWAY_ID;
+    }
+    return highwayDropdownValue(modelId);
+}
+
+function resolveMileageIntervalDropdownValue(enabled: boolean, intervalMeters: number): number {
+    if (!enabled) {
+        return MILEAGE_INTERVAL_NONE;
+    }
+    let best = MILEAGE_INTERVAL_ONE_UNIT;
+    let bestDist = Number.POSITIVE_INFINITY;
+    for (const [choice, meters] of MILEAGE_INTERVAL_CHOICE_METERS) {
+        const dist = Math.abs(intervalMeters - meters);
+        if (dist < bestDist) {
+            bestDist = dist;
+            best = choice;
+        }
+    }
+    return best;
 }
 
 type Surface = "sip" | "tool";
@@ -84,16 +170,22 @@ type HighwayUiState = {
     setMileageDraft: (v: number) => void;
     reverseCounting: boolean;
     mileageOverrideLabel: string;
+    mileageIntervalDropdownValue: number;
+    mileageIntervalItems: DropdownItem<number>[];
+    setMileageIntervalChoice: (choice: number) => Promise<void>;
     mileageMarkersEnabled: boolean;
-    mileageIntervalMeters: number;
-    intervalDraft: number;
-    setIntervalDraft: (v: number) => void;
-    intervalLabel: string;
+    mileageModelId: string;
+    mileageModelItems: DropdownItem<string>[];
+    setMileageModelId: (id: string) => Promise<void>;
+    roadEntranceMarkersEnabled: boolean;
+    roadEntranceModelDropdownValue: string;
+    roadEntranceModelItems: DropdownItem<string>[];
+    showReassuranceSignModel: boolean;
+    setRoadEntranceModelId: (id: string) => Promise<void>;
     highwayItems: DropdownItem<string>[];
     directionItems: DropdownItem<number>[];
     run: (action: () => Promise<boolean>) => Promise<void>;
     commitMileageDraft: (v?: number) => Promise<void>;
-    commitIntervalDraft: (v?: number) => Promise<void>;
 };
 
 function useHighwayAggregateUi(
@@ -119,20 +211,57 @@ function useHighwayAggregateUi(
         ? translate("HighwayAggregateSettings.MileageOverrideMi")
         : translate("HighwayAggregateSettings.MileageOverrideKm");
     const mileageMarkersEnabled = !!response.mileageMarkersEnabled;
-    const mileageIntervalMeters = response.mileageIntervalMeters ?? 1000;
-    const intervalDisplay = metersToDisplay(mileageIntervalMeters, useMiles);
-    const intervalLabel = useMiles
-        ? translate("HighwayAggregateSettings.MileageIntervalMi")
-        : translate("HighwayAggregateSettings.MileageIntervalKm");
+    const mileageIntervalMeters = response.mileageIntervalMeters ?? displayToMeters(1, useMiles);
+    const mileageIntervalDropdownValue = resolveMileageIntervalDropdownValue(mileageMarkersEnabled, mileageIntervalMeters);
+    const mileageIntervalItems: DropdownItem<number>[] = [
+        {
+            value: MILEAGE_INTERVAL_NONE,
+            displayName: { __Type: LocElementType.String, value: translate("HighwayAggregateSettings.RoadEntranceModelNone") } as LocElement,
+        },
+        {
+            value: MILEAGE_INTERVAL_ONE_UNIT,
+            displayName: {
+                __Type: LocElementType.String,
+                value: translate("HighwayAggregateSettings.MileageIntervalEachOneKm"),
+            } as LocElement,
+        },
+        {
+            value: MILEAGE_INTERVAL_HALF_UNIT,
+            displayName: {
+                __Type: LocElementType.String,
+                value: translate("HighwayAggregateSettings.MileageIntervalEachHalfKm"),
+            } as LocElement,
+        },
+        {
+            value: MILEAGE_INTERVAL_FIXED_HALF_MILE,
+            displayName: {
+                __Type: LocElementType.String,
+                value: translate("HighwayAggregateSettings.MileageIntervalEachHalfMi"),
+            } as LocElement,
+        },
+        {
+            value: MILEAGE_INTERVAL_FIXED_ONE_MILE,
+            displayName: {
+                __Type: LocElementType.String,
+                value: translate("HighwayAggregateSettings.MileageIntervalEachOneMi"),
+            } as LocElement,
+        },
+    ];
+    const mileageModelId = response.mileageModelId ?? DEFAULT_HIGHWAY_ID;
+    const mileageModelItems = presetDropdownItems(response.mileagePresets);
+    const roadEntranceMarkersEnabled = !!response.roadEntranceMarkersEnabled;
+    const roadEntranceModelDropdownValue = reassuranceSignDropdownValue(
+        roadEntranceMarkersEnabled,
+        response.roadEntranceModelId,
+    );
+    const roadEntrancePresets = response.roadEntrancePresets ?? [];
+    const roadEntranceModelItems = reassuranceSignDropdownItems(roadEntrancePresets);
+    const showReassuranceSignModel = roadEntrancePresets.length > 0;
 
     const [mileageDraft, setMileageDraft] = useState(mileageOverrideDisplay);
-    const [intervalDraft, setIntervalDraft] = useState(intervalDisplay);
     useEffect(() => {
         setMileageDraft(mileageOverrideDisplay);
     }, [mileageOverrideMeters, useMiles, host?.Index, host?.Version]);
-    useEffect(() => {
-        setIntervalDraft(intervalDisplay);
-    }, [mileageIntervalMeters, useMiles, host?.Index, host?.Version]);
 
     useEffect(() => {
         HighwayRoutesService.listHighwaysRegistered().then((items) =>
@@ -146,19 +275,60 @@ function useHighwayAggregateUi(
         );
     }, []);
 
+    const afterCohtmlFocusFrame = () =>
+        new Promise<void>((resolve) => {
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        });
+
     const run = async (action: () => Promise<boolean>) => {
         setBusy(true);
         try {
             await action();
             // Defer SIP reload past the cohtml mouse/focus frame — sync remount during
             // ActiveFocusDiv registration hard-crashes the UI view.
-            await new Promise<void>((resolve) => {
-                requestAnimationFrame(() => resolve());
-            });
+            await afterCohtmlFocusFrame();
             await onChanged();
         } finally {
             setBusy(false);
         }
+    };
+
+    const setMileageIntervalChoice = async (choice: number) => {
+        if (choice === MILEAGE_INTERVAL_NONE) {
+            if (!mileageMarkersEnabled) {
+                return;
+            }
+            await run(() => SelectInfoPanelService.setMileageMarkersEnabled(host, false));
+            return;
+        }
+        const meters = mileageIntervalMetersForChoice(choice);
+        await run(async () => {
+            if (!mileageMarkersEnabled) {
+                const enabled = await SelectInfoPanelService.setMileageMarkersEnabled(host, true);
+                if (!enabled) {
+                    return false;
+                }
+            }
+            if (meters === mileageIntervalMeters && mileageMarkersEnabled) {
+                return true;
+            }
+            return SelectInfoPanelService.setMileageIntervalMeters(host, meters);
+        });
+    };
+
+    const setMileageModelId = async (id: string) => {
+        if (!mileageMarkersEnabled || id === mileageModelId) {
+            return;
+        }
+        await run(() => SelectInfoPanelService.setMileageModelId(host, id));
+    };
+
+    const setRoadEntranceModelId = async (id: string) => {
+        const next = highwayDropdownValue(id);
+        if (next === roadEntranceModelDropdownValue) {
+            return;
+        }
+        await run(() => SelectInfoPanelService.setRoadEntranceModelId(host, next));
     };
 
     const commitMileageDraft = async (newVal?: number) => {
@@ -167,15 +337,6 @@ function useHighwayAggregateUi(
         const meters = displayToMeters(effectiveValue, useMiles);
         if (meters === mileageOverrideMeters) return;
         await SelectInfoPanelService.setMileageOverrideMeters(host, meters);
-        await onChanged();
-    };
-
-    const commitIntervalDraft = async (newVal?: number) => {
-        const effectiveValue = snapHalfStep(newVal ?? intervalDraft);
-        setIntervalDraft(effectiveValue);
-        const meters = displayToMeters(effectiveValue, useMiles);
-        if (meters === mileageIntervalMeters) return;
-        await SelectInfoPanelService.setMileageIntervalMeters(host, meters);
         await onChanged();
     };
 
@@ -214,16 +375,22 @@ function useHighwayAggregateUi(
         setMileageDraft,
         reverseCounting,
         mileageOverrideLabel,
+        mileageIntervalDropdownValue,
+        mileageIntervalItems,
+        setMileageIntervalChoice,
         mileageMarkersEnabled,
-        mileageIntervalMeters,
-        intervalDraft,
-        setIntervalDraft,
-        intervalLabel,
+        mileageModelId,
+        mileageModelItems,
+        setMileageModelId,
+        roadEntranceMarkersEnabled,
+        roadEntranceModelDropdownValue,
+        roadEntranceModelItems,
+        showReassuranceSignModel,
+        setRoadEntranceModelId,
         highwayItems,
         directionItems,
         run,
         commitMileageDraft,
-        commitIntervalDraft,
     };
 }
 
@@ -241,19 +408,21 @@ const HighwayAggregateSettingsSip = ({ ui }: { ui: HighwayUiState }) => {
                 left={<>{translate("HighwayAggregateSettings.HighwayRoute")}</>}
                 right={
                     <div>
-                        <StringDD
-                            items={ui.highwayItems}
-                            value={ui.currentHighwayId}
-                            disabled={ui.busy}
-                            onChange={(id) =>
-                                ui.run(() => SelectInfoPanelService.setHighwayDataId(ui.host, highwayDropdownValue(id)))
-                            }
-                        />
+                        <FocusDisabled>
+                            <StringDD
+                                items={ui.highwayItems}
+                                value={ui.currentHighwayId}
+                                disabled={ui.busy}
+                                onChange={(id) =>
+                                    ui.run(() => SelectInfoPanelService.setHighwayDataId(ui.host, highwayDropdownValue(id)))
+                                }
+                            />
+                        </FocusDisabled>
                     </div>
                 }
             />
             {ui.hasHighwayRoute && (
-                <>
+                <FocusDisabled>
                     <VR.InfoRow
                         left={<>{translate("HighwayAggregateSettings.RouteDirection")}</>}
                         right={
@@ -274,53 +443,78 @@ const HighwayAggregateSettingsSip = ({ ui }: { ui: HighwayUiState }) => {
                         checked={ui.mileageOverrideActive}
                     />} />
                     {/* Keep mounted — remounting SIP inputs on toggle crashes cohtml focus (ActiveFocusDiv). */}
-                    <VR.InfoRow
-                        subRow={true}
-                        disableFocus={true}
-                        left={<>{ui.mileageOverrideLabel}</>}
-                        right={
-                            <VW.FloatInputStandalone
-                                className={editorModule.input}
-                                value={ui.mileageDraft}
-                                fractionDigits={3}
-                                disabled={ui.busy || !ui.mileageOverrideActive}
-                                onChange={ui.setMileageDraft}
-                                onBlur={() => { void ui.commitMileageDraft(); }}
-                                style={{ maxWidth: "150rem", textAlign: "right" }}
-                            />
-                        }
-                    />
+                    {
+                        ui.mileageOverrideActive && <VR.InfoRow
+                            subRow={true}
+                            disableFocus={true}
+
+                            left={<>{ui.mileageOverrideLabel}</>}
+                            right={
+                                <VW.FloatInputStandalone
+                                    className={editorModule.input}
+                                    value={ui.mileageDraft}
+                                    fractionDigits={3}
+                                    disabled={ui.busy}
+                                    onChange={ui.setMileageDraft}
+                                    onBlur={() => { void ui.commitMileageDraft(); }}
+                                    style={{ maxWidth: "150rem", textAlign: "right" }}
+                                />
+                            }
+                        />
+                    }
                     <VR.InfoRow disableFocus={true} left={<>{translate("HighwayAggregateSettings.ReverseCounting")}</>} right={<VW.Checkbox
                         onChange={(reverse) =>
                             ui.run(() => SelectInfoPanelService.setReverseCounting(ui.host, reverse))
                         }
                         checked={ui.reverseCounting}
                     />} />
-                    <VR.InfoRow disableFocus={true} left={<>{translate("HighwayAggregateSettings.MileageMarkers")}</>} right={<VW.Checkbox
-                        onChange={(enabled) =>
-                            ui.run(() => SelectInfoPanelService.setMileageMarkersEnabled(ui.host, enabled))
+                    <VR.InfoRow
+                        disableFocus={true}
+                        left={<>{translate("HighwayAggregateSettings.MileageMarkers")}</>}
+                        right={
+                            <NumberDD
+                                disabled={ui.busy}
+                                items={ui.mileageIntervalItems}
+                                value={ui.mileageIntervalDropdownValue}
+                                onChange={(choice) => {
+                                    void ui.setMileageIntervalChoice(choice);
+                                }}
+                            />
                         }
-                        checked={ui.mileageMarkersEnabled}
-                    />} />
-                    {ui.mileageMarkersEnabled && (
+                    />
+                    {ui.mileageMarkersEnabled &&  (
                         <VR.InfoRow
-                            subRow={true}
                             disableFocus={true}
-                            left={<>{ui.intervalLabel}</>}
+                            left={<>{translate("HighwayAggregateSettings.MileageModel")}</>}
                             right={
-                                <VW.FloatInputStandalone
-                                    className={editorModule.input}
-                                    value={ui.intervalDraft}
-                                    fractionDigits={1}
-                                    disabled={ui.busy || !ui.mileageMarkersEnabled}
-                                    onChange={ui.setIntervalDraft}
-                                    onBlur={() => { void ui.commitIntervalDraft(); }}
-                                    style={{ maxWidth: "150rem", textAlign: "right" }}
+                                <StringDD
+                                    disabled={ui.busy || ui.mileageModelItems.length <= 0}
+                                    items={ui.mileageModelItems}
+                                    value={ui.mileageModelId}
+                                    onChange={(id) => {
+                                        void ui.setMileageModelId(id);
+                                    }}
                                 />
                             }
                         />
                     )}
-                </>
+                    {ui.showReassuranceSignModel && (
+                        <VR.InfoRow
+                            disableFocus={true}
+                            left={<>{translate("HighwayAggregateSettings.ReassuranceSignModel")}</>}
+                            right={
+                                <StringDD
+                                    disabled={ui.busy}
+                                    items={ui.roadEntranceModelItems}
+                                    value={ui.roadEntranceModelDropdownValue}
+                                    onChange={(id) => {
+                                        void ui.setRoadEntranceModelId(id);
+                                    }}
+                                />
+                            }
+                        /> 
+                    )}
+                </FocusDisabled>
             )}
         </>
     );
@@ -330,30 +524,35 @@ const HighwayAggregateSettingsSip = ({ ui }: { ui: HighwayUiState }) => {
 const HighwayAggregateSettingsTool = ({ ui }: { ui: HighwayUiState }) => {
     const VR = VanillaComponentResolver.instance;
     const VW = VanillaWidgets.instance;
+    const loc = VanillaFnResolver.instance.localization.useCachedLocalization();
     const StringDD = VW.DropdownField<string>();
     const NumberDD = VW.DropdownField<number>();
 
     return (
         <>
             <VR.Section title={translate("HighwayAggregateSettings.HighwayRoute")}>
-                <StringDD
-                    items={ui.highwayItems}
-                    value={ui.currentHighwayId}
-                    disabled={ui.busy}
-                    onChange={(id) =>
-                        ui.run(() => SelectInfoPanelService.setHighwayDataId(ui.host, highwayDropdownValue(id)))
-                    }
-                />
+                <FocusDisabled>
+                    <StringDD
+                        items={ui.highwayItems}
+                        value={ui.currentHighwayId}
+                        disabled={ui.busy}
+                        onChange={(id) =>
+                            ui.run(() => SelectInfoPanelService.setHighwayDataId(ui.host, highwayDropdownValue(id)))
+                        }
+                    />
+                </FocusDisabled>
             </VR.Section>
             {ui.hasHighwayRoute && (
                 <>
                     <VR.Section title={translate("HighwayAggregateSettings.RouteDirection")}>
-                        <NumberDD
-                            items={ui.directionItems}
-                            value={ui.routeDirection}
-                            disabled={ui.busy}
-                            onChange={(dir) => ui.run(() => SelectInfoPanelService.setRouteDirection(ui.host, dir))}
-                        />
+                        <FocusDisabled>
+                            <NumberDD
+                                items={ui.directionItems}
+                                value={ui.routeDirection}
+                                disabled={ui.busy}
+                                onChange={(dir) => ui.run(() => SelectInfoPanelService.setRouteDirection(ui.host, dir))}
+                            />
+                        </FocusDisabled>
                     </VR.Section>
                     <VR.Section title={translate("HighwayAggregateSettings.MileageOverride")}>
                         <FocusDisabled>
@@ -373,15 +572,16 @@ const HighwayAggregateSettingsTool = ({ ui }: { ui: HighwayUiState }) => {
                         </FocusDisabled>
                     </VR.Section>
                     {/* Keep mounted — remounting tool sections on toggle can corrupt cohtml focus. */}
-                    <VectorSectionEditable
-                        onValueChanged={async (_, numberStr) => {
-                            if (!ui.mileageOverrideActive) return;
-                            await ui.commitMileageDraft(parseFloat(numberStr));
-                        }}
-                        title={ui.mileageOverrideLabel}
-                        valueGetter={() => [ui.mileageDraft.toFixed(3)]}
-                        valueGetterFormatted={() => [VanillaFnResolver.instance.localizedNumber.useNumberFormat(VanillaFnResolver.instance.unit.Unit.Length, false)(ui.mileageDraft * 1000)]}
-                    />
+                    <div style={ui.mileageOverrideActive ? undefined : { display: "none" }}>
+                        <VectorSectionEditable
+                            onValueChanged={async (_, numberStr) => {
+                                await ui.commitMileageDraft(parseFloat(numberStr));
+                            }}
+                            title={ui.mileageOverrideLabel}
+                            valueGetter={() => [ui.mileageDraft.toFixed(3)]}
+                            valueGetterFormatted={() => [formatMileageOverrideDisplay(ui.mileageDraft, loc)]}
+                        />
+                    </div>
                     <VR.Section title={translate("HighwayAggregateSettings.ReverseCounting")}>
                         <FocusDisabled>
                             <VR.ToolButton
@@ -399,30 +599,44 @@ const HighwayAggregateSettingsTool = ({ ui }: { ui: HighwayUiState }) => {
                     </VR.Section>
                     <VR.Section title={translate("HighwayAggregateSettings.MileageMarkers")}>
                         <FocusDisabled>
-                            <VR.ToolButton
-                                selected={ui.mileageMarkersEnabled}
-                                multiSelect
+                            <NumberDD
                                 disabled={ui.busy}
-                                onSelect={() =>
-                                    ui.run(() =>
-                                        SelectInfoPanelService.setMileageMarkersEnabled(ui.host, !ui.mileageMarkersEnabled),
-                                    )
-                                }
-                                src={ui.mileageMarkersEnabled ? i_ToggleOn : i_ToggleOff}
-                                focusKey={VR.FOCUS_DISABLED}
-                                className={VR.toolButtonTheme.button}
+                                items={ui.mileageIntervalItems}
+                                value={ui.mileageIntervalDropdownValue}
+                                onChange={(choice) => {
+                                    void ui.setMileageIntervalChoice(choice);
+                                }}
                             />
                         </FocusDisabled>
                     </VR.Section>
-                    <VectorSectionEditable
-                        onValueChanged={async (_, numberStr) => {
-                            if (!ui.mileageMarkersEnabled) return;
-                            await ui.commitIntervalDraft(parseFloat(numberStr));
-                        }}
-                        title={ui.intervalLabel}
-                        valueGetter={() => [ui.intervalDraft.toFixed(1)]}
-                        valueGetterFormatted={() => [ui.intervalDraft.toFixed(1)]}
-                    />
+                    {ui.mileageMarkersEnabled && ui.mileageModelItems.length > 0 && (
+                        <VR.Section title={translate("HighwayAggregateSettings.MileageModel")}>
+                            <FocusDisabled>
+                                <StringDD
+                                    disabled={ui.busy}
+                                    items={ui.mileageModelItems}
+                                    value={ui.mileageModelId}
+                                    onChange={(id) => {
+                                        void ui.setMileageModelId(id);
+                                    }}
+                                />
+                            </FocusDisabled>
+                        </VR.Section>
+                    )}
+                    {ui.showReassuranceSignModel && (
+                        <VR.Section title={translate("HighwayAggregateSettings.ReassuranceSignModel")}>
+                            <FocusDisabled>
+                                <StringDD
+                                    disabled={ui.busy}
+                                    items={ui.roadEntranceModelItems}
+                                    value={ui.roadEntranceModelDropdownValue}
+                                    onChange={(id) => {
+                                        void ui.setRoadEntranceModelId(id);
+                                    }}
+                                />
+                            </FocusDisabled>
+                        </VR.Section>
+                    )}
                 </>
             )}
         </>

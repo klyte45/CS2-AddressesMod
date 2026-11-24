@@ -316,7 +316,6 @@ K45::ADR.main[overrideSettings.addressFormat.tokensLabel]	Available Tokens	Token
 K45::ADR.main[overrideSettings.addressFormat.previewLabel]	Preview	Visualização
 K45::ADR.main[overrideSettings.addressFormat.previewEmpty]	(game default format)	(formato padrão do jogo)
 K45::ADR.main[overrideSettings.addressFormat.resetToDefault]	Reset to game default	Redefinir para o padrão do jogo
-K45::ADR.main[overrideSettings.addressFormat.usePipeToSplit]	Use pipe ("|") to serparate which characters belong to each token. When a token is missing (districts and brands are optional) all characters before the initial "{" and the previous pipe, closed token "}" or from the start of the text will be removed. The same applies to the the characters between the ending "}" from the missing token to the next token opening "{" or pipe or until the end of the text.	Use a barra vertical ("|") para separar os caracteres a que cada token pertence. Quando um token estiver ausente (distritos e marcas são opcionais), todos os caracteres antes do caractere inicial "{" e da barra vertical anterior, do token de fechamento "}" ou do início do texto serão removidos. O mesmo se aplica aos caracteres entre o caractere de fechamento "}" do token ausente e o próximo token de abertura "{" ou barra vertical, ou até o final do texto.
 K45::ADR.vuio[roadGrouping.toolOptions.title]	Road Grouping	Agrupamento de vias
 K45::ADR.vuio[roadGrouping.toolOptions.selection]	Selection	Seleção
 K45::ADR.vuio[roadGrouping.toolOptions.pickPrompt]	Click an aggregated road to select it	Clique em uma via agregada para selecioná-la
@@ -404,3 +403,33 @@ K45::ADR.vuio[aggregateMarkerSettings.customAssetMissing]	Saved prefab is missin
 K45::ADR.vuio[aggregateMarkerSettings.spawnOffsets]	Spawn offsets	Deslocamentos ao gerar
 K45::ADR.vuio[aggregateMarkerSettings.positionOffset]	Position offset (m)	Deslocamento de posição (m)
 K45::ADR.vuio[aggregateMarkerSettings.rotationOffset]	Rotation offset (°)	Deslocamento de rotação (°)
+K45::ADR.vuio[HighwayAggregateSettings.RoadEntranceMarkers]	Generate road entrance markers	Gerar marcadores de entrada na rodovia
+K45::ADR.vuio[HighwayAggregateSettings.RoadEntranceModel]	Sign model	Modelo da placa
+K45::ADR.vuio[HighwayAggregateSettings.RoadEntranceModel1]	Model 1	Modelo 1
+K45::ADR.vuio[HighwayAggregateSettings.RoadEntranceModel2]	Model 2	Modelo 2
+K45::ADR.vuio[HighwayAggregateSettings.RoadEntranceModel3]	Model 3	Modelo 3
+K45::ADR.vuio[aggregateMarkerSettings.roadEntranceCard]	Road entrance markers (defaults)	Marcadores de entrada na rodovia (padrões)
+K45::ADR.vuio[HighwayAggregateSettings.RoadEntranceModelNone]	None	Nenhum
+K45::ADR.vuio[HighwayAggregateSettings.MileageIntervalEachOneKm]	Every 1 km	A cada 1 km
+K45::ADR.vuio[HighwayAggregateSettings.MileageIntervalEachHalfKm]	Every 0.5 km	A cada 0,5 km
+K45::ADR.vuio[HighwayAggregateSettings.MileageIntervalEachOneMi]	Every 1 mi	A cada 1 mi
+K45::ADR.vuio[HighwayAggregateSettings.MileageIntervalEachHalfMi]	Every 0.5 mi	A cada 0,5 mi
+K45::ADR.vuio[HighwayAggregateSettings.ReassuranceSignModel]	Reassurance sign model	Modelo da placa de confirmação
+K45::ADR.vuio[aggregateMarkerSettings.roadEntranceReassuranceModel1]	Reassurance highway sign - Model 1	Placa de confirmação na rodovia - Modelo 1
+K45::ADR.vuio[aggregateMarkerSettings.roadEntranceReassuranceModel2]	Reassurance highway sign - Model 2	Placa de confirmação na rodovia - Modelo 2
+K45::ADR.vuio[aggregateMarkerSettings.roadEntranceReassuranceModel3]	Reassurance highway sign - Model 3	Placa de confirmação na rodovia - Modelo 3
+K45::ADR.main[overrideSettings.addressFormat.usePipeToSplit]	Use pipe ("|") to separate which characters belong to each token. When a token is missing (districts and brands are optional), all characters before the initial `{` and the previous pipe, closed token `}` or from the start of the text will be removed. The same applies to the characters between the ending `}` from the missing token to the next token opening `{` or pipe, or until the end of the text.	Use a barra vertical ("|") para separar os caracteres a que cada token pertence. Quando um token estiver ausente (distritos e marcas são opcionais), todos os caracteres antes do primeiro `{` e da barra vertical anterior, do token de fechamento `}`, ou do início do texto serão removidos. O mesmo se aplica aos caracteres entre o `}` de fechamento do token ausente e o próximo `{` de abertura ou barra vertical, ou até o final do texto.
+K45::ADR.vuio[aggregateMarkerSettings.mileageKindSection]	Mileage markers	Marcadores de quilometragem
+K45::ADR.vuio[aggregateMarkerSettings.roadEntranceKindSection]	Road entrance / reassurance signs	Entrada na rodovia / placas de confirmação
+K45::ADR.vuio[aggregateMarkerSettings.addPreset]	Add preset	Adicionar predefinição
+K45::ADR.vuio[aggregateMarkerSettings.removePreset]	Remove preset	Remover predefinição
+K45::ADR.vuio[aggregateMarkerSettings.presetName]	Preset name	Nome da predefinição
+K45::ADR.vuio[aggregateMarkerSettings.copyKindDefaults]	Copy model settings	Copiar configurações do modelo
+K45::ADR.vuio[aggregateMarkerSettings.pasteKindDefaults]	Paste model settings	Colar configurações do modelo
+K45::ADR.vuio[HighwayAggregateSettings.MileageModel]	Mileage marker model	Modelo do marcador de quilometragem
+K45::ADR.vuio[aggregateMarkerSettings.activePreset]	Preset	Predefinição
+K45::ADR.vuio[aggregateMarkerSettings.removePresetConfirmTitle]	Remove preset	Remover predefinição
+K45::ADR.vuio[aggregateMarkerSettings.removePresetConfirmBody]	Remove preset {name}? Highways using this model will clear their selection.	Remover a predefinição {name}? Rodovias que usam este modelo terão a seleção limpa.
+K45::ADR.vuio[aggregateMarkerSettings.removePresetConfirmYes]	Remove	Remover
+K45::ADR.vuio[aggregateMarkerSettings.removePresetConfirmNo]	Cancel	Cancelar
+K45::ADR.vuio[aggregateMarkerSettings.factoryPresetDefault]	Default marker	Marcador padrão
