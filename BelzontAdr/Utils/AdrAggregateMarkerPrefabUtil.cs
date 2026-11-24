@@ -1,88 +1,119 @@
 using Belzont.Utils;
 using Colossal.Entities;
 using Game.Prefabs;
+using System.Collections.Generic;
 using Unity.Entities;
 
 namespace BelzontAdr
 {
     /// <summary>
-    /// Resolves runtime prefab entity / archetype for <c>K45_ADR_HighwayMarker</c>
-    /// (<see cref="StaticObjectPrefab"/> registered via ADR asset database).
+    /// Resolves runtime prefab entity / archetype for aggregate marker spawn
+    /// (mod highway marker or any static object prefab with <see cref="StaticObjectData"/> + <see cref="ObjectData"/>).
     /// </summary>
     public static class AdrAggregateMarkerPrefabUtil
     {
         public const string HighwayMarkerPrefabName = "K45_ADR_HighwayMarker";
-        private const string HighwayMarkerPrefabType = nameof(StaticObjectPrefab);
+        public const string HighwayMarkerPrefabType = nameof(StaticObjectPrefab);
 
-        private static Entity s_prefabEntity = Entity.Null;
-        private static EntityArchetype s_archetype;
-        private static bool s_loggedResolveFailure;
+        private static readonly Dictionary<string, CachedSpawn> s_cache = new();
+        private static bool s_loggedHighwayFailure;
+
+        private readonly struct CachedSpawn
+        {
+            public readonly Entity PrefabEntity;
+            public readonly EntityArchetype Archetype;
+
+            public CachedSpawn(Entity prefabEntity, EntityArchetype archetype)
+            {
+                PrefabEntity = prefabEntity;
+                Archetype = archetype;
+            }
+        }
 
         public static bool TryGetHighwayMarkerSpawnData(
             EntityManager entityManager,
             PrefabSystem prefabSystem,
             out Entity prefabEntity,
             out EntityArchetype archetype)
+            => TryGetSpawnData(
+                entityManager,
+                prefabSystem,
+                HighwayMarkerPrefabType,
+                HighwayMarkerPrefabName,
+                out prefabEntity,
+                out archetype);
+
+        public static bool TryGetSpawnData(
+            EntityManager entityManager,
+            PrefabSystem prefabSystem,
+            string prefabType,
+            string prefabName,
+            out Entity prefabEntity,
+            out EntityArchetype archetype)
         {
             prefabEntity = Entity.Null;
             archetype = default;
-            if (!TryResolvePrefabEntity(entityManager, prefabSystem, out prefabEntity))
+            if (string.IsNullOrWhiteSpace(prefabType) || string.IsNullOrWhiteSpace(prefabName))
             {
                 return false;
             }
 
-            if (s_archetype != default)
+            string type = prefabType.Trim();
+            string name = prefabName.Trim();
+            string cacheKey = type + "\0" + name;
+
+            if (s_cache.TryGetValue(cacheKey, out CachedSpawn cached)
+                && cached.PrefabEntity != Entity.Null
+                && entityManager.Exists(cached.PrefabEntity)
+                && cached.Archetype != default)
             {
-                archetype = s_archetype;
+                prefabEntity = cached.PrefabEntity;
+                archetype = cached.Archetype;
                 return true;
             }
 
-            if (!entityManager.TryGetComponent(prefabEntity, out ObjectData objectData))
-            {
-                LogResolveFailureOnce($"ADR aggregate markers: prefab {HighwayMarkerPrefabName} missing ObjectData.");
-                return false;
-            }
-
-            s_archetype = objectData.m_Archetype;
-            archetype = s_archetype;
-            return archetype != default;
-        }
-
-        private static bool TryResolvePrefabEntity(
-            EntityManager entityManager,
-            PrefabSystem prefabSystem,
-            out Entity prefabEntity)
-        {
-            prefabEntity = Entity.Null;
-            if (s_prefabEntity != Entity.Null && entityManager.Exists(s_prefabEntity))
-            {
-                prefabEntity = s_prefabEntity;
-                return true;
-            }
-
-            // EditorPrefabUtils.GetPrefabByID is a stub (always null) — use PrefabSystem + PrefabID.
-            if (!prefabSystem.TryGetPrefab(new PrefabID(HighwayMarkerPrefabType, HighwayMarkerPrefabName), out PrefabBase prefabBase)
+            if (!prefabSystem.TryGetPrefab(new PrefabID(type, name), out PrefabBase prefabBase)
                 || prefabBase == null
-                || !prefabSystem.TryGetEntity(prefabBase, out prefabEntity))
+                || !prefabSystem.TryGetEntity(prefabBase, out prefabEntity)
+                || prefabEntity == Entity.Null)
             {
-                LogResolveFailureOnce($"ADR aggregate markers: could not resolve prefab {HighwayMarkerPrefabName}.");
+                LogHighwayFailureOnce(type, name, "could not resolve PrefabID");
                 return false;
             }
 
-            s_prefabEntity = prefabEntity;
-            s_loggedResolveFailure = false;
+            if (!entityManager.HasComponent<StaticObjectData>(prefabEntity))
+            {
+                LogHighwayFailureOnce(type, name, "missing StaticObjectData");
+                prefabEntity = Entity.Null;
+                return false;
+            }
+
+            if (!entityManager.TryGetComponent(prefabEntity, out ObjectData objectData)
+                || objectData.m_Archetype == default)
+            {
+                LogHighwayFailureOnce(type, name, "missing ObjectData / archetype");
+                prefabEntity = Entity.Null;
+                return false;
+            }
+
+            archetype = objectData.m_Archetype;
+            s_cache[cacheKey] = new CachedSpawn(prefabEntity, archetype);
+            if (type == HighwayMarkerPrefabType && name == HighwayMarkerPrefabName)
+            {
+                s_loggedHighwayFailure = false;
+            }
             return true;
         }
 
-        private static void LogResolveFailureOnce(string message)
+        private static void LogHighwayFailureOnce(string type, string name, string reason)
         {
-            if (s_loggedResolveFailure)
+            if (type != HighwayMarkerPrefabType || name != HighwayMarkerPrefabName || s_loggedHighwayFailure)
             {
                 return;
             }
 
-            s_loggedResolveFailure = true;
-            LogUtils.DoWarnLog(message);
+            s_loggedHighwayFailure = true;
+            LogUtils.DoWarnLog($"ADR aggregate markers: prefab {type}:{name} {reason}.");
         }
     }
 }

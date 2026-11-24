@@ -451,6 +451,9 @@ export class SelectInfoPanelService {
 
 const AGG_MARKER_KIND_PREFIX = "k45::adr.aggregateMarkerKind.";
 export type AggregateMarkerKindDefaults = {
+    useCustomAsset: boolean;
+    customPrefabType: string;
+    customPrefabName: string;
     displayInformation: number;
     numericCustomParam1: number;
     numericCustomParam2: number;
@@ -459,6 +462,15 @@ export type AggregateMarkerKindDefaults = {
     pylonMaterial: number;
     pylonFormat: number;
     pylonHeight: number;
+    positionOffset: number[];
+    rotationOffset: number[];
+};
+
+export type PlaceablePrefabHit = {
+    type: string;
+    name: string;
+    localizedName: string;
+    thumbnail: string;
 };
 
 export class AggregateMarkerKindService {
@@ -467,6 +479,12 @@ export class AggregateMarkerKindService {
     }
     static async setMileageDefaults(data: AggregateMarkerKindDefaults): Promise<void> {
         await engine.call(AGG_MARKER_KIND_PREFIX + "setMileageDefaults", data);
+    }
+    static async searchPlaceablePrefabs(query: string, limit = 20): Promise<PlaceablePrefabHit[]> {
+        return await engine.call(AGG_MARKER_KIND_PREFIX + "searchPlaceablePrefabs", query ?? "", limit) as PlaceablePrefabHit[];
+    }
+    static async resolvePlaceablePrefab(type: string, name: string): Promise<PlaceablePrefabHit | null> {
+        return await engine.call(AGG_MARKER_KIND_PREFIX + "resolvePlaceablePrefab", type ?? "", name ?? "");
     }
 }
 

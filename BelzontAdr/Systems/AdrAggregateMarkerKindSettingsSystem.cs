@@ -1,9 +1,13 @@
 using Belzont.Interfaces;
 using Belzont.Utils;
+using Colossal.Entities;
 using Colossal.Serialization.Entities;
 using Game;
+using Game.Prefabs;
+using Game.UI;
 using System;
 using System.Collections.Generic;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using static BelzontAdr.ADRHighwayMarkerData;
@@ -11,17 +15,22 @@ using static BelzontAdr.ADRHighwayMarkerData;
 namespace BelzontAdr
 {
     /// <summary>
-    /// City-save host for per-<see cref="AdrAggregateMarkerKind"/> WE + pole defaults
-    /// (full <see cref="ADRHighwayMarkerData"/> visual bag). Prefab for spawn is hard-coded
-    /// to K45_ADR_HighwayMarker (not stored here).
+    /// City-save host for per-<see cref="AdrAggregateMarkerKind"/> spawn defaults:
+    /// either WE + pole bag (mod layout) or a custom placeable PrefabID.
     /// </summary>
     public partial class AdrAggregateMarkerKindSettingsSystem : GameSystemBase, IBelzontBindable, IDefaultSerializable
     {
         private const string PREFIX = "aggregateMarkerKind.";
-        private const uint CURRENT_VERSION = 0;
+        private const uint CURRENT_VERSION = 1;
+        private const int SearchDefaultLimit = 20;
 
         private readonly Dictionary<AdrAggregateMarkerKind, KindDefaults> m_defaults = new();
         private bool m_dirty;
+
+        private PrefabSystem m_prefabSystem;
+        private ImageSystem m_imageSystem;
+        private NameSystem m_nameSystem;
+        private EntityQuery m_placeablePrefabsQuery;
 
         public bool IsDirty => m_dirty;
 
@@ -49,10 +58,24 @@ namespace BelzontAdr
 
         public void SetMileageDefaults(KindDefaults defaults) => SetDefaults(AdrAggregateMarkerKind.Mileage, defaults);
 
+        protected override void OnCreate()
+        {
+            base.OnCreate();
+            m_prefabSystem = World.GetOrCreateSystemManaged<PrefabSystem>();
+            m_imageSystem = World.GetOrCreateSystemManaged<ImageSystem>();
+            m_nameSystem = World.GetOrCreateSystemManaged<NameSystem>();
+            m_placeablePrefabsQuery = GetEntityQuery(
+                ComponentType.ReadOnly<PrefabData>(),
+                ComponentType.ReadOnly<StaticObjectData>(),
+                ComponentType.ReadOnly<ObjectData>());
+        }
+
         public void SetupCallBinder(Action<string, Delegate> callBinder)
         {
             callBinder($"{PREFIX}getMileageDefaults", GetMileageDefaultsUi);
             callBinder($"{PREFIX}setMileageDefaults", SetMileageDefaultsUi);
+            callBinder($"{PREFIX}searchPlaceablePrefabs", SearchPlaceablePrefabsUi);
+            callBinder($"{PREFIX}resolvePlaceablePrefab", ResolvePlaceablePrefabUi);
         }
 
         public void SetupEventBinder(Action<string, Delegate> eventBinder) { }
@@ -66,6 +89,133 @@ namespace BelzontAdr
         private void SetMileageDefaultsUi(KindDefaults.UIData ui)
         {
             SetMileageDefaults(KindDefaults.FromUI(ui));
+        }
+
+        private PlaceablePrefabUi[] SearchPlaceablePrefabsUi(string query, int limit)
+        {
+            int cap = limit > 0 ? math.min(limit, SearchDefaultLimit) : SearchDefaultLimit;
+            string q = (query ?? string.Empty).Trim();
+            bool hasQuery = q.Length > 0;
+            string qLower = hasQuery ? q.ToLowerInvariant() : string.Empty;
+
+            var results = new List<PlaceablePrefabUi>();
+            using var entities = m_placeablePrefabsQuery.ToEntityArray(Allocator.Temp);
+            for (int i = 0; i < entities.Length; i++)
+            {
+                Entity prefabEntity = entities[i];
+                if (!TryBuildPlaceableUi(prefabEntity, out PlaceablePrefabUi entry))
+                {
+                    continue;
+                }
+
+                if (hasQuery)
+                {
+                    bool match = (!string.IsNullOrEmpty(entry.name) && entry.name.ToLowerInvariant().Contains(qLower))
+                        || (!string.IsNullOrEmpty(entry.localizedName) && entry.localizedName.ToLowerInvariant().Contains(qLower))
+                        || (!string.IsNullOrEmpty(entry.type) && entry.type.ToLowerInvariant().Contains(qLower));
+                    if (!match)
+                    {
+                        continue;
+                    }
+                }
+
+                results.Add(entry);
+            }
+
+            results.Sort(ComparePlaceablePrefabUiAlphabetical);
+            if (results.Count > cap)
+            {
+                results.RemoveRange(cap, results.Count - cap);
+            }
+
+            return results.ToArray();
+        }
+
+        private static int ComparePlaceablePrefabUiAlphabetical(PlaceablePrefabUi a, PlaceablePrefabUi b)
+        {
+            int byLabel = string.Compare(
+                PlaceablePrefabSortLabel(a),
+                PlaceablePrefabSortLabel(b),
+                StringComparison.InvariantCultureIgnoreCase);
+            if (byLabel != 0)
+            {
+                return byLabel;
+            }
+
+            return string.Compare(a.name, b.name, StringComparison.InvariantCultureIgnoreCase);
+        }
+
+        private static string PlaceablePrefabSortLabel(PlaceablePrefabUi entry)
+        {
+            if (!string.IsNullOrEmpty(entry.localizedName))
+            {
+                return entry.localizedName;
+            }
+
+            return entry.name ?? string.Empty;
+        }
+
+        private PlaceablePrefabUi ResolvePlaceablePrefabUi(string type, string name)
+        {
+            if (string.IsNullOrWhiteSpace(type) || string.IsNullOrWhiteSpace(name))
+            {
+                return null;
+            }
+
+            if (!AdrAggregateMarkerPrefabUtil.TryGetSpawnData(
+                    EntityManager,
+                    m_prefabSystem,
+                    type.Trim(),
+                    name.Trim(),
+                    out Entity prefabEntity,
+                    out _))
+            {
+                return null;
+            }
+
+            return TryBuildPlaceableUi(prefabEntity, out PlaceablePrefabUi entry) ? entry : null;
+        }
+
+        private bool TryBuildPlaceableUi(Entity prefabEntity, out PlaceablePrefabUi entry)
+        {
+            entry = null;
+            if (prefabEntity == Entity.Null
+                || !EntityManager.Exists(prefabEntity)
+                || !EntityManager.HasComponent<StaticObjectData>(prefabEntity)
+                || !EntityManager.HasComponent<ObjectData>(prefabEntity)
+                || !m_prefabSystem.TryGetPrefab(prefabEntity, out PrefabBase prefabBase)
+                || prefabBase is null)
+            {
+                return false;
+            }
+
+            PrefabID id = prefabBase.GetPrefabID();
+            string type = prefabBase.GetType().Name;
+            string name = prefabBase.name ?? string.Empty;
+            if (string.IsNullOrEmpty(name))
+            {
+                name = id.GetName() ?? string.Empty;
+            }
+
+            if (string.IsNullOrEmpty(name))
+            {
+                return false;
+            }
+
+            string localized = m_nameSystem.GetRenderedLabelName(prefabEntity);
+            if (string.IsNullOrEmpty(localized))
+            {
+                localized = m_prefabSystem.GetPrefabName(prefabEntity) ?? name;
+            }
+
+            entry = new PlaceablePrefabUi
+            {
+                type = type,
+                name = name,
+                localizedName = localized,
+                thumbnail = m_imageSystem.GetThumbnail(prefabEntity) ?? m_imageSystem.placeholderIcon
+            };
+            return true;
         }
 
         #region Serialization
@@ -115,9 +265,21 @@ namespace BelzontAdr
 
         #endregion
 
+        public class PlaceablePrefabUi
+        {
+            public string type;
+            public string name;
+            public string localizedName;
+            public string thumbnail;
+        }
+
         public struct KindDefaults : ISerializable
         {
-            private const uint CURRENT_VERSION = 0;
+            private const uint CURRENT_VERSION = 1;
+
+            public bool useCustomAsset;
+            public string customPrefabType;
+            public string customPrefabName;
 
             public DisplayInformation displayInformation;
             public int numericCustomParam1;
@@ -129,9 +291,22 @@ namespace BelzontAdr
             public PylonFormat pylonFormat;
             public float pylonHeight;
 
+            /// <summary>Custom asset only: local position offset (meters), relative to slot facing.</summary>
+            public float3 positionOffset;
+
+            /// <summary>Custom asset only: local rotation offset (degrees, Unity euler Y/X/Z via <see cref="KMathUtils"/>).</summary>
+            public float3 rotationOffset;
+
+            public readonly bool HasCompleteCustomPrefab
+                => useCustomAsset
+                   && !string.IsNullOrWhiteSpace(customPrefabType)
+                   && !string.IsNullOrWhiteSpace(customPrefabName);
+
             public static KindDefaults CreateDefault(AdrAggregateMarkerKind kind) => Normalize(new()
             {
-                // Mileage v1: CUSTOM_1 as a sensible default layout slot.
+                useCustomAsset = false,
+                customPrefabType = string.Empty,
+                customPrefabName = string.Empty,
                 displayInformation = DisplayInformation.CUSTOM_1,
                 numericCustomParam1 = 0,
                 numericCustomParam2 = 0,
@@ -139,11 +314,23 @@ namespace BelzontAdr
                 pylonSpacing = 0.25f,
                 pylonMaterial = PylonMaterial.Metal,
                 pylonFormat = PylonFormat.Cylinder,
-                pylonHeight = 2f
+                pylonHeight = 2f,
+                positionOffset = float3.zero,
+                rotationOffset = float3.zero
             });
 
             public static KindDefaults Normalize(KindDefaults defaults)
             {
+                defaults.customPrefabType = (defaults.customPrefabType ?? string.Empty).Trim();
+                defaults.customPrefabName = (defaults.customPrefabName ?? string.Empty).Trim();
+
+                if (defaults.useCustomAsset)
+                {
+                    return defaults;
+                }
+
+                defaults.customPrefabType = string.Empty;
+                defaults.customPrefabName = string.Empty;
                 defaults.displayInformation = (DisplayInformation)math.clamp(
                     (int)defaults.displayInformation,
                     (int)DisplayInformation.CUSTOM_1,
@@ -165,34 +352,85 @@ namespace BelzontAdr
             public void Serialize<TWriter>(TWriter writer) where TWriter : IWriter
             {
                 writer.Write(CURRENT_VERSION);
-                writer.Write((int)displayInformation);
-                writer.Write(numericCustomParam1);
-                writer.Write(numericCustomParam2);
-                writer.Write(pylonCount);
-                writer.Write(pylonSpacing);
-                writer.Write((byte)pylonMaterial);
-                writer.Write((byte)pylonFormat);
-                writer.Write(pylonHeight);
+                writer.Write(useCustomAsset);
+                if (useCustomAsset)
+                {
+                    writer.Write(customPrefabType ?? string.Empty);
+                    writer.Write(customPrefabName ?? string.Empty);
+                }
+                else
+                {
+                    writer.Write((int)displayInformation);
+                    writer.Write(numericCustomParam1);
+                    writer.Write(numericCustomParam2);
+                    writer.Write(pylonCount);
+                    writer.Write(pylonSpacing);
+                    writer.Write((byte)pylonMaterial);
+                    writer.Write((byte)pylonFormat);
+                    writer.Write(pylonHeight);
+                }
+
+                WriteFloat3(writer, positionOffset);
+                WriteFloat3(writer, rotationOffset);
             }
 
             public void Deserialize<TReader>(TReader reader) where TReader : IReader
             {
-                reader.CheckVersionK45(CURRENT_VERSION, GetType());
-                reader.Read(out int display);
-                displayInformation = (DisplayInformation)display;
-                reader.Read(out numericCustomParam1);
-                reader.Read(out numericCustomParam2);
-                reader.Read(out pylonCount);
-                reader.Read(out pylonSpacing);
-                reader.Read(out byte materialByte);
-                reader.Read(out byte formatByte);
-                reader.Read(out pylonHeight);
-                pylonMaterial = (PylonMaterial)materialByte;
-                pylonFormat = (PylonFormat)formatByte;
+                uint version = reader.CheckVersionK45(CURRENT_VERSION, GetType());
+                if (version >= 1)
+                {
+                    reader.Read(out useCustomAsset);
+                    if (useCustomAsset)
+                    {
+                        reader.Read(out customPrefabType);
+                        reader.Read(out customPrefabName);
+                        customPrefabType ??= string.Empty;
+                        customPrefabName ??= string.Empty;
+                    }
+                    else
+                    {
+                        customPrefabType = string.Empty;
+                        customPrefabName = string.Empty;
+                        reader.Read(out int display);
+                        displayInformation = (DisplayInformation)display;
+                        reader.Read(out numericCustomParam1);
+                        reader.Read(out numericCustomParam2);
+                        reader.Read(out pylonCount);
+                        reader.Read(out pylonSpacing);
+                        reader.Read(out byte materialByte);
+                        reader.Read(out byte formatByte);
+                        reader.Read(out pylonHeight);
+                        pylonMaterial = (PylonMaterial)materialByte;
+                        pylonFormat = (PylonFormat)formatByte;
+                    }
+                }
+                else
+                {
+                    useCustomAsset = false;
+                    customPrefabType = string.Empty;
+                    customPrefabName = string.Empty;
+                    reader.Read(out int display);
+                    displayInformation = (DisplayInformation)display;
+                    reader.Read(out numericCustomParam1);
+                    reader.Read(out numericCustomParam2);
+                    reader.Read(out pylonCount);
+                    reader.Read(out pylonSpacing);
+                    reader.Read(out byte materialByte);
+                    reader.Read(out byte formatByte);
+                    reader.Read(out pylonHeight);
+                    pylonMaterial = (PylonMaterial)materialByte;
+                    pylonFormat = (PylonFormat)formatByte;
+                }
+
+                positionOffset = ReadFloat3(reader);
+                rotationOffset = ReadFloat3(reader);
             }
 
             public readonly UIData ToUI() => new()
             {
+                useCustomAsset = useCustomAsset,
+                customPrefabType = customPrefabType ?? string.Empty,
+                customPrefabName = customPrefabName ?? string.Empty,
                 displayInformation = (int)displayInformation,
                 numericCustomParam1 = numericCustomParam1,
                 numericCustomParam2 = numericCustomParam2,
@@ -200,11 +438,16 @@ namespace BelzontAdr
                 pylonSpacing = pylonSpacing,
                 pylonMaterial = (int)pylonMaterial,
                 pylonFormat = (int)pylonFormat,
-                pylonHeight = pylonHeight
+                pylonHeight = pylonHeight,
+                positionOffset = Float3ToUi(positionOffset),
+                rotationOffset = Float3ToUi(rotationOffset)
             };
 
             public static KindDefaults FromUI(UIData ui) => Normalize(new()
             {
+                useCustomAsset = ui.useCustomAsset,
+                customPrefabType = ui.customPrefabType ?? string.Empty,
+                customPrefabName = ui.customPrefabName ?? string.Empty,
                 displayInformation = (DisplayInformation)ui.displayInformation,
                 numericCustomParam1 = ui.numericCustomParam1,
                 numericCustomParam2 = ui.numericCustomParam2,
@@ -212,11 +455,43 @@ namespace BelzontAdr
                 pylonSpacing = ui.pylonSpacing,
                 pylonMaterial = (PylonMaterial)ui.pylonMaterial,
                 pylonFormat = (PylonFormat)ui.pylonFormat,
-                pylonHeight = ui.pylonHeight
+                pylonHeight = ui.pylonHeight,
+                positionOffset = Float3FromUi(ui.positionOffset),
+                rotationOffset = Float3FromUi(ui.rotationOffset)
             });
+
+            private static void WriteFloat3<TWriter>(TWriter writer, float3 v) where TWriter : IWriter
+            {
+                writer.Write(v.x);
+                writer.Write(v.y);
+                writer.Write(v.z);
+            }
+
+            private static float3 ReadFloat3<TReader>(TReader reader) where TReader : IReader
+            {
+                reader.Read(out float x);
+                reader.Read(out float y);
+                reader.Read(out float z);
+                return new float3(x, y, z);
+            }
+
+            private static float[] Float3ToUi(float3 v) => new[] { v.x, v.y, v.z };
+
+            private static float3 Float3FromUi(float[] v)
+            {
+                if (v == null || v.Length < 3)
+                {
+                    return float3.zero;
+                }
+
+                return new float3(v[0], v[1], v[2]);
+            }
 
             public struct UIData
             {
+                public bool useCustomAsset;
+                public string customPrefabType;
+                public string customPrefabName;
                 public int displayInformation;
                 public int numericCustomParam1;
                 public int numericCustomParam2;
@@ -225,6 +500,8 @@ namespace BelzontAdr
                 public int pylonMaterial;
                 public int pylonFormat;
                 public float pylonHeight;
+                public float[] positionOffset;
+                public float[] rotationOffset;
             }
         }
     }

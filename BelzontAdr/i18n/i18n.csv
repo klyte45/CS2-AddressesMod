@@ -398,3 +398,9 @@ K45::ADR.vuio[aggregateMarkerSettings.param1]	Custom parameter 1	Parâmetro pers
 K45::ADR.vuio[aggregateMarkerSettings.param2]	Custom parameter 2	Parâmetro personalizado 2
 K45::ADR.vuio[aggregateMarkerSettings.tabTitle]	Marking Styles (WE)	Estilos de marcação (WE)
 K45::ADR.vuio[aggregateMarkerSettings.mileageCard]	Mileage markers	Marcadores de quilometragem
+K45::ADR.vuio[aggregateMarkerSettings.useCustomAsset]	Custom asset	Asset personalizado
+K45::ADR.vuio[aggregateMarkerSettings.customAsset]	Placeable prefab	Prefab posicionável
+K45::ADR.vuio[aggregateMarkerSettings.customAssetMissing]	Saved prefab is missing or incomplete — markers will not spawn until a valid asset is selected.	O prefab salvo está ausente ou incompleto — os marcadores não serão gerados até selecionar um asset válido.
+K45::ADR.vuio[aggregateMarkerSettings.spawnOffsets]	Spawn offsets	Deslocamentos ao gerar
+K45::ADR.vuio[aggregateMarkerSettings.positionOffset]	Position offset (m)	Deslocamento de posição (m)
+K45::ADR.vuio[aggregateMarkerSettings.rotationOffset]	Rotation offset (°)	Deslocamento de rotação (°)

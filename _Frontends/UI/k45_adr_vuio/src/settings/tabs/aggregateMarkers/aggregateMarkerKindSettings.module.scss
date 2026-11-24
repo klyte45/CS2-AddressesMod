@@ -41,3 +41,17 @@
     gap: var(--gap2, 6rem);
     min-width: 0;
 }
+
+.assetPicker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap2, 6rem);
+    min-width: 0;
+    width: 100%;
+}
+
+.assetHint {
+    font-size: calc(16rem * var(--fontScale));
+    color: var(--menuText2Normal, var(--menuText1Normal));
+    opacity: 0.85;
+}
