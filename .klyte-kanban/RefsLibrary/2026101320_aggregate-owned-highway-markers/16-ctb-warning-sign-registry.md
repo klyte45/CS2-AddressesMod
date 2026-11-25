@@ -75,9 +75,7 @@ distanceToConditionEndMeters - distanceToConditionMeters ≈ conditionExtentMete
 
 **Preset cap:** `N` = **row count below**; catalog max `3 × N` ([15](15-warning-sign-detection-overview.md)).
 
-**v1 single-plate ids (no letter):** A-6, A-8, A-9, A-12, A-14, A-16, A-22, A-25, A-40.
-
-**Not shipped (CS2):** **A-39** (*sem barreira*) — vanilla at-grade rail crossings always use gates → emit `A-40` only; do **not** allocate preset rows for A-39.
+**v1 single-plate ids (no letter):** A-6, A-8, A-9, A-12, A-14, A-16, A-22, A-25, **A-39**, A-40.
 
 **v1 multi-plate ids (CTB letters):** A-1, A-2, **A-3**, A-5, **A-7**, A-13, A-20, A-21, A-32, A-33, A-42.
 
@@ -119,13 +117,14 @@ distanceToConditionEndMeters - distanceToConditionMeters ≈ conditionExtentMete
 | A-32b | `A32b_PassagemPedestres` | 51 | Passagem sinalizada pedestres | Marked crosswalk | W11-2 | [20](20-detection-proximity-crossnet.md) |
 | A-33a | `A33a_AreaEscolar` | 52 | Área escolar | School zone | S1-1 | [20](20-detection-proximity-crossnet.md) |
 | A-33b | `A33b_PassagemEscolares` | 53 | Passagem sinalizada escolares | School crossing | S1-1 | [20](20-detection-proximity-crossnet.md) |
+| A-39 | `A39_FerroviaSemBarreira` | 60 | Cruzamento sem barreira | Unguarded crossing | W10-1 | [20](20-detection-proximity-crossnet.md) |
 | A-40 | `A40_FerroviaComBarreira` | 61 | Cruzamento com barreira | Guarded crossing | W10-3 | [20](20-detection-proximity-crossnet.md) |
 | A-16 | `A16_BondeVLT` | 62 | Bonde / VLT | Tram crossing | W10-5 | [20](20-detection-proximity-crossnet.md) |
 | A-42a | `A42a_InicioPistaDupla` | 70 | Início de pista dupla | Opposite-flow separation start | W6-1 | [19](19-detection-profile-elevation.md) |
 | A-42b | `A42b_FimPistaDupla` | 71 | Fim de pista dupla | Opposite-flow separation end | W6-2 | [19](19-detection-profile-elevation.md) |
 | A-42c | `A42c_PistaDividida` | 72 | Pista dividida | Same-direction flow split start | W6-1 | [19](19-detection-profile-elevation.md) |
 
-**Reserved:** ints `18–19`, `21`, `26–29`, `34–39`, `49`, `54–59`, `60`, `63–69`, `73–79`, `80–127` for plates not in v1 detectors (e.g. `A-4a`**/**`A-4b` — [17](17-detection-curve-geometry.md); `A-39` CTB-only / never in CS2).
+**Reserved:** ints `18–19`, `21`, `26–29`, `34–38`, `49`, `54–59`, `63–69`, `73–79`, `80–127` for plates not in v1 detectors (e.g. `A-4a`**/**`A-4b` — [17](17-detection-curve-geometry.md)).
 
 ---
 
@@ -135,10 +134,8 @@ distanceToConditionEndMeters - distanceToConditionMeters ≈ conditionExtentMete
 |------|------------|------|
 | **Roads-only junction** | **A-6**, **A-7a/b**, **A-8**, **A-9**, **A-12**, **A-13a/b** ([18](18-detection-intersection-topology.md)) | Every incident **leg** used for topology at the node must be [`AdrNetKind.Road`](../../../BelzontAdr/Utils/AdrNetKind.cs) via [`IsRoadEdge`](../../../BelzontAdr/Utils/AdrNetKind.cs). If **any** incident edge is Train / Tram / Pathway / etc., **do not** emit road crossing signs — use **A-40** / **A-16** at that node instead. |
 | **Car-capable member** | **A-40**, **A-16**, intersection codes on member approach | Member edge at the condition must have at least one **car / road** lane (`LaneFlags.Road` on net lanes — same filters as [`AdrAggregateMarkerPoseUtil`](../../../BelzontAdr/Utils/AdrAggregateMarkerPoseUtil.cs) / chain walk). |
-| **Train / tram on other leg** | **A-40** | Incident track edge `AdrNetKind.Train`; crossing has `Gate` (PR-WS-03). Track leg must allow **train** vehicles per lane / `TrackTypes` (see PR-WS-08). |
+| **Train on other leg** | **A-40** / **A-39** | `AdrNetKind.Train` + car-capable member; **A-40** when `HasComponent<Gate>(node)`; **A-39** when LC flags without `Gate` ([23](23-warning-sign-verified-backend-apis.md) PR-WS-03). Track leg: `TrackTypes.Train` (PR-WS-08). |
 | **Tram on other leg** | **A-16** | Incident edge `AdrNetKind.Tram` (or track with **tram** type); road leg car-capable, tram leg tram-capable (PR-WS-08). |
-| **No A-39** | Rail proximity | Never emit unguarded rail warning — **A-40** only when gated crossing qualifies. |
-
 **Two-way gate** (below) is **additional** to roads-only, not a substitute.
 
 **Future plates:** add rows using **exact CTB ids**; never add synthetic `a` on single-plate numbers.
@@ -167,7 +164,7 @@ Remove the **lower-priority** entry when **both** match:
 |------|------------------------|-----------|
 | 1 | A-12 | Supersedes **A-6** at same node (MBST: no A-6 at rotatória) |
 | 2 | A-14 | Supersedes **A-6** at signalized node when both fire |
-| 3 | A-40 / A-16 | Supersedes **A-6** (and other road-only intersection codes) at rail / tram nodes |
+| 3 | A-40 / A-39 / A-16 | Supersedes **A-6** (and other road-only intersection codes) at rail / tram nodes (**A-39** and **A-40** mutually exclusive per node) |
 | 4 | A-13a/b | Prefer over **A-7a/b** when ramp merge heuristic matches |
 | 5 | A-1a/b | Prefer over A-2a/b on same span (sharp over gentle) |
 | 6 | A-3a/b | Prefer over multiple A-2a/b on merged winding span (same first-turn sense) |
@@ -203,17 +200,25 @@ idealChainMeterSign  = conditionChainMeter - advisoryEffective   (upstream along
 | Code | Override meters | When |
 |------|-----------------|------|
 | A-14 | 250 | High-speed approach to signals |
-| A-40 / A-16 | 300 | Level crossing (rail / tram) |
+| A-39 / A-40 / A-16 | 300 | Level crossing (rail / tram) |
 | A-33a / A-33b | 200 | School zone / school crossing (when building trigger used) |
 | (default) | use `globalDefault × speedScale` | All others |
 
-### Speed scale (PR-WS-07)
+### Speed scale (PR-WS-07) — **Closed**
+
+Verified: [23](23-warning-sign-verified-backend-apis.md) § PR-WS-07.
 
 ```text
 speedScale = clamp(speedRef / speedDesignMax, speedScaleMin, speedScaleMax)
 ```
 
-`speedRef`: from member edge at condition (prefab max speed or lane speed class — research in [22](22-warning-sign-research-index.md)).
+| Field | Rule |
+|-------|------|
+| `speedRef` | Max `CarLane.m_SpeedLimit` (runtime **m/s**) on car-capable lanes of **member approach** at condition |
+| `speedDesignMax` | **EdgeCurve** anchor: max `m_SpeedLimit` on that edge’s car lanes; **Node** anchor: max across car-capable road legs at the node |
+| Units | Prefab `RoadPrefab` km/h → `RoadData.m_SpeedLimit` = `/ 3.6f` at init; do **not** use sim `×0.5` iterator speeds |
+
+Example: member approach 80 km/h (22.22 m/s), fastest leg at node 100 km/h (27.78 m/s) → `speedScale ≈ 0.8` (before clamp).
 
 ---
 

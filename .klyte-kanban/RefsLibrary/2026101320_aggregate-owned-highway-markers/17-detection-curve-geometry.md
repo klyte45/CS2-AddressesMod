@@ -102,14 +102,21 @@ Re-run edge detectors when [`AdrNameAggregateMaintenanceSystem`](../../../Belzon
 
 ---
 
-## PR-WS-01
+## Verified APIs (PR-WS-01) — **Closed**
 
-Before coding: `kcs2m_backend_context` on `Game/Net/Curve.cs`, `MathUtils` tangent helpers — confirm no native curvature API beats finite differences.
+See [23](23-warning-sign-verified-backend-apis.md) § PR-WS-01.
+
+| Decision | Rule |
+|----------|------|
+| Primary κ / heading | Arc-length samples on `Curve.m_Bezier`; `θ = atan2(MathUtils.Tangent(…, t).xz)`; FD `κ ≈ Δθ/Δs` |
+| `MathUtils.Curvature` | **Not used** (Bezier4x2 only) |
+| `NetUtils.CalculateCurviness` | **Reference only** — not CTB span classification |
 
 ---
 
 ## Acceptance (doc)
 
+- [x] PR-WS-01 closed — [23](23-warning-sign-verified-backend-apis.md)
 - [ ] A-1a/b … A-5a/b + **A-3a/b** mapped; ids match [16](16-ctb-warning-sign-registry.md)
 - [ ] Span merge + anchor fields specified
 - [ ] Constants table present

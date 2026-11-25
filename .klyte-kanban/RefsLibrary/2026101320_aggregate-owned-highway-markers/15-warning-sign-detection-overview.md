@@ -48,7 +48,7 @@ Do **not** change mileage or road-entrance algorithms ([11](11-mileage-markers-s
 | Advisory            | Global default meters × **speed scale** → ideal sign chain meter; sparse per-code overrides in [16](16-ctb-warning-sign-registry.md)                                                                                                     |
 | Post-process        | Full chain → **precedence** (semantic dupes only) → **redistribute** for **≥ 100 m** spacing from **chain start** — **no discard for spacing**                                                                                           |
 | A-6…A-9, A-12, A-13 | **Roads-only** junction — every leg `IsRoadEdge`; ≥ one **two-way** arm where applicable ([16](16-ctb-warning-sign-registry.md), [18](18-detection-intersection-topology.md))                                                            |
-| Rail / tram         | **A-40** only (gated); **no A-39**; **A-16** tram — vehicle-type check per segment ([20](20-detection-proximity-crossnet.md))                                                                                                            |
+| Rail / tram         | **A-40** (`Gate` on node) / **A-39** (LC without `Gate`); **A-16** tram — vehicle-type check per segment ([20](20-detection-proximity-crossnet.md), [23](23-warning-sign-verified-backend-apis.md))                                        |
 | CTB baseline        | Geometric/heuristic baseline bridging Vienna + MUTCD **reference only**                                                                                                                                                                  |
 
 ---
@@ -153,6 +153,7 @@ Spawn: for each desired slot, `signCode` → lookup binding → `GetDefaultsForA
 | 20 | [Proximity A-32a/b, A-33a/b, A-14, A-16, A-40](20-detection-proximity-crossnet.md) |
 | 21 | [WE / ADRTrafficSignMarkerData](21-warning-sign-we-integration.md) |
 | 22 | [PR-WS research index](22-warning-sign-research-index.md) |
+| 23 | [Verified backend APIs](23-warning-sign-verified-backend-apis.md) (PR-WS **closed**) |
 
 ---
 
@@ -166,7 +167,7 @@ Spawn: for each desired slot, `signCode` → lookup binding → `GetDefaultsForA
 | 4 | WS-04 | Reconcile: component stamp, preset by CTB map | M | WS-03 | World props |
 | 5 | WS-05 | In-repo WE formulae + PSL group | M | WS-01 | [21](21-warning-sign-we-integration.md) |
 | 6 | WS-06 | Regional 3-button UX, advanced modal, highway CTB UI, i18n glossary | **L** | WS-04, MM ✓ | Player config |
-| 7 | WS-07 | Close PR-WS-01…07; dogfood checklist | M | WS-03–06 | Research green |
+| 7 | WS-07 | Dogfood checklist | M | WS-03–06 | PR-WS research **closed** ([23](23-warning-sign-verified-backend-apis.md)) |
 
 ```text
 MM (doc 14) — delivered

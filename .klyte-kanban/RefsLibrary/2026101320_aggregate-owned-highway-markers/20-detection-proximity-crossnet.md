@@ -6,7 +6,9 @@
 
 Detect **gated rail crossings**, **tram/VLT crossings**, **crosswalks**, **signalized high-speed approaches**, and **school zones** near the highway aggregate chain using cross-net graph queries and building proximity — without city-wide full-map scans.
 
-**Out of v1:** **A-39** (*sem barreira*) — CS2 does not model unguarded at-grade rail crossings; use **A-40** only when a gated crossing exists.
+**A-39 / A-40:** Gated vs gateless at-grade rail — `Game.Net.Gate` on node → **A-40**; LC topology without `Gate` → **A-39** ([23](23-warning-sign-verified-backend-apis.md) § PR-WS-03).
+
+**A-32a:** **Later** (v1 = **A-32b** marked crosswalk only — PR-WS-04).
 
 ## Performance
 
@@ -35,14 +37,15 @@ Do not emit **A-40** / **A-16** when the member edge is not car-capable, or when
 
 1. For each junction node on member walk where **roads-only** gate **fails** due to **Train** leg (or mixed node — do not emit **A-6** here).
 2. Member **road** leg satisfies **car-capable** check above.
-3. Incident **Train** edge at node; **train** vehicle type allowed on track segment.
-4. **`HasComponent<Gate>(node)`** or level-crossing gate on edge (PR-WS-03) — **required** in CS2 (no A-39 fallback).
-5. **Anchor:** `Node`; precedence vs **A-6** ([16](16-ctb-warning-sign-registry.md)).
-6. Advisory override 300 m.
+3. Incident **Train** edge at node; **train** track per PR-WS-08.
+4. Level-crossing context: `CompositionFlags.General.LevelCrossing` and/or `TrafficLightFlags.LevelCrossing` on lanes/signals (see [23](23-warning-sign-verified-backend-apis.md)).
+5. If **`HasComponent<Gate>(node)`** → **A-40**; else if LC context holds → **A-39**; else no rail warning plate.
+6. **Anchor:** `Node`; precedence vs **A-6** ([16](16-ctb-warning-sign-registry.md)).
+7. Advisory override 300 m (both **A-39** and **A-40**).
 
-### PR-WS-03
+### Verified (PR-WS-03) — **Closed**
 
-`kcs2m_backend_search`: `Game.Net.Gate`, level crossing components on track–road nodes.
+[23](23-warning-sign-verified-backend-apis.md) § PR-WS-03 — `Game/Net/Gate.cs` L6–8.
 
 ---
 
@@ -55,9 +58,9 @@ Do not emit **A-40** / **A-16** when the member edge is not car-capable, or when
 3. Emit when crossing geometry threatens same node as highway approach (shared node with tram track — not roads-only → no **A-6**).
 4. **Anchor:** `Node`; advisory override 300 m (same family as A-40).
 
-### PR-WS-08
+### Verified (PR-WS-08) — **Closed**
 
-Lane / track **allowed vehicle** discovery for crossing pair validation (`LaneFlags`, `TrackTypes`, car vs tram types).
+[23](23-warning-sign-verified-backend-apis.md) § PR-WS-08 — `LaneFlags.Road`, `TrackData.m_TrackType`, [`AdrNetKindUtil`](../../../BelzontAdr/Utils/AdrNetKind.cs).
 
 ---
 
@@ -74,30 +77,30 @@ Lane / track **allowed vehicle** discovery for crossing pair validation (`LaneFl
 | Constant | Suggested |
 |----------|-----------|
 | `speedSignalWarnMinKph` | 70 |
+| `speedSignalWarnMinMs` | **19.444** (compare on `CarLane.m_SpeedLimit` in m/s) |
 
-### PR-WS-05
+### Verified (PR-WS-05) — **Closed**
 
-Confirm speed field on `NetCompositionData` / lane vs `SpeedLimit` component.
+[23](23-warning-sign-verified-backend-apis.md) § PR-WS-05 — `TrafficLights` on node; speed from `CarLane.m_SpeedLimit` (no `SpeedLimit` ECS type).
 
 ---
 
-## A-32a / A-32b Pedestrians (pending PR-WS-04)
+## A-32b Pedestrians (v1; PR-WS-04 **Closed**)
 
 ### Algorithm
 
-1. **A-32b** when vanilla **marked crosswalk** (signed crossing) within `crosswalkLateralMaxMeters` of member chain (mid-block, not at classified A-6 node).
-2. **A-32a** when pedestrian demand / crossing **zone** without a signed crosswalk marker on chain — e.g. recurring pedestrian path attachment along member (heuristic TBD).
-3. Map nearest chain meter to feature center; **Anchor:** `ChainMeter` or `EdgeCurve`.
+1. **A-32b** when `CompositionFlags.General.Crosswalk` on node/edge composition (or `NetCompositionCrosswalk` on composition prefab) within `crosswalkLateralMaxMeters` of member chain (mid-block, not at classified A-6 node).
+2. Map nearest chain meter to feature center; **Anchor:** `ChainMeter` or `EdgeCurve`.
 
-**Status:** **provisional** until PR-WS-04 distinguishes crosswalk ECS vs generic pedestrian activity.
+**A-32a:** **Later** — not in v1 detector spec.
 
-### PR-WS-04
+### Verified (PR-WS-04)
 
-Search patterns: `Crosswalk`, pedestrian lane flags, pathfind connection types (kcs2m recipe in [22](22-warning-sign-research-index.md)).
+[23](23-warning-sign-verified-backend-apis.md) § PR-WS-04 — no runtime `Crosswalk` component.
 
 ---
 
-## A-33a / A-33b School zone (pending PR-WS-06)
+## A-33a / A-33b School zone (PR-WS-06 **Closed**)
 
 ### Algorithm
 
@@ -110,16 +113,17 @@ Search patterns: `Crosswalk`, pedestrian lane flags, pathfind connection types (
 | `schoolRadiusMeters` | 80 |
 | `schoolSampleStepMeters` | 50 |
 
-### PR-WS-06
+### Verified (PR-WS-06)
 
-`School` component, `Game.Buildings` prefab categories — kcs2m search before implement.
+[23](23-warning-sign-verified-backend-apis.md) § PR-WS-06 — `Game.Buildings.School`, `SchoolData.m_EducationLevel`.
 
 ---
 
 ## Acceptance (doc)
 
-- [ ] **A-39** absent from enum + detectors
-- [ ] A-40 gated-only; vehicle checks on road + train legs
+- [x] **A-39** / **A-40** split by `Gate` on node ([16](16-ctb-warning-sign-registry.md))
+- [x] Vehicle checks on road + train legs (PR-WS-08)
+- [x] **A-32b** only in v1; A-32a Later
 - [ ] A-16 tram crossing + vehicle checks
 - [ ] Each code references research id where open
 - [ ] Windowed scan documented

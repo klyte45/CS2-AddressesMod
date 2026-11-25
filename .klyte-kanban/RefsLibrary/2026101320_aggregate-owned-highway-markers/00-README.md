@@ -13,7 +13,7 @@ This folder is **design + research documentation**. Repo product code for MK / E
 | MK mileage | [11](11-mileage-markers-sprint-roadmap.md) | **Shipped** |
 | EN road entrance | [13](13-road-entrance-markers-design-and-roadmap.md) | **Shipped** |
 | MM named presets | [14](14-named-model-presets-up-to-20.md) | **Shipped** (`AdrAggregateMarkerKindSettingsSystem` v3, `AggregateMarkerModelPreset`, rules `mileageModelId` / `roadEntranceModelId`) |
-| WS warning signs | [15](15-warning-sign-detection-overview.md)–[22](22-warning-sign-research-index.md) | **Not shipped** — prerequisite **MM** satisfied |
+| WS warning signs | [15](15-warning-sign-detection-overview.md)–[23](23-warning-sign-verified-backend-apis.md) | **Not shipped** — **PR-WS closed**; **MM** satisfied |
 
 ## Scope
 
@@ -74,7 +74,8 @@ Original draft preferred decisions over exhaustive Game.dll investigation and fl
 19. [19-detection-profile-elevation.md](19-detection-profile-elevation.md) — profile variants
 20. [20-detection-proximity-crossnet.md](20-detection-proximity-crossnet.md) — proximity variants
 21. [21-warning-sign-we-integration.md](21-warning-sign-we-integration.md) — `ADRTrafficSignMarkerData` + in-repo WE
-22. [22-warning-sign-research-index.md](22-warning-sign-research-index.md) — PR-WS-* (open)
+22. [22-warning-sign-research-index.md](22-warning-sign-research-index.md) — PR-WS-* index
+23. [23-warning-sign-verified-backend-apis.md](23-warning-sign-verified-backend-apis.md) — PR-WS **closed** (kcs2m)
 
 ## Success criteria (this pack)
 
@@ -85,7 +86,7 @@ Original draft preferred decisions over exhaustive Game.dll investigation and fl
 - [x] Pending-research index + verified notes [07](07-lane-pose-and-width-apis.md)–[10](10-we-facing-and-density.md) close PR-01…PR-10
 - [x] Single-sprint roadmap with detailed MK tasks ([11](11-mileage-markers-sprint-roadmap.md))
 - [x] Named preset catalog doc ([14](14-named-model-presets-up-to-20.md))
-- [x] Warning sign detection doc pack ([15](15-warning-sign-detection-overview.md)–[22](22-warning-sign-research-index.md))
+- [x] Warning sign detection doc pack ([15](15-warning-sign-detection-overview.md)–[23](23-warning-sign-verified-backend-apis.md)); PR-WS research closed
 - [x] Product **MK** / **EN** / **MM** delivered in repo (documented here)
 - [ ] Product **WS-*** code — not shipped
 - [ ] Kanban WS sprint / board tasks — only when explicitly requested

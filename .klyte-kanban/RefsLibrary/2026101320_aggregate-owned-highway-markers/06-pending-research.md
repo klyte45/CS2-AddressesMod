@@ -34,9 +34,9 @@ Original shallow draft listed PR-01…PR-10 as open. A kcs2m + in-repo research 
 
 **Delivered** in product — design [14](14-named-model-presets-up-to-20.md). **WS** is next; MM is not a blocker.
 
-## Warning signs — PR-WS (open)
+## Warning signs — PR-WS (closed)
 
-**CTB warning sign** detection: [22-warning-sign-research-index.md](22-warning-sign-research-index.md) (PR-WS-01…**08**). Close during WS-07 or WS-02 spikes — does not block doc pack 15–22; **blocks WS-03** tuning until 01/02/03/07/08 minimum.
+**CTB warning sign** detection: [22-warning-sign-research-index.md](22-warning-sign-research-index.md) (PR-WS-01…**08** **Closed**). Verified APIs: [23-warning-sign-verified-backend-apis.md](23-warning-sign-verified-backend-apis.md). WS-03 detector implement may proceed.
 
 ## Out of scope for this list
 

@@ -95,9 +95,17 @@ One raw candidate per `(node, signCode, chainTravelDirection)` before chain post
 
 ---
 
-## PR-WS-02
+## Verified APIs (PR-WS-02) — **Closed**
 
-`kcs2m_backend_search` `Roundabout` + `NodeGeometry` — small pseudo-nodes vs true intersections; refine angle noise filters.
+See [23](23-warning-sign-verified-backend-apis.md) § PR-WS-02.
+
+| API | Use |
+|-----|-----|
+| `Game.Net.Roundabout` on node | **A-12** gate |
+| `Game.Net.NodeGeometry.m_Offset`, `m_Flatness` | Down-rank micro-nodes before leg-angle buckets |
+| `CompositionFlags.General.FixedNodeSize` / `Roundabout` | Suppress false cross / Y-T on spurious geometry |
+
+Suggested: treat `|m_Offset|` above a tunable threshold as low-confidence junction for **A-6…A-9** (still emit **A-12** when `Roundabout` present).
 
 ---
 
@@ -113,6 +121,7 @@ One raw candidate per `(node, signCode, chainTravelDirection)` before chain post
 
 ## Acceptance (doc)
 
+- [x] PR-WS-02 closed — [23](23-warning-sign-verified-backend-apis.md)
 - [ ] **Roads-only** junction gate documented (all legs road)
 - [ ] Two-way gate documented
 - [ ] **A-6**, **A-8**, **A-9** are single CTB ids (no invented a/b)

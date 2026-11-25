@@ -1,19 +1,19 @@
 # Warning sign detection — pending research (PR-WS)
 
-*Pack: [15](15-warning-sign-detection-overview.md) · Parent index: [06](06-pending-research.md)*
+*Pack: [15](15-warning-sign-detection-overview.md) · Parent index: [06](06-pending-research.md) · Findings: [23](23-warning-sign-verified-backend-apis.md)*
 
-Research for **WS-01…WS-07** (product **not started**; **MM delivered**) closes gaps before locking implement constants. Use **kcs2m** only — no raw Managed tree browsing per repo rules.
+Research for **WS-01…WS-07** closes gaps before locking implement constants. **kcs2m only** — no raw Managed tree browsing per repo rules.
 
 | ID | Topic | Status | Finding note | Blocks |
 |----|-------|--------|--------------|--------|
-| PR-WS-01 | Curve curvature / Bezier sampling APIs | **Open** | [17](17-detection-curve-geometry.md) — `MathUtils.Tangent` FD vs native | WS-02, WS-03 |
-| PR-WS-02 | Roundabout vs intersection angle noise | **Open** | [18](18-detection-intersection-topology.md) — `Roundabout`, `NodeGeometry` | WS-03 |
-| PR-WS-03 | Train crossing `Gate` / level-crossing components | **Open** | [20](20-detection-proximity-crossnet.md) — **A-40** only (no A-39 in CS2) | WS-03 |
-| PR-WS-04 | Crosswalk ECS discovery | **Open** | [20](20-detection-proximity-crossnet.md) — **A-32a/b** split | WS-03 |
-| PR-WS-05 | Speed class + `TrafficLights` coupling | **Open** | [20](20-detection-proximity-crossnet.md) — A-14 threshold | WS-03 |
-| PR-WS-06 | School / education building query | **Open** | [20](20-detection-proximity-crossnet.md) — **A-33a/b** | WS-03 |
-| PR-WS-07 | Speed → scale factor for global advisory default | **Open** | [16](16-ctb-warning-sign-registry.md) — `speedScale` source | WS-03 |
-| PR-WS-08 | Lane / track allowed vehicle types per segment | **Open** | [20](20-detection-proximity-crossnet.md) — **A-40**, **A-16** crossing pairs | WS-03 |
+| PR-WS-01 | Curve curvature / Bezier sampling APIs | **Closed** | [23](23-warning-sign-verified-backend-apis.md) § PR-WS-01 — `Curve` + `MathUtils.Tangent` FD; `CalculateCurviness` ref-only | WS-02, WS-03 |
+| PR-WS-02 | Roundabout vs intersection angle noise | **Closed** | [23](23-warning-sign-verified-backend-apis.md) § PR-WS-02 — `Roundabout`, `NodeGeometry.m_Offset` | WS-03 |
+| PR-WS-03 | Train crossing `Gate` / level-crossing components | **Closed** | [23](23-warning-sign-verified-backend-apis.md) § PR-WS-03 — `Gate` → A-40; LC w/o `Gate` → A-39 | WS-03 |
+| PR-WS-04 | Crosswalk ECS discovery | **Closed** | [23](23-warning-sign-verified-backend-apis.md) § PR-WS-04 — `CompositionFlags.Crosswalk`; v1 **A-32b** only | WS-03 |
+| PR-WS-05 | Speed class + `TrafficLights` coupling | **Closed** | [23](23-warning-sign-verified-backend-apis.md) § PR-WS-05 — `CarLane.m_SpeedLimit` m/s; 70 kph = 19.44 m/s | WS-03 |
+| PR-WS-06 | School / education building query | **Closed** | [23](23-warning-sign-verified-backend-apis.md) § PR-WS-06 — `Game.Buildings.School` | WS-03 |
+| PR-WS-07 | Speed → scale factor for global advisory default | **Closed** | [23](23-warning-sign-verified-backend-apis.md) § PR-WS-07 — `speedRef` / `speedDesignMax` locked in [16](16-ctb-warning-sign-registry.md) | WS-03 |
+| PR-WS-08 | Lane / track allowed vehicle types per segment | **Closed** | [23](23-warning-sign-verified-backend-apis.md) § PR-WS-08 — `LaneFlags.Road`, `TrackData.m_TrackType` | WS-03 |
 
 ---
 
@@ -36,14 +36,14 @@ kcs2m_backend_search pattern="Roundabout|NodeGeometry" dlls=["Game.dll"]
 ### PR-WS-03
 
 ```text
-kcs2m_backend_search pattern="struct Gate|LevelCrossing|Train" dlls=["Game.dll"]
+kcs2m_backend_search pattern="struct Gate|LevelCrossing" dlls=["Game.dll"]
 kcs2m_backend_context dll=Game.dll file=Game/Net/Gate.cs (if present)
 ```
 
 ### PR-WS-08
 
 ```text
-kcs2m_backend_search pattern="LaneFlags|TrackTypes|VehicleFlags" dlls=["Game.dll"]
+kcs2m_backend_search pattern="LaneFlags|TrackTypes" dlls=["Game.dll"]
 kcs2m_backend_context dll=Game.dll file=Game/Net/LaneFlags.cs (or lane / track type hit)
 ```
 
@@ -78,15 +78,15 @@ kcs2m_backend_search pattern="m_MaxSpeed|Speed" dlls=["Game.dll"] pathFilter=Net
 
 ## How to use
 
-1. Run recipes during **WS-07** (or early WS-02 spike).
-2. Append **Closed** row + file:line citation to this table.
-3. Mirror closed facts into 17–20 constant tables.
-4. Do not block **doc pack** completion on closure — coding sprint blocks on WS-03 until 01/03/04/05/06 at minimum.
+1. ~~Run recipes during WS-07~~ — **done** ([23](23-warning-sign-verified-backend-apis.md)).
+2. Rows above **Closed** with citations.
+3. Facts mirrored in [17](17-detection-curve-geometry.md)–[20](20-detection-proximity-crossnet.md), [16](16-ctb-warning-sign-registry.md).
+4. WS-03 detector tuning unblocked.
 
 ---
 
 ## Acceptance (doc)
 
-- [ ] All PR-WS rows listed
-- [ ] Recipes present
-- [ ] Linked from [06](06-pending-research.md)
+- [x] All PR-WS rows listed
+- [x] Recipes present
+- [x] Linked from [06](06-pending-research.md)
