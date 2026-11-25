@@ -20,11 +20,11 @@ Sprint C (doc 24): large L spike after WS-02 detector utils. Implement CollectDe
 
 ## Definition of Ready (DoR)
 
-- [ ] WS-02 delivered — [0110] detector utils (curve, junction, profile, proximity)
-- [ ] WS-01 + WS-05 delivered — [0108]/[0109] types, slot v2, CTB map, WE formulae
-- [ ] MM + MK + EN milestones delivered
-- [ ] RefsLibrary 15–16 + 23 locked; PR-WS closed
-- [ ] kcs2m_build_verify green on feature/ctb-a after Sprint B
+- [ ] [x] WS-02 delivered — [0110] detector utils (curve, junction, profile, proximity)
+- [ ] [x] WS-01 + WS-05 delivered — [0108]/[0109] types, slot v2, CTB map, WE formulae
+- [ ] [x] MM + MK + EN milestones delivered
+- [ ] [x] RefsLibrary 15–16 + 23 locked; PR-WS closed
+- [ ] [x] kcs2m_build_verify green on feature/ctb-a after Sprint B
 
 ---
 
