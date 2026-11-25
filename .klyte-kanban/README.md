@@ -1,4 +1,4 @@
-<!-- kk-workspace-version: 1.5.10 -->
+<!-- kk-workspace-version: 1.5.11 -->
 # Task project workspace  - Klyte Kanban CLI format
 
 This folder is used to organize all actionable improvement tasks to be done on the project.
@@ -228,5 +228,5 @@ Run `kk schema task` to see the full JSON schema.
 
 ## Mutable data
 
-- Last task ID: 0109
+- Last task ID: 0110
 - Last sprint number: 018
