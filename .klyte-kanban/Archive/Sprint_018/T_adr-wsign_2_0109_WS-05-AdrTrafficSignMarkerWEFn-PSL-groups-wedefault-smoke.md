@@ -1,7 +1,8 @@
+**End time:** 2026-11-24 22:56 -0300
+**Start time:** 2026-11-24 22:53 -0300
 # [0109] WS-05-AdrTrafficSignMarkerWEFn-PSL-groups-wedefault-smoke
 
-**Developed by:** 
-
+**Developed by:** Composer 2.5 <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026101320_aggregate-owned-highway-markers/24-warning-sign-sprint-roadmap.md WS-05; 21-warning-sign-we-integration.md; 16-ctb-warning-sign-registry.md
@@ -28,12 +29,12 @@ Sprint A parallel task (doc 24) after WS-01 types land. New AdrTrafficSignMarker
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] AdrTrafficSignMarkerWEFn (or equivalent): group, code, distances, extent helper, anchor kind per doc 21
-- [ ] Formulae return safe defaults when component absent; live values on generated signs
-- [ ] PSL update groups registered (detectorRevision, attach, membership family)
-- [ ] Optional in-repo wedefault.xml child + dogfood mustDraw when signCode > 0
-- [ ] ADRHighwayMarkerData unchanged — no CTB fields on highway marker component
-- [ ] kcs2m_build_verify succeeds after changes
+- [x] AdrTrafficSignMarkerWEFn (or equivalent): group, code, distances, extent helper, anchor kind per doc 21
+- [x] Formulae return safe defaults when component absent; live values on generated signs
+- [x] PSL update groups registered (detectorRevision, attach, membership family)
+- [x] Optional in-repo wedefault.xml child + dogfood mustDraw when signCode > 0
+- [x] ADRHighwayMarkerData unchanged — no CTB fields on highway marker component
+- [x] kcs2m_build_verify succeeds after changes
 
 ---
 

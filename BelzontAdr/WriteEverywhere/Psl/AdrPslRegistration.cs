@@ -26,6 +26,7 @@ namespace BelzontAdr.Psl
                 WEUpdateGroupBridge.RegisterUpdateGroup(asm, AdrUpdateGroups.RoadMarkerParams, AdrUpdateGroups.HexKey(AdrUpdateGroups.RoadMarkerParams));
                 WEUpdateGroupBridge.RegisterUpdateGroup(asm, AdrUpdateGroups.HighwayRouteNaming, AdrUpdateGroups.HexKey(AdrUpdateGroups.HighwayRouteNaming));
                 WEUpdateGroupBridge.RegisterUpdateGroup(asm, AdrUpdateGroups.AdrNameAggregateMembership, AdrUpdateGroups.HexKey(AdrUpdateGroups.AdrNameAggregateMembership));
+                WEUpdateGroupBridge.RegisterUpdateGroup(asm, AdrUpdateGroups.TrafficSignMarkerMetadata, AdrUpdateGroups.HexKey(AdrUpdateGroups.TrafficSignMarkerMetadata));
 
                 RegisterFormulas(asm);
             }
@@ -48,6 +49,12 @@ namespace BelzontAdr.Psl
         public static void RefreshMarkerParams(Entity subject)
         {
             try { WEUpdateGroupBridge.RefreshGroup(subject, AdrUpdateGroups.RoadMarkerParams); }
+            catch (NotImplementedException) { /* WE too old */ }
+        }
+
+        public static void RefreshTrafficSignMarkerMetadata(Entity subject)
+        {
+            try { WEUpdateGroupBridge.RefreshGroup(subject, AdrUpdateGroups.TrafficSignMarkerMetadata); }
             catch (NotImplementedException) { /* WE too old */ }
         }
 

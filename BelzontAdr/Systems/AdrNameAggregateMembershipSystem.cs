@@ -111,6 +111,11 @@ namespace BelzontAdr
                 return;
             }
 
+            if (!EntityManager.HasBuffer<ADRNameAggregateWarningSignBinding>(aggregate))
+            {
+                EntityManager.AddBuffer<ADRNameAggregateWarningSignBinding>(aggregate);
+            }
+
             if (!EntityManager.HasComponent<ADRNameAggregateMarkerRules>(aggregate))
             {
                 var rules = ADRNameAggregateMarkerRules.CreateDefault();
@@ -123,6 +128,7 @@ namespace BelzontAdr
                 var kindSettings = World.GetOrCreateSystemManaged<AdrAggregateMarkerKindSettingsSystem>();
                 var rules = existingRules;
                 kindSettings.ValidateAndSanitizeRules(ref rules);
+                kindSettings.ValidateAndSanitizeWarningSignBindings(EntityManager, aggregate);
                 if (rules.mileageModelId != existingRules.mileageModelId
                     || rules.roadEntranceModelId != existingRules.roadEntranceModelId)
                 {

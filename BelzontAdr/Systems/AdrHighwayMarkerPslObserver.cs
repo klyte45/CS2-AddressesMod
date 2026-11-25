@@ -44,7 +44,12 @@ namespace BelzontAdr
             using var entities = m_modifiedMarkers.ToEntityArray(Allocator.Temp);
             for (int i = 0; i < entities.Length; i++)
             {
-                AdrPslRegistration.RefreshMarkerParams(entities[i]);
+                Entity marker = entities[i];
+                AdrPslRegistration.RefreshMarkerParams(marker);
+                if (EntityManager.HasComponent<ADRTrafficSignMarkerData>(marker))
+                {
+                    AdrPslRegistration.RefreshTrafficSignMarkerMetadata(marker);
+                }
             }
         }
     }

@@ -1,7 +1,8 @@
+**End time:** 2026-11-24 22:53 -0300
+**Start time:** 2026-11-24 22:50 -0300
 # [0108] WS-01-Types-component-slot-v2-rules-CTB-map-WarningSign-catalog-cap
 
-**Developed by:** 
-
+**Developed by:** Composer 2.5 <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026101320_aggregate-owned-highway-markers/24-warning-sign-sprint-roadmap.md WS-01; 16-ctb-warning-sign-registry.md; 15-warning-sign-detection-overview.md; 14-named-model-presets-up-to-20.md
@@ -29,14 +30,14 @@ First Sprint A task of epic adr-wsign (multi-sprint catalog in RefsLibrary 24). 
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] TrafficSignGroup, TrafficSignAnchorKind, CtbWarningSignCode enum per doc 16 (no synthetic a/b on single plates)
-- [ ] ADRTrafficSignMarkerData: group, code, distances start/end, anchor, optional detectorRevision
-- [ ] AdrAggregateMarkerSlot v2: signCode, conditionEndChainMeter (or sentinel = start); existing chain/lateral/anchor fields preserved
-- [ ] ADRNameAggregateMarkerRules.warningSignBindings (code → Hash128 or disabled); no warningSignsEnabled master flag
-- [ ] WarningSign in AdrAggregateMarkerKindSettingsSystem: catalog max 3×N; stored name regex ^\[{int}\]; parse → CtbWarningSignCode
-- [ ] EnsureCatalog(WarningSign) leaves list empty on new city/migrate — no CreateFactoryPreset; CreateFactorySeed only on player Add row
-- [ ] Version bumps / register components like other ADR marker types
-- [ ] kcs2m_build_verify succeeds after changes
+- [x] TrafficSignGroup, TrafficSignAnchorKind, CtbWarningSignCode enum per doc 16 (no synthetic a/b on single plates)
+- [x] ADRTrafficSignMarkerData: group, code, distances start/end, anchor, optional detectorRevision
+- [x] AdrAggregateMarkerSlot v2: signCode, conditionEndChainMeter (or sentinel = start); existing chain/lateral/anchor fields preserved
+- [x] ADRNameAggregateMarkerRules.warningSignBindings (code → Hash128 or disabled); no warningSignsEnabled master flag
+- [x] WarningSign in AdrAggregateMarkerKindSettingsSystem: catalog max 3×N; stored name regex ^\[{int}\]; parse → CtbWarningSignCode
+- [x] EnsureCatalog(WarningSign) leaves list empty on new city/migrate — no CreateFactoryPreset; CreateFactorySeed only on player Add row
+- [x] Version bumps / register components like other ADR marker types
+- [x] kcs2m_build_verify succeeds after changes
 
 ---
 

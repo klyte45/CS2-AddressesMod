@@ -243,5 +243,22 @@
     </children>
     <variable key="pylonIndex" value="1" />
   </children>
+  <children>
+    <self itemName="CtbSmoke">
+      <updateGroup>0xF4500401</updateGroup>
+      <transform alignment="Left" useFormulaeToCheckIfDraw="true" arrayAxisOrder="XYZ">
+        <offsetPosition x="0" y="0.1" z="0" />
+        <offsetRotation x="0" y="0" z="0" />
+        <scale x="0.35" y="0.35" z="1" />
+        <mustDraw formulae="BelzontAdr.AdrTrafficSignMarkerWEFn;GetCtbWarningSignCode.&gt;0">1</mustDraw>
+        <instanceCount>-1</instanceCount>
+        <arrayInstances x="1" y="1" z="1" />
+        <arraySpacing x="0" y="0" z="0" />
+      </transform>
+      <layoutMesh>
+        <layout>CUSTOM_7</layout>
+      </layoutMesh>
+    </self>
+  </children>
   <hideMesh>0</hideMesh>
 </WELayout>

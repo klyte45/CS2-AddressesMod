@@ -59,6 +59,7 @@ namespace BelzontAdr
             {
                 AdrAggregateMarkerKind.Mileage => rules.mileageModelId,
                 AdrAggregateMarkerKind.RoadEntrance => rules.roadEntranceModelId,
+                AdrAggregateMarkerKind.WarningSign => default,
                 _ => default,
             };
 
@@ -86,6 +87,7 @@ namespace BelzontAdr
         {
             EnsureCatalog(AdrAggregateMarkerKind.Mileage);
             EnsureCatalog(AdrAggregateMarkerKind.RoadEntrance);
+            EnsureWarningSignCatalogExists();
 
             if (rules.mileageModelId != default && !TryGetPresetIndex(AdrAggregateMarkerKind.Mileage, rules.mileageModelId, out _))
             {
@@ -95,6 +97,31 @@ namespace BelzontAdr
             if (rules.roadEntranceModelId != default && !TryGetPresetIndex(AdrAggregateMarkerKind.RoadEntrance, rules.roadEntranceModelId, out _))
             {
                 rules.roadEntranceModelId = default;
+            }
+        }
+
+        public void ValidateAndSanitizeWarningSignBindings(EntityManager entityManager, Entity aggregate)
+        {
+            EnsureWarningSignCatalogExists();
+            if (!entityManager.TryGetBuffer(aggregate, true, out DynamicBuffer<ADRNameAggregateWarningSignBinding> bindings))
+            {
+                return;
+            }
+
+            for (int i = bindings.Length - 1; i >= 0; i--)
+            {
+                var entry = bindings[i];
+                if (!CtbWarningSignRegistry.IsShippedV1Code(entry.signCode))
+                {
+                    bindings.RemoveAt(i);
+                    continue;
+                }
+
+                if (entry.presetId != default && !TryGetPresetIndex(AdrAggregateMarkerKind.WarningSign, entry.presetId, out _))
+                {
+                    entry.presetId = default;
+                    bindings[i] = entry;
+                }
             }
         }
 
@@ -123,7 +150,26 @@ namespace BelzontAdr
                 _ => default,
             };
 
+            if (kind == AdrAggregateMarkerKind.WarningSign)
+            {
+                return false;
+            }
+
             return id != default && TryGetPresetIndex(kind, id, out _);
+        }
+
+        public bool IsGenerationAllowedForKind(
+            EntityManager entityManager,
+            Entity aggregate,
+            in ADRNameAggregateMarkerRules rules,
+            AdrAggregateMarkerKind kind)
+        {
+            if (kind == AdrAggregateMarkerKind.WarningSign)
+            {
+                return AdrCtbWarningSignRulesUtil.HasAnyEnabledBinding(entityManager, aggregate);
+            }
+
+            return IsGenerationAllowedForKind(rules, kind);
         }
 
         protected override void OnCreate()
@@ -163,8 +209,28 @@ namespace BelzontAdr
 
         #region Catalog
 
+        private static int GetMaxPresetsForKind(AdrAggregateMarkerKind kind)
+            => kind == AdrAggregateMarkerKind.WarningSign
+                ? CtbWarningSignRegistry.MaxCatalogPresets
+                : AggregateMarkerModelPreset.MaxPresetsPerKind;
+
+        private void EnsureWarningSignCatalogExists()
+        {
+            if (!m_catalog.TryGetValue(AdrAggregateMarkerKind.WarningSign, out _))
+            {
+                m_catalog[AdrAggregateMarkerKind.WarningSign] = new List<AggregateMarkerModelPreset>();
+                RebuildIndex(AdrAggregateMarkerKind.WarningSign);
+            }
+        }
+
         private void EnsureCatalog(AdrAggregateMarkerKind kind)
         {
+            if (kind == AdrAggregateMarkerKind.WarningSign)
+            {
+                EnsureWarningSignCatalogExists();
+                return;
+            }
+
             if (!m_catalog.TryGetValue(kind, out List<AggregateMarkerModelPreset> list) || list.Count == 0)
             {
                 // existingCount: 0 — do not call GetCatalogList here (would recurse through CreateFactoryPreset).
@@ -175,6 +241,12 @@ namespace BelzontAdr
 
         private List<AggregateMarkerModelPreset> GetCatalogList(AdrAggregateMarkerKind kind)
         {
+            if (kind == AdrAggregateMarkerKind.WarningSign)
+            {
+                EnsureWarningSignCatalogExists();
+                return m_catalog[kind];
+            }
+
             EnsureCatalog(kind);
             return m_catalog[kind];
         }
@@ -365,7 +437,7 @@ namespace BelzontAdr
         {
             var kind = (AdrAggregateMarkerKind)kindByte;
             var list = GetCatalogList(kind);
-            if (list.Count >= AggregateMarkerModelPreset.MaxPresetsPerKind)
+            if (list.Count >= GetMaxPresetsForKind(kind))
             {
                 return default;
             }
@@ -381,7 +453,8 @@ namespace BelzontAdr
         {
             var kind = (AdrAggregateMarkerKind)kindByte;
             var list = GetCatalogList(kind);
-            if (list.Count <= 1 || !Colossal.Hash128.TryParse(idText, out Colossal.Hash128 id) || !TryGetPresetIndex(kind, id, out int index))
+            int minCount = kind == AdrAggregateMarkerKind.WarningSign ? 0 : 1;
+            if (list.Count <= minCount || !Colossal.Hash128.TryParse(idText, out Colossal.Hash128 id) || !TryGetPresetIndex(kind, id, out int index))
             {
                 return false;
             }
