@@ -132,4 +132,25 @@ namespace BelzontAdr
         public const float SpeedSignalWarnMinMs = 19.444f;
         public const float CrosswalkLateralMaxMeters = 30f;
     }
+
+    /// <summary>Advisory / spacing defaults (doc 16, WS-03).</summary>
+    public static class AdrTrafficSignPlacementTunables
+    {
+        public const float GlobalDefaultAdvisoryMeters = 150f;
+        public const float MinSignSpacingMeters = 100f;
+        public const float SpeedScaleMin = 0.5f;
+        public const float SpeedScaleMax = 1f;
+        public const float SpeedDesignMaxMs = 27.777778f;
+        public const int BackwardPushMaxIterations = 16;
+    }
+
+    /// <summary>One sign after advisory / precedence / spacing (doc 15–16).</summary>
+    public struct AdrTrafficSignPlacementCandidate
+    {
+        public AdrTrafficSignRawCandidate Raw;
+        public float IdealChainMeter;
+        public float PlacedChainMeter;
+        public float DistanceToConditionMeters;
+        public float DistanceToConditionEndMeters;
+    }
 }

@@ -1,7 +1,8 @@
+**End time:** 2026-11-24 23:48 -0300
+**Start time:** 2026-11-24 23:46 -0300
 # [0113] WS-03-AdrAggregateMarkerWarningSignGenerator-chain-post-process
 
-**Developed by:** 
-
+**Developed by:** Composer 2.5 <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026101320_aggregate-owned-highway-markers/24-warning-sign-sprint-roadmap.md WS-03; 15-warning-sign-detection-overview.md; 16-ctb-warning-sign-registry.md; 23-warning-sign-verified-backend-apis.md
@@ -30,16 +31,16 @@ Sprint C (doc 24): large L spike after WS-02 detector utils. Implement CollectDe
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] CollectDesiredSlots for WarningSign gates on HasHighwayRoute and >=1 enabled CTB code in bindings map
-- [ ] Oriented chain walk merges WS-02 util output into raw candidate list using shared contract
-- [ ] Advisory pass sets ideal sign chain meters per doc 16 global default x speed scale plus per-code overrides
-- [ ] Precedence pass drops semantic duplicates only per doc 16 rank table
-- [ ] Spacing redistribution enforces >= 100 m along chain; updates distance fields; maps placed meters to (edge, curvePos)
-- [ ] Desired slots include signCode and lateral shoulder role; skip disabled CTB bindings
-- [ ] Terminal overflow / backward-push per doc 16 with log and clamp; spacing discard only as documented last resort
-- [ ] Does not register generator on AdrAggregateMarkerReconcileSystem (WS-04)
-- [ ] kcs2m_build_verify succeeds after changes
-- [ ] Does not change mileage or road-entrance algorithms
+- [x] CollectDesiredSlots for WarningSign gates on HasHighwayRoute and >=1 enabled CTB code in bindings map
+- [x] Oriented chain walk merges WS-02 util output into raw candidate list using shared contract
+- [x] Advisory pass sets ideal sign chain meters per doc 16 global default x speed scale plus per-code overrides
+- [x] Precedence pass drops semantic duplicates only per doc 16 rank table
+- [x] Spacing redistribution enforces >= 100 m along chain; updates distance fields; maps placed meters to (edge, curvePos)
+- [x] Desired slots include signCode and lateral shoulder role; skip disabled CTB bindings
+- [x] Terminal overflow / backward-push per doc 16 with log and clamp; spacing discard only as documented last resort
+- [x] Does not register generator on AdrAggregateMarkerReconcileSystem (WS-04)
+- [x] kcs2m_build_verify succeeds after changes
+- [x] Does not change mileage or road-entrance algorithms
 
 ---
 

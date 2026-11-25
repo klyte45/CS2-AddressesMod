@@ -13,5 +13,9 @@ namespace BelzontAdr
     public float curvePos;
     public float3 worldPosition;
     public quaternion rotation;
+    /// <summary>WarningSign pipeline: placed sign → condition start (meters along chain). Zero for other kinds.</summary>
+    public float warningDistanceToConditionMeters;
+    /// <summary>WarningSign pipeline: placed sign → condition end. Zero for other kinds.</summary>
+    public float warningDistanceToConditionEndMeters;
   }
 }
