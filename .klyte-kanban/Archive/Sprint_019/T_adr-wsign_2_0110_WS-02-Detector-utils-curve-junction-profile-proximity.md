@@ -1,7 +1,8 @@
+**End time:** 2026-11-24 23:33 -0300
+**Start time:** 2026-11-24 23:31 -0300
 # [0110] WS-02-Detector-utils-curve-junction-profile-proximity
 
-**Developed by:** 
-
+**Developed by:** Composer 2.5 <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026101320_aggregate-owned-highway-markers/24-warning-sign-sprint-roadmap.md WS-02; 17-detection-curve-geometry.md; 18-detection-intersection-topology.md; 19-detection-profile-elevation.md; 20-detection-proximity-crossnet.md; 23-warning-sign-verified-backend-apis.md
@@ -29,15 +30,15 @@ Sprint B (doc 24): large spike before AdrAggregateMarkerWarningSignGenerator. No
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] AdrTrafficSignCurveUtil (doc 17): A-1a/b … A-5a/b; span merge; EdgeCurve anchors
-- [ ] AdrTrafficSignNodeUtil (doc 18): A-6, A-7a/b, A-8, A-9, A-12, A-13a/b; roads-only + two-way gates
-- [ ] AdrTrafficSignProfileUtil (doc 19): A-20a/b, A-21a–c, A-22, A-25, A-42a/b/c (A-21d/e optional defer)
-- [ ] AdrTrafficSignProximityUtil (doc 20): A-32b, A-33a/b, A-14, A-16, A-39, A-40; scan window + vehicle-type gates
-- [ ] Shared candidate shape: (signCode, anchor, conditionChainMeter, conditionEndChainMeter, travel context) per oriented member walk
-- [ ] Backend constants wired from doc 23 (speed m/s, Gate, Crosswalk, lane/track flags) where spec cites them
-- [ ] Util smoke via unit tests and/or dev-only logging; world entities optional
-- [ ] kcs2m_build_verify succeeds after changes
-- [ ] Do not change mileage or road-entrance algorithms
+- [x] AdrTrafficSignCurveUtil (doc 17): A-1a/b … A-5a/b; span merge; EdgeCurve anchors
+- [x] AdrTrafficSignNodeUtil (doc 18): A-6, A-7a/b, A-8, A-9, A-12, A-13a/b; roads-only + two-way gates
+- [x] AdrTrafficSignProfileUtil (doc 19): A-20a/b, A-21a–c, A-22, A-25, A-42a/b/c (A-21d/e optional defer)
+- [x] AdrTrafficSignProximityUtil (doc 20): A-32b, A-33a/b, A-14, A-16, A-39, A-40; scan window + vehicle-type gates
+- [x] Shared candidate shape: (signCode, anchor, conditionChainMeter, conditionEndChainMeter, travel context) per oriented member walk
+- [x] Backend constants wired from doc 23 (speed m/s, Gate, Crosswalk, lane/track flags) where spec cites them
+- [x] Util smoke via unit tests and/or dev-only logging; world entities optional
+- [x] kcs2m_build_verify succeeds after changes
+- [x] Do not change mileage or road-entrance algorithms
 
 ---
 
@@ -50,6 +51,7 @@ Sprint B (doc 24): large spike before AdrAggregateMarkerWarningSignGenerator. No
 5. Proximity util: LC/tram/signals/school/crosswalk scan window per doc 20
 6. Keep utils stateless; caller supplies oriented chain walk context
 7. Coordinate enum codes only with CtbWarningSignCode from WS-01
+8. BelzontAdr/Utils/TrafficSignDetection/: walk context, raw candidate contract, Curve/Node/Profile/Proximity utils + AdrTrafficSignDetectorUtil facade; kcs2m_build_verify green
 
 ---
 
