@@ -6,7 +6,7 @@
 
 Evolve city-wide **kind settings** and per-highway **model selection** so each `AdrAggregateMarkerKind` can maintain **1–20 named presets** (stable `Hash128` + display name + existing `KindDefaults` payload). Highways link to a preset by **id**, not array index. Regional **Marking styles** uses **foldable sections per kind**; highway SIP shows **model dropdown rows only when that kind is enabled**.
 
-This catalog is for a **future** coding sprint (MM-01…MM-08). Create Kanban board tasks via MCP **only when explicitly requested**.
+**Delivery status:** **Shipped** in product (2026-11). MM-01…MM-08 map to `AggregateMarkerModelPreset`, `AdrAggregateMarkerKindSettingsSystem` **serialize v3**, `ADRNameAggregateMarkerRules` **v2** (`mileageModelId` / `roadEntranceModelId`), regional `AggregateMarkerKindCatalogCmp`, highway model dropdowns in `HighwayAggregateSettings.tsx`. Kanban history optional — board tasks only when explicitly requested.
 
 ## Prerequisites
 
@@ -169,19 +169,18 @@ Prefix stays `aggregateMarkerKind.` unless renamed at implement.
 | `pasteKindDefaultsFromClipboard(kind, id)` | Apply clipboard to preset |
 | `getClipboardHasPayload()` | UI enable paste |
 
-Deprecate / bridge: `getMileageDefaults`, `getRoadEntrancePreset(slotIndex)`, etc., until frontend migrated (or implement as “first preset” shims during transition — prefer clean break in MM-05).
+Legacy binders (`getMileageDefaults`, `getRoadEntrancePreset(slotIndex)`, …) removed; frontend uses `listPresets` / per-id binders.
 
 ---
 
-## Recommended epic / sprint
+## Epic / sprint (historical)
 
 | Field | Value |
 |-------|--------|
 | Epic label | **ADR marker named presets** |
 | Epic slug | `adr-mdl-preset` (≤15 chars) |
-| Sprint plan | **Single sprint** — MM-01…MM-08 |
-| Effort band | One sprint; **MM-05** (regional UI) is the L spike |
-| Board IDs | **Unassigned** until user requests Kanban create |
+| Status | **Delivered** |
+| Effort band | Single sprint; **MM-05** was the L spike |
 
 ---
 
@@ -264,20 +263,20 @@ Primary paths:
 
 ## Acceptance checklist
 
-- [ ] New city: **1** Mileage + **1** RoadEntrance preset; both MotorwaySign01 Placeholder, **-90° Y**
-- [ ] Factory preset names use **per-kind i18n** until player renames
-- [ ] Each kind supports **1–20** presets; add uses factory seed; remove blocked at 1
-- [ ] Preset **names** ≤30 chars appear in highway model dropdowns
-- [ ] Highway **mileage model** row visible only when mileage enabled; **road entrance model** row only when road entrance enabled
-- [ ] Aggregate stores **Hash128** model ids; spawn uses correct preset per kind
-- [ ] Invalid/deleted preset id **cleared**; kind can stay enabled but **no spawn** until valid pick
-- [ ] Delete preset clears referencing highway ids (on remove + validation)
-- [ ] Regional **foldable** sections per kind; default collapsed
-- [ ] **Copy/paste KindDefaults** works across presets and across kinds (backend clipboard)
-- [ ] v1 saves migrate: mileage payload preserved; road entrance up to 3 slots + slot index → id
-- [ ] Generators / slot geometry / suppression **unchanged** from [13](13-road-entrance-markers-design-and-roadmap.md)
-- [ ] i18n via `kcs2m_i18n_*` only
-- [ ] All MM-01…MM-08 in **same** sprint
+- [x] New city / factory add: `KindDefaults.CreateFactorySeed()` → MotorwaySign01 Placeholder, **-90° Y**
+- [x] Factory **display** name via i18n `aggregateMarkerSettings.factoryPresetDefault` (shared across kinds; per-kind factory keys remain **Later**)
+- [x] Each kind supports **1–20** presets; add/remove/rename; `MaxPresetsPerKind = 20`
+- [x] Preset **names** ≤30 chars in highway dropdowns
+- [x] Highway **mileage model** row only when mileage enabled; reassurance model when `showReassuranceSignModel`
+- [x] Aggregate **Hash128** ids; `GetDefaultsForAggregateSpawn` + `IsGenerationAllowedForKind`
+- [x] Invalid/deleted preset id **cleared**; silent no spawn while kind enabled
+- [x] Remove preset clears referencing highway ids
+- [x] Regional **foldable** kind sections (`catalogFoldExpanded` session cache)
+- [x] **Copy/paste KindDefaults** (backend clipboard)
+- [x] v1→v3 migration: mileage + road entrance presets + slot → `roadEntranceModelId`
+- [x] Mileage / road-entrance generator geometry unchanged
+- [x] i18n for catalog chrome + factory default string
+- [x] MM-01…MM-08 delivered in product
 
 ## Resolved decisions (2026-11-24)
 
@@ -294,3 +293,19 @@ Primary paths:
 - Duplicate preset as explicit action (optional; paste covers most flows)
 - Preset reorder / drag (catalog order = list order only)
 - Import/export preset packs between cities
+
+---
+
+## WarningSign kind exception ([15](15-warning-sign-detection-overview.md))
+
+**MM prerequisite satisfied.** When **`AdrAggregateMarkerKind.WarningSign`** is implemented (WS epic):
+
+| Doc 14 rule | WarningSign override |
+|-------------|----------------------|
+| Max **20** presets / kind | Max **`3 × N`** where `N` = shipped `CtbWarningSignCode` rows in [16](16-ctb-warning-sign-registry.md) |
+| Free `displayName` (≤30) | **`[enum int]`** prefix — e.g. `[10]` — **not** CTB strings in the saved name |
+| SIP / regional list labels | Raw name | **Formatted** via `TrafficSignReferenceSystem` (CTB / MUTCD / Vienna / future) + optional suffix ([16](16-ctb-warning-sign-registry.md)) |
+| One `Hash128` per kind on highway rules | **Per-code map** `CtbWarningSignCode` → preset id or disabled ([15](15-warning-sign-detection-overview.md)) |
+| Regional add/remove only | **+ Setup with first**, **Remove all**, **Advanced** per-code modal + **reference system** setting |
+
+Mileage and RoadEntrance **unchanged**. WS-01 depends on MM catalog infrastructure.

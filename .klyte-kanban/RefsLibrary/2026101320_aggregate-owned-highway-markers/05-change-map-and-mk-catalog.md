@@ -1,8 +1,8 @@
-# Change map and MK catalog (future coding sprint)
+# Change map and product catalog
 
 *Pack: [00-README](00-README.md) · Design: [02](02-ownership-and-nonselect.md)–[04](04-coexistence-and-we.md) · Research: [07](07-lane-pose-and-width-apis.md)–[10](10-we-facing-and-density.md) · Status: [06](06-pending-research.md)*
 
-**This document is the file-level change map + short catalog.** Detailed single-sprint task briefs: **[11-mileage-markers-sprint-roadmap.md](11-mileage-markers-sprint-roadmap.md)** (MK-*), **[14-named-model-presets-up-to-20.md](14-named-model-presets-up-to-20.md)** (MM-*). Do not implement until a coding sprint is explicitly started. Critical PR research is **closed**; spike only residual DefaultTool smoke / live prefab sampling during MK-03–MK-05 if needed. Kanban board tasks: **only when the user asks** via MCP.
+**File-level change map + task catalogs.** **MK** / **EN** / **MM** = **delivered** in repo. **WS** = planned ([15](15-warning-sign-detection-overview.md)). Briefs: [11](11-mileage-markers-sprint-roadmap.md) (MK-*), [14](14-named-model-presets-up-to-20.md) (MM-*), [15](15-warning-sign-detection-overview.md) (WS-*). Kanban: **only when the user asks** via MCP.
 
 ## Prerequisites
 
@@ -62,7 +62,7 @@ Paths relative to repo root. Names may shift slightly at implement time; intent 
 | Edge `SubObject` as SoT | Do not own ADR markers there |
 | `AdrHighwayRoutesSystem` | Do not overload for kind-settings host |
 
-### F. Named presets (MM-* — [14](14-named-model-presets-up-to-20.md))
+### F. Named presets (MM-* — [14](14-named-model-presets-up-to-20.md)) — **Delivered**
 
 | Path | Change |
 |------|--------|
@@ -75,6 +75,26 @@ Paths relative to repo root. Names may shift slightly at implement time; intent 
 | `_Frontends/.../HighwayAggregateSettings.tsx` | Conditional model rows; string id dropdowns |
 | `_Frontends/.../adr/index.ts` | Binder typings |
 | i18n | Factory preset names per kind, copy/paste, section chrome |
+
+### G. Warning signs (WS-* — [15](15-warning-sign-detection-overview.md)) — **Planned (next epic)**
+
+| Path | Change |
+|------|--------|
+| `BelzontAdr/Components/AdrAggregateMarkerKind.cs` | `WarningSign` enum value |
+| `BelzontAdr/Components/ADRTrafficSignMarkerData.cs` (new) | `TrafficSignGroup`, `CtbWarningSignCode`, distance to condition **start/end**, anchor |
+| `BelzontAdr/Components/ADRNameAggregateMarkerRules.cs` | Serializable **per-CTB** preset map; version bump |
+| `BelzontAdr/Components/ADRNameAggregateMarker.cs` | `AdrAggregateMarkerSlot` v2 + `signCode` + `conditionEndChainMeter` |
+| `BelzontAdr/Utils/AdrTrafficSignCurveUtil.cs` (new) | [17](17-detection-curve-geometry.md) |
+| `BelzontAdr/Utils/AdrTrafficSignNodeUtil.cs` (new) | [18](18-detection-intersection-topology.md) |
+| `BelzontAdr/Utils/AdrTrafficSignProfileUtil.cs` (new) | [19](19-detection-profile-elevation.md) |
+| `BelzontAdr/Utils/AdrTrafficSignProximityUtil.cs` (new) | [20](20-detection-proximity-crossnet.md) |
+| `BelzontAdr/Systems/AggregateMarkers/AdrAggregateMarkerWarningSignGenerator.cs` (new) | CollectDesiredSlots + chain post-process |
+| `BelzontAdr/Systems/AdrAggregateMarkerReconcileSystem.cs` | Register generator; stamp `ADRTrafficSignMarkerData`; preset by CTB map |
+| `BelzontAdr/Systems/AdrAggregateMarkerKindSettingsSystem.cs` | WarningSign catalog cap **3×N**; validate `^\[\d+\]` name prefix → `CtbWarningSignCode`; `TrafficSignReferenceSystem` for formatted labels |
+| `BelzontAdr/WriteEverywhere/AdrTrafficSignMarkerWEFn.cs` (new) | [21](21-warning-sign-we-integration.md) |
+| `_Frontends/.../aggregateMarkers/*` | Warning section: Setup with first, Remove all, Advanced modal, reference system (CTB/MUTCD/…) |
+| `_Frontends/.../HighwayAggregateSettings.tsx` | Per-highway CTB bindings (advanced) |
+| i18n | CTB glossary + Warning UI chrome |
 
 ## Task catalog
 

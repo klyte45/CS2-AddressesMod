@@ -6,13 +6,15 @@ These are **product / epic** non-goals for the future mileage-markers coding wav
 
 ---
 
-## 1. Generators beyond Mileage + RoadEntrance
+## 1. Generators beyond Mileage + RoadEntrance + WarningSign
 
-**Out:** Exit **numbers** / full ramp signage, rail auto-signaling, shields-as-generators, and other `AdrAggregateMarkerKind` values beyond **Mileage** and **RoadEntrance** ([13](13-road-entrance-markers-design-and-roadmap.md)).
+**Out:** Exit **numbers** / full ramp signage, rail **signal** automation (distinct from **warning** signs at crossings), shields-as-generators, city-wide sign scan **without** aggregate host, and other kinds not in the marker pack roadmaps.
 
-**Why:** Mileage + road entrance prove ownership + reconcile on multiple generators without redesigning buffers.
+**Why:** Mileage + road entrance proved ownership + reconcile; **WarningSign** extends the same stack per [15](15-warning-sign-detection-overview.md) without redesigning buffers.
 
-**In:** Register mileage + road entrance generators; document further reserved kind values for registry hooks.
+**In (documented):** **Mileage**, **RoadEntrance** ([13](13-road-entrance-markers-design-and-roadmap.md)), **`WarningSign`** ([15](15-warning-sign-detection-overview.md)–[22](22-warning-sign-research-index.md)). Further `AdrAggregateMarkerKind` values remain reserved for registry hooks only.
+
+**Still out for WarningSign epic:** legal CTB compliance claims, third-party WE asset pack specs, non-highway aggregates, per-instance sign hide/picker.
 
 ---
 

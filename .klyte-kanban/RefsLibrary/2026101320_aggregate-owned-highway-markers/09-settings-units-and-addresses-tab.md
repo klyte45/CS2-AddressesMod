@@ -53,10 +53,10 @@ Frontend (`HighwayAggregateSettings.tsx`): `loc.unitSettings.unitSystem` (Metric
 | Binder | `aggregateMarkerKind.*` on `AdrAggregateMarkerKindSettingsSystem` |
 | Do not extend | `AdrHighwayRoutesSystem` for kind presets |
 
-**Planned ([14](14-named-model-presets-up-to-20.md)):** foldable **section per kind**; list up to 20 presets; copy/paste `KindDefaults` via backend clipboard.
+**Shipped ([14](14-named-model-presets-up-to-20.md)):** foldable **section per kind** (`AggregateMarkerKindCatalogCmp`); list up to 20 presets; copy/paste `KindDefaults` via backend clipboard.
 
-Highway per-kind model pick: [`HighwayAggregateSettings.tsx`](../../../_Frontends/UI/k45_adr_vuio/src/components/HighwayAggregateSettings.tsx) — doc 14 splits enable vs model row and uses preset **names** in dropdowns.
+Highway per-kind model pick: [`HighwayAggregateSettings.tsx`](../../../_Frontends/UI/k45_adr_vuio/src/components/HighwayAggregateSettings.tsx) — enable vs model rows; preset **names** in dropdowns; `mileageModelId` / `roadEntranceModelId`.
 
 ## Status
 
-**PR-04 / PR-07 / PR-09 closed** for MK-01 / MK-07 design. **MM-* preset catalog:** see [14](14-named-model-presets-up-to-20.md).
+**PR-04 / PR-07 / PR-09 closed** for MK-01 / MK-07 design. **MM-* preset catalog: delivered** — [14](14-named-model-presets-up-to-20.md). **WS** regional WarningSign UI: [15](15-warning-sign-detection-overview.md) (not shipped).
