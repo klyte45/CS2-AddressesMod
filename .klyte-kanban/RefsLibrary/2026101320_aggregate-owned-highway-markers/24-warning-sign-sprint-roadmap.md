@@ -41,7 +41,7 @@ Do **not** change mileage or road-entrance algorithms ([11](11-mileage-markers-s
 | Epic slug | `adr-wsign` (≤15 chars) |
 | Sprint plan | **Multi-sprint** — WS-01…WS-07 (not one sprint; WS-02 + WS-03 are **L** spikes) |
 | Effort band | ~**3–4** coding sprints at MK/EN velocity (see grouping below) |
-| Board IDs | **Unassigned** until user requests Kanban create |
+| Board IDs | **0108**–**0113** archived (Sprints A–C); **0114** (WS-04), **0115** (WS-06), **0116** (WS-07) backlog **N**, epic `adr-wsign` — Sprint D not started |
 | Research | PR-WS **closed** — no research sprint gate |
 
 ### Suggested sprint grouping (planning only)

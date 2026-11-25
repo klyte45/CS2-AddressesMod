@@ -1,4 +1,4 @@
-<!-- kk-workspace-version: 1.5.11 -->
+<!-- kk-workspace-version: 1.5.5 -->
 # Task project workspace  - Klyte Kanban CLI format
 
 This folder is used to organize all actionable improvement tasks to be done on the project.
@@ -72,7 +72,7 @@ Sprint and off-sprint edits use git branches under the repository that contains 
 
 | Concept | Detail |
 |---------|--------|
-| Main branch | Merge target for close and transactions. Resolved as: workspace `settingOverrides.json` `mainBranch` (highest) → `KK_MAIN_BRANCH` env → default `main` |
+| Main branch | Workspace `settingOverrides.json` `mainBranch` (highest) → `KK_MAIN_BRANCH` env → `main` — merge target for close and transactions |
 | Sprint branch | `feature/sprint-NNN-slug` — created by `kk sprint init` (must start from main) |
 | Mid-sprint writes | `add-task` / `verify` require the sprint branch. Task / backlog / epic mutators require the sprint branch **or** `kanban-transaction` (not during an open review). Command `--force` never bypasses branch rules — only global `--bypass-branch-control` does |
 | Off-sprint writes | With no active sprint, mutators require `kanban-transaction` (`transaction-start` first). `--force` still does not waive this |
@@ -228,5 +228,5 @@ Run `kk schema task` to see the full JSON schema.
 
 ## Mutable data
 
-- Last task ID: 0113
+- Last task ID: 0116
 - Last sprint number: 020
