@@ -8,7 +8,7 @@ Ship **procedural CTB Série A warning-sign placement** on **ADR name-aggregates
 
 ADR acts as a **traffic rule scanner**; BelzontWE in-repo formulae expose metadata ([21](21-warning-sign-we-integration.md)). **Third-party WE asset packs are out of scope** for this pack (optional consumer note only).
 
-**WS product coding:** **not started.** This catalog is the implement spec for WS-01…WS-07. **MM is shipped** — see [14](14-named-model-presets-up-to-20.md). Create Kanban board tasks via MCP **only when explicitly requested**.
+**WS product coding:** **not started.** This catalog is the implement spec for WS-01…WS-07; sprint breakdown in [24](24-warning-sign-sprint-roadmap.md). **MM is shipped** — see [14](14-named-model-presets-up-to-20.md). Create Kanban board tasks via MCP **only when explicitly requested**.
 
 ## Prerequisites
 
@@ -114,6 +114,7 @@ Membership / maintenance, highway data, **CTB map** or catalog changes, member `
 
 | Topic          | Mileage / RoadEntrance (doc 14) | **WarningSign**                                                                                                                                              |
 | -------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| New-city factory preset | **1** per kind (`EnsureCatalog` → placeholder mesh) | **None** — catalog starts **empty**; no `CreateFactoryPreset` on bootstrap ([14](14-named-model-presets-up-to-20.md) exception) |
 | Max presets    | 20                              | `3 × N` (`N` = count of `CtbWarningSignCode` values shipped)                                                                                                 |
 | Naming         | Free (≤30 chars)                | `[signCode int]` prefix — e.g. `[10]`, `[30]`; optional suffix after `]`                                                                                     |
 | Display labels | Raw `displayName` in dropdowns  | **Formatted** label: reference code for parsed int + suffix ([16](16-ctb-warning-sign-registry.md) **reference display**)                                    |
@@ -154,10 +155,13 @@ Spawn: for each desired slot, `signCode` → lookup binding → `GetDefaultsForA
 | 21 | [WE / ADRTrafficSignMarkerData](21-warning-sign-we-integration.md) |
 | 22 | [PR-WS research index](22-warning-sign-research-index.md) |
 | 23 | [Verified backend APIs](23-warning-sign-verified-backend-apis.md) (PR-WS **closed**) |
+| 24 | [Multi-sprint roadmap & Kanban catalog](24-warning-sign-sprint-roadmap.md) |
 
 ---
 
 ## WS task catalog (future coding)
+
+*Detailed sprint grouping and superficial subtasks: [24](24-warning-sign-sprint-roadmap.md).*
 
 | Order | ID | Title | Size | Depends | Outcome |
 |-------|-----|-------|------|---------|---------|
@@ -201,6 +205,7 @@ Epic slug suggestion: `adr-wsign` (≤15). **Multi-sprint** WS epic; **MM delive
 | Spacing   | Redistribute; min 100 m from chain start; no spacing discard                                      |
 | Enable    | CTB map only                                                                                      |
 | Presets   | 3× **N**; stored `[enum int]`; UI reference CTB/MUTCD/Vienna; **MM shipped**                        |
+| Factory catalog | **No** auto preset on new city (`EnsureCatalog` empty); player **Add** only; **Add** may use `CreateFactorySeed()` mesh ([14](14-named-model-presets-up-to-20.md)) |
 | CTB enum  | **Official plate id** — letters only when CTB defines a/b ([16](16-ctb-warning-sign-registry.md)) |
 
 ## Later (not this epic)

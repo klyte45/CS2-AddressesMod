@@ -1,6 +1,6 @@
 # CTB Série A warning sign registry — codes, spacing, advisory
 
-*Pack: [15](15-warning-sign-detection-overview.md) · Detectors: [17](17-detection-curve-geometry.md)–[20](20-detection-proximity-crossnet.md) · WE: [21*](21-warning-sign-we-integration.md)
+*Pack: [15](15-warning-sign-detection-overview.md) · Detectors: [17](17-detection-curve-geometry.md)–[20](20-detection-proximity-crossnet.md) · WE: [21](21-warning-sign-we-integration.md) · Sprint catalog: [24](24-warning-sign-sprint-roadmap.md)*
 
 ## Goal
 

@@ -302,10 +302,14 @@ Primary paths:
 
 | Doc 14 rule | WarningSign override |
 |-------------|----------------------|
+| **New city / `SetDefaults`:** **1** factory preset / kind (`EnsureCatalog` → `CreateFactoryPreset`, MotorwaySign01 Placeholder) | **No** factory seed — **empty** catalog at new city; **no** auto row on `EnsureCatalog(WarningSign)` ([15](15-warning-sign-detection-overview.md)) |
+| **Rules fallback** `TryGetFirstPresetId` when highway model id is default | **Do not apply** — per-code `warningSignBindings` stay **disabled** until player **Setup with first** / **Advanced**; generation iff **any** bound preset |
 | Max **20** presets / kind | Max **`3 × N`** where `N` = shipped `CtbWarningSignCode` rows in [16](16-ctb-warning-sign-registry.md) |
 | Free `displayName` (≤30) | **`[enum int]`** prefix — e.g. `[10]` — **not** CTB strings in the saved name |
 | SIP / regional list labels | Raw name | **Formatted** via `TrafficSignReferenceSystem` (CTB / MUTCD / Vienna / future) + optional suffix ([16](16-ctb-warning-sign-registry.md)) |
 | One `Hash128` per kind on highway rules | **Per-code map** `CtbWarningSignCode` → preset id or disabled ([15](15-warning-sign-detection-overview.md)) |
 | Regional add/remove only | **+ Setup with first**, **Remove all**, **Advanced** per-code modal + **reference system** setting |
 
-Mileage and RoadEntrance **unchanged**. WS-01 depends on MM catalog infrastructure.
+**Factory on user Add:** when the player adds a WarningSign catalog row, **`KindDefaults.CreateFactorySeed()`** (mesh / rotation) may still apply — same as other kinds. Only **automatic** factory preset creation at city bootstrap is **off**.
+
+Mileage and RoadEntrance **unchanged**. WS-01 depends on MM catalog infrastructure; **`EnsureCatalog`** must **not** call `CreateFactoryPreset` for `WarningSign` on empty list.

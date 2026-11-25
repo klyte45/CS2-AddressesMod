@@ -13,7 +13,7 @@ This folder is **design + research documentation**. Repo product code for MK / E
 | MK mileage | [11](11-mileage-markers-sprint-roadmap.md) | **Shipped** |
 | EN road entrance | [13](13-road-entrance-markers-design-and-roadmap.md) | **Shipped** |
 | MM named presets | [14](14-named-model-presets-up-to-20.md) | **Shipped** (`AdrAggregateMarkerKindSettingsSystem` v3, `AggregateMarkerModelPreset`, rules `mileageModelId` / `roadEntranceModelId`) |
-| WS warning signs | [15](15-warning-sign-detection-overview.md)–[23](23-warning-sign-verified-backend-apis.md) | **Not shipped** — **PR-WS closed**; **MM** satisfied |
+| WS warning signs | [15](15-warning-sign-detection-overview.md)–[24](24-warning-sign-sprint-roadmap.md) | **Not shipped** — **PR-WS closed**; **MM** satisfied; [24](24-warning-sign-sprint-roadmap.md) sprint catalog |
 
 ## Scope
 
@@ -76,6 +76,7 @@ Original draft preferred decisions over exhaustive Game.dll investigation and fl
 21. [21-warning-sign-we-integration.md](21-warning-sign-we-integration.md) — `ADRTrafficSignMarkerData` + in-repo WE
 22. [22-warning-sign-research-index.md](22-warning-sign-research-index.md) — PR-WS-* index
 23. [23-warning-sign-verified-backend-apis.md](23-warning-sign-verified-backend-apis.md) — PR-WS **closed** (kcs2m)
+24. [24-warning-sign-sprint-roadmap.md](24-warning-sign-sprint-roadmap.md) — **multi-sprint** WS-01…WS-07 Kanban catalog
 
 ## Success criteria (this pack)
 
