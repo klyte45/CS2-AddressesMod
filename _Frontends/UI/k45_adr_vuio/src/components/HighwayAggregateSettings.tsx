@@ -13,6 +13,7 @@ import { FocusDisabled } from "cs2/input";
 import { ObjectTyped } from "object-typed";
 import { CSSProperties, useEffect, useState } from "react";
 import { translate } from "utility/translate";
+import { WarningSignAdvancedModal } from "settings/tabs/aggregateMarkers/WarningSignAdvancedModal";
 
 /** Matches ADRNameAggregateHighwayData.RouteDirection ordinals. */
 export enum AdrHighwayRouteDirection {
@@ -32,6 +33,10 @@ export enum AdrHighwayRouteDirection {
 /** Same boolean affordance as AddressesToolOptions road-marker double-pole toggle. */
 const i_ToggleOn = "coui://uil/Standard/Checkmark.svg";
 const i_ToggleOff = "coui://uil/Standard/XClose.svg";
+
+const i_WarningSignSetupFirst = "coui://uil/Standard/AutomaticFill.svg";
+const i_WarningSignRemoveAll = "coui://uil/Standard/Trash.svg";
+const i_WarningSignAdvanced = "coui://uil/Standard/ListView.svg";
 
 /** Matches cs2/l10n UnitSystem.Freedom (Metric = 0). */
 const UNIT_SYSTEM_FREEDOM = 1;
@@ -394,8 +399,112 @@ function useHighwayAggregateUi(
     };
 }
 
-/** SIP: InfoRow + Checkbox / FloatInputStandalone — matches RoadMarkSettings. */
-const HighwayAggregateSettingsSip = ({ ui }: { ui: HighwayUiState }) => {
+const WarningSignBindingToolButtons = ({
+    host,
+    busy,
+    onChanged,
+    onAdvanced,
+}: {
+    host: Entity;
+    busy: boolean;
+    onChanged: () => Promise<any>;
+    onAdvanced: () => void;
+}) => {
+    const VR = VanillaComponentResolver.instance;
+    if (!VR) {
+        return <></>;
+    }
+    const run = async (action: () => Promise<unknown>) => {
+        if (busy) {
+            return;
+        }
+        await action();
+        await onChanged();
+    };
+    const tSetup = translate("warningSign.setupWithFirst");
+    const tRemove = translate("warningSign.removeAll");
+    const tAdvanced = translate("warningSign.advanced");
+    return (
+        <FocusDisabled>
+            <VR.ToolButton
+                disabled={busy}
+                onSelect={() => {
+                    void run(() => SelectInfoPanelService.setupWarningSignsWithFirst(host));
+                }}
+                src={i_WarningSignSetupFirst}
+                focusKey={VR.FOCUS_DISABLED}
+                className={VR.toolButtonTheme.button}
+                tooltip={tSetup}
+            />
+            <VR.ToolButton
+                disabled={busy}
+                onSelect={() => {
+                    void run(() => SelectInfoPanelService.removeAllWarningSignBindings(host));
+                }}
+                src={i_WarningSignRemoveAll}
+                focusKey={VR.FOCUS_DISABLED}
+                className={VR.toolButtonTheme.button}
+                tooltip={tRemove}
+            />
+            <VR.ToolButton
+                disabled={busy}
+                onSelect={onAdvanced}
+                src={i_WarningSignAdvanced}
+                focusKey={VR.FOCUS_DISABLED}
+                className={VR.toolButtonTheme.button}
+                tooltip={tAdvanced}
+            />
+        </FocusDisabled>
+    );
+};
+
+/** Warning-sign bindings — ToolButton + tooltip (SIP InfoRow or tool Section). */
+const HighwayWarningSignSection = ({
+    host,
+    busy,
+    onChanged,
+    layout,
+}: {
+    host: Entity;
+    busy: boolean;
+    onChanged: () => Promise<any>;
+    layout: Surface;
+}) => {
+    const VR = VanillaComponentResolver.instance;
+    const [advancedOpen, setAdvancedOpen] = useState(false);
+    if (!VR) {
+        return <></>;
+    }
+    const buttons = (
+        <WarningSignBindingToolButtons
+            host={host}
+            busy={busy}
+            onChanged={onChanged}
+            onAdvanced={() => setAdvancedOpen(true)}
+        />
+    );
+    return (
+        <>
+            {layout === "sip" ? (
+                <VR.InfoRow
+                    disableFocus={true}
+                    left={<>{translate("HighwayAggregateSettings.WarningSignBindings")}</>}
+                    right={buttons}
+                />
+            ) : (
+                buttons
+            )}
+            <WarningSignAdvancedModal
+                host={host}
+                open={advancedOpen}
+                onClose={() => setAdvancedOpen(false)}
+                onChanged={onChanged}
+            />
+        </>
+    );
+};
+
+const HighwayAggregateSettingsSip = ({ ui, onChanged }: { ui: HighwayUiState; onChanged: () => Promise<any> }) => {
     const VR = VanillaComponentResolver.instance;
     const VW = VanillaWidgets.instance;
     const StringDD = VW.DropdownField<string>();
@@ -514,6 +623,7 @@ const HighwayAggregateSettingsSip = ({ ui }: { ui: HighwayUiState }) => {
                             }
                         /> 
                     )}
+                    <HighwayWarningSignSection host={ui.host} busy={ui.busy} onChanged={onChanged} layout="sip" />
                 </FocusDisabled>
             )}
         </>
@@ -521,7 +631,7 @@ const HighwayAggregateSettingsSip = ({ ui }: { ui: HighwayUiState }) => {
 };
 
 /** Tool: Section + ToolButton / FloatInputField — matches AddressesToolOptions road-marker tool. */
-const HighwayAggregateSettingsTool = ({ ui }: { ui: HighwayUiState }) => {
+const HighwayAggregateSettingsTool = ({ ui, onChanged }: { ui: HighwayUiState; onChanged: () => Promise<any> }) => {
     const VR = VanillaComponentResolver.instance;
     const VW = VanillaWidgets.instance;
     const loc = VanillaFnResolver.instance.localization.useCachedLocalization();
@@ -637,6 +747,9 @@ const HighwayAggregateSettingsTool = ({ ui }: { ui: HighwayUiState }) => {
                             </FocusDisabled>
                         </VR.Section>
                     )}
+                    <VR.Section title={translate("HighwayAggregateSettings.WarningSignBindings")}>
+                        <HighwayWarningSignSection host={ui.host} busy={ui.busy} onChanged={onChanged} layout="tool" />
+                    </VR.Section>
                 </>
             )}
         </>
@@ -651,6 +764,6 @@ export const HighwayAggregateSettings = ({ response, onChanged, hostEntity, surf
     const ui = useHighwayAggregateUi(response, onChanged, hostEntity);
     if (!VanillaComponentResolver.instance || !ui) return <></>;
     return surface === "tool"
-        ? <HighwayAggregateSettingsTool ui={ui} />
-        : <HighwayAggregateSettingsSip ui={ui} />;
+        ? <HighwayAggregateSettingsTool ui={ui} onChanged={onChanged} />
+        : <HighwayAggregateSettingsSip ui={ui} onChanged={onChanged} />;
 };

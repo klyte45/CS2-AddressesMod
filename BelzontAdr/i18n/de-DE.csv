@@ -433,3 +433,85 @@ K45::ADR.vuio[aggregateMarkerSettings.removePresetConfirmBody]	Voreingestellt {n
 K45::ADR.vuio[aggregateMarkerSettings.removePresetConfirmYes]	Entfernen
 K45::ADR.vuio[aggregateMarkerSettings.removePresetConfirmNo]	Abbrechen
 K45::ADR.vuio[aggregateMarkerSettings.factoryPresetDefault]	Standard-Marker
+K45::ADR.vuio[aggregateMarkerSettings.warningSignKindSection]	Warnschilder (Voreinstellungen)
+K45::ADR.vuio[warningSign.referenceSystemLabel]	Referenzbezeichnungen
+K45::ADR.vuio[warningSign.referenceSystem.mutcd]	MUTCD
+K45::ADR.vuio[warningSign.referenceSystem.vienna]	Wien
+K45::ADR.vuio[warningSign.setupWithFirst]	Mit dem ersten einrichten
+K45::ADR.vuio[warningSign.removeAll]	Alle Bindungen entfernen
+K45::ADR.vuio[warningSign.advanced]	Erweitert…
+K45::ADR.vuio[warningSign.advancedTitleRegional]	Warnschilder – alle Autobahnen
+K45::ADR.vuio[warningSign.advancedTitleHighway]	Warnzeichenbindungen
+K45::ADR.vuio[warningSign.advancedClose]	Schließen
+K45::ADR.vuio[warningSign.advancedRegionalHint]	Per-Code-Voreinstellungen werden für jeden Autobahn-Aggregat bearbeitet. Verwenden Sie die oberen Schaltflächen, um Bindungen auf allen Autobahnen anzuwenden oder zu löschen.
+K45::ADR.vuio[warningSign.bindingDisabled]	Deaktiviert
+K45::ADR.vuio[HighwayAggregateSettings.WarningSignBindings]	Warnschilder
+K45::ADR.vuio[HighwayAggregateSettings.WarningSignAdvanced]	Konfigurieren…
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExport]	Voreinstellungen auf die Festplatte exportieren
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImport]	Voreistellungen von der Festplatte importieren
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportTitle]	Markierungsstil-Voreinstellungen exportieren
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportPrompt]	Geben Sie einen Dateinamen (ohne Erweiterung) ein.
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportConfirm]	Exportieren
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportSuccessTitle]	Vorexportierte Voreinstellungen
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportSuccessBody]	Gespeichert unter:
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsOpenFolder]	Ordner öffnen
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportFailed]	Export fehlgeschlagen.
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportTitle]	Markierungsstil-Voreinstellungen importieren
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportPrompt]	Wählen Sie eine .adrhwpresets.xml-Datei.
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportModeTitle]	Importmodus
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportModeBody]	Ersetzt ersetzt jeden Katalog in der Datei. Fügt neue Presets hinzu, ohne die bestehenden zu entfernen.
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportReplace]	Ersetzen
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportAdd]	Hinzufügen
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportSuccessTitle]	Voreinstellungen importiert
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportSuccessBody]	Die Kataloge wurden aktualisiert. Die Preset-IDs haben sich geändert – überprüfen Sie die Auswahl von Autobahnmeilen, Eingängen und Warnschildern in den betroffenen Aggregaten.
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportErrorTitle]	Import fehlgeschlagen
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportFailed]	Import fehlgeschlagen.
+K45::ADR.vuio[warningSign.presetPlate]	Warnschild
+K45::ADR.vuio[warningSign.referenceSystem.mbst]	MBST-Kennzeichen
+K45::ADR.vuio[glossary.mbstWarning.A1a_CurvaAcentuadaEsquerda]	Scharfe Kurve nach links
+K45::ADR.vuio[glossary.mbstWarning.A1b_CurvaAcentuadaDireita]	Scharfe Kurve nach rechts
+K45::ADR.vuio[glossary.mbstWarning.A2a_CurvaEsquerda]	Linksböge
+K45::ADR.vuio[glossary.mbstWarning.A2b_CurvaDireita]	Kurve nach rechts
+K45::ADR.vuio[glossary.mbstWarning.A3a_PistaSinuosaEsquerda]	Kurvige Straße nach links
+K45::ADR.vuio[glossary.mbstWarning.A3b_PistaSinuosaDireita]	Kurvige Straße nach rechts
+K45::ADR.vuio[glossary.mbstWarning.A5a_SCurvaEsquerda]	S-Kurve nach links
+K45::ADR.vuio[glossary.mbstWarning.A5b_SCurvaDireita]	S-Kurve nach rechts
+K45::ADR.vuio[glossary.mbstWarning.A7a_ViaLateralEsquerda]	Seitenstraße links
+K45::ADR.vuio[glossary.mbstWarning.A7b_ViaLateralDireita]	Seitenstraße rechts
+K45::ADR.vuio[glossary.mbstWarning.A8_IntersecaoT]	T-Kreuzung
+K45::ADR.vuio[glossary.mbstWarning.A9_BifurcacaoY]	Y-Verzweigung
+K45::ADR.vuio[glossary.mbstWarning.A12_Rotatoria]	Kreisförmige Schnittmenge
+K45::ADR.vuio[glossary.mbstWarning.A13a_ConfluenciaEsquerda]	Von links zusammenführen
+K45::ADR.vuio[glossary.mbstWarning.A13b_ConfluenciaDireita]	Von rechts zusammenführen
+K45::ADR.vuio[glossary.mbstWarning.A14_Semaforo]	Ampel voraus
+K45::ADR.vuio[glossary.mbstWarning.A16_BondeVLT]	Straßenbahn oder Stadtbahn
+K45::ADR.vuio[glossary.mbstWarning.A20a_DecliveAcentuado]	Starker Rückgang
+K45::ADR.vuio[glossary.mbstWarning.A20b_AcliveAcentuado]	Steiler Aufstieg
+K45::ADR.vuio[glossary.mbstWarning.A21a_EstreitamentoCentro]	Fahrbahn verengt sich in der Mitte
+K45::ADR.vuio[glossary.mbstWarning.A21b_EstreitamentoEsquerda]	Fahrbahn verengt sich links
+K45::ADR.vuio[glossary.mbstWarning.A21c_EstreitamentoDireita]	Rechts verengt sich die Fahrbahn
+K45::ADR.vuio[glossary.mbstWarning.A21d_AlargamentoEsquerda]	Fahrstreifen wird links verbreitert
+K45::ADR.vuio[glossary.mbstWarning.A21e_AlargamentoDireita]	Fahrstreifen verbreitert sich rechts
+K45::ADR.vuio[glossary.mbstWarning.A22_Ponte]	Schmale Brücke
+K45::ADR.vuio[glossary.mbstWarning.A25_MaoDuplaAdiante]	Zweirichtungsverkehr voraus
+K45::ADR.vuio[glossary.mbstWarning.A32a_TransitoPedestres]	Fußgängerverkehr
+K45::ADR.vuio[glossary.mbstWarning.A32b_PassagemPedestres]	Markierte Fußgängerüberquerung
+K45::ADR.vuio[glossary.mbstWarning.A39_FerroviaSemBarreira]	Ungeschützter Bahnübergang
+K45::ADR.vuio[glossary.mbstWarning.A40_FerroviaComBarreira]	Geschützter Bahnübergang
+K45::ADR.vuio[glossary.mbstWarning.A42a_InicioPistaDupla]	Beginn der geteilten Autobahn
+K45::ADR.vuio[glossary.mbstWarning.A42b_FimPistaDupla]	Endeinte Autobahn
+K45::ADR.vuio[glossary.mbstWarning.A42c_PistaDividida]	Geteilte Fahrbahn
+K45::ADR.vuio[glossary.mbstWarning.A21f_AlargamentoCentro]	Fahrbahn verbreitert sich in der Mitte
+K45::ADR.vuio[glossary.mbstWarning.A4a_CurvaAcentuadaSEsquerda]	Scharfe Linkskurve
+K45::ADR.vuio[glossary.mbstWarning.A4b_CurvaAcentuadaSDireita]	Scharfe Rechts-S-Kurve
+K45::ADR.vuio[glossary.mbstWarning.A10a_EntroncamentoObliquoEsquerda]	Schräger Anschluss links
+K45::ADR.vuio[glossary.mbstWarning.A10b_EntroncamentoObliquoDireita]	Oblique Kreuzung rechts
+K45::ADR.vuio[glossary.mbstWarning.A11a_JuncoesSucessivasEsquerdaPrimeiro]	Staffelartige Kreuzungen, zuerst links
+K45::ADR.vuio[glossary.mbstWarning.A11b_JuncoesSucessivasDireitaPrimeiro]	Staffelartige Kreuzungen, zuerst rechts
+K45::ADR.vuio[glossary.mbstWarning.A15_ParadaObrigatoriaAdiante]	Stoppschild voraus
+K45::ADR.vuio[glossary.mbstWarning.A6a_CruzamentoVias]	Kreuzung
+K45::ADR.vuio[glossary.mbstWarning.A6b_CruzamentoComplexo]	Komplexer Kreuzungspunkt
+K45::ADR.vuio[glossary.mbstWarning.A11c_JuncoesSucessivasEsquerda]	Aufeinanderfolgende Kreuzungen, links
+K45::ADR.vuio[glossary.mbstWarning.A11d_JuncoesSucessivasDireita]	Aufeinanderfolgende Kreuzungen rechts
+K45::ADR.vuio[glossary.mbstWarning.A45_SemSaida]	Endecke vor Ihnen
+K45::ADR.vuio[glossary.mbstWarning.A42d_FimPistaDividida]	Endeinte der geteilten Fahrbahn

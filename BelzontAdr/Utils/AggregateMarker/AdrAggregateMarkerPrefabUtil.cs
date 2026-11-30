@@ -4,7 +4,7 @@ using Game.Prefabs;
 using System.Collections.Generic;
 using Unity.Entities;
 
-namespace BelzontAdr
+namespace BelzontAdr.Utils.AggregateMarker
 {
     /// <summary>
     /// Resolves runtime prefab entity / archetype for aggregate marker spawn

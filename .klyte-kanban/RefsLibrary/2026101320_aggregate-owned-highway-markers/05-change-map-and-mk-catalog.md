@@ -84,10 +84,10 @@ Paths relative to repo root. Names may shift slightly at implement time; intent 
 | `BelzontAdr/Components/ADRTrafficSignMarkerData.cs` (new) | `TrafficSignGroup`, `CtbWarningSignCode`, distance to condition **start/end**, anchor |
 | `BelzontAdr/Components/ADRNameAggregateMarkerRules.cs` | Serializable **per-CTB** preset map; version bump |
 | `BelzontAdr/Components/ADRNameAggregateMarker.cs` | `AdrAggregateMarkerSlot` v2 + `signCode` + `conditionEndChainMeter` |
-| `BelzontAdr/Utils/AdrTrafficSignCurveUtil.cs` (new) | [17](17-detection-curve-geometry.md) |
-| `BelzontAdr/Utils/AdrTrafficSignNodeUtil.cs` (new) | [18](18-detection-intersection-topology.md) |
-| `BelzontAdr/Utils/AdrTrafficSignProfileUtil.cs` (new) | [19](19-detection-profile-elevation.md) |
-| `BelzontAdr/Utils/AdrTrafficSignProximityUtil.cs` (new) | [20](20-detection-proximity-crossnet.md) |
+| `BelzontAdr/Utils/TrafficSignDetection/AdrTrafficSignCurveUtil.cs` | [17](17-detection-curve-geometry.md) |
+| `BelzontAdr/Utils/TrafficSignDetection/AdrTrafficSignDoc26Util.cs` | [26](26-a-6-a-15-raw-rules.md) (Cases 0–5; Case 2 `GetAngleToPoint`) |
+| `BelzontAdr/Utils/TrafficSignDetection/AdrTrafficSignChainGeometryUtil.cs` | Shared junction / Bezier azimuth helpers |
+| `BelzontAdr/Utils/TrafficSignDetection/AdrTrafficSignDetectorUtil.cs` | Facade: curve + doc26 collectors |
 | `BelzontAdr/Systems/AggregateMarkers/AdrAggregateMarkerWarningSignGenerator.cs` (new) | CollectDesiredSlots + chain post-process |
 | `BelzontAdr/Systems/AdrAggregateMarkerReconcileSystem.cs` | Register generator; stamp `ADRTrafficSignMarkerData`; preset by CTB map |
 | `BelzontAdr/Systems/AdrAggregateMarkerKindSettingsSystem.cs` | WarningSign catalog cap **3×N**; validate `^\[\d+\]` name prefix → `CtbWarningSignCode`; `TrafficSignReferenceSystem` for formatted labels |

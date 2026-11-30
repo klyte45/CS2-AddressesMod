@@ -48,10 +48,11 @@ namespace BelzontAdr
             return trimmed.Substring(0, MaxDisplayNameLength);
         }
 
-        public readonly PresetSummaryUi ToSummaryUi() => new()
+        public readonly PresetSummaryUi ToSummaryUi(string formattedDisplayName = null) => new()
         {
             id = id.ToString(),
             displayName = displayName ?? string.Empty,
+            formattedDisplayName = formattedDisplayName,
         };
 
         public readonly PresetUi ToUi() => new()
@@ -65,6 +66,7 @@ namespace BelzontAdr
         {
             public string id;
             public string displayName;
+            public string formattedDisplayName;
         }
 
         public struct PresetUi

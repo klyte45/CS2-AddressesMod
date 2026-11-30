@@ -21,7 +21,7 @@ export const MapDiv = forwardRef<HTMLDivElement, Props & HTMLAttributes<HTMLDivE
         {...rest}
         ref={ref}
         className={[styles.cityMapTopographic, className].filter(Boolean).join(" ")}
-        style={cityMap ? style : ({ display: "none" } as CSSProperties)}
+        style={style}
     >
         {beforeAnyLayer}
         <div

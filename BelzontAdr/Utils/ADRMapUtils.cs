@@ -1,6 +1,4 @@
-﻿using Game.Areas;
-using System.Linq;
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace BelzontAdr
@@ -12,9 +10,11 @@ namespace BelzontAdr
             Topographic,
             Transparency
         }
+
+        public const int RemapPixelsPerFrame = 65536;
+
         public static Color MapTopographyColor(float rampValue)
         {
-
             return rampValue switch
             {
                 >= 1.00f => new Color32(0xCC, 0xCC, 0xCC, 0xFF),
@@ -45,25 +45,79 @@ namespace BelzontAdr
             };
         }
 
-        public static Texture2D RenderTextureTo2D(RenderTexture tex, Func<Color, float> mappingFn, MapType mapType)
+        /// <summary>
+        /// Reads RenderTexture pixels into a new Color[] (main thread). Leaves RT.active restored.
+        /// </summary>
+        public static bool TryReadPixels(RenderTexture tex, out Color[] source, out int width, out int height)
         {
-            if (!tex) return null;
-            Texture2D texture = new(tex.width, tex.height, TextureFormat.RGBA32, false);
+            source = null;
+            width = height = 0;
+            if (!tex) return false;
+            width = tex.width;
+            height = tex.height;
+            var scratch = new Texture2D(width, height, TextureFormat.RGBA32, false);
             var oldActive = RenderTexture.active;
-            RenderTexture.active = tex;
-            texture.ReadPixels(new Rect(0, 0, tex.width, tex.height), 0, 0);
+            try
+            {
+                RenderTexture.active = tex;
+                scratch.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                scratch.Apply(false);
+                source = scratch.GetPixels();
+                return true;
+            }
+            finally
+            {
+                RenderTexture.active = oldActive;
+                UnityEngine.Object.Destroy(scratch);
+            }
+        }
+
+        /// <summary>
+        /// Remaps [start, end) pixels from source into dest. Returns next index (end).
+        /// Channel: topographic uses .r via mappingFn; transparency uses mappingFn as alpha.
+        /// </summary>
+        public static int RemapPixelsChunk(
+            Color[] source,
+            Color[] dest,
+            int start,
+            int count,
+            Func<Color, float> mappingFn,
+            MapType mapType)
+        {
+            var end = Math.Min(source.Length, start + count);
             switch (mapType)
             {
                 case MapType.Topographic:
-                    texture.SetPixels(texture.GetPixels().Select(x => MapTopographyColor(mappingFn(x))).ToArray());
+                    for (var i = start; i < end; i++)
+                    {
+                        dest[i] = MapTopographyColor(mappingFn(source[i]));
+                    }
                     break;
                 case MapType.Transparency:
-                    texture.SetPixels(texture.GetPixels().Select(x => new Color(1, 1, 1, mappingFn(x))).ToArray());
+                    for (var i = start; i < end; i++)
+                    {
+                        dest[i] = new Color(1f, 1f, 1f, mappingFn(source[i]));
+                    }
                     break;
             }
-            texture.Apply();
-            RenderTexture.active = oldActive;
+            return end;
+        }
+
+        public static Texture2D CreateTextureFromPixels(Color[] pixels, int width, int height)
+        {
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            texture.SetPixels(pixels);
+            texture.Apply(false);
             return texture;
+        }
+
+        /// <summary>Sync helper kept for callers that still need one-shot conversion.</summary>
+        public static Texture2D RenderTextureTo2D(RenderTexture tex, Func<Color, float> mappingFn, MapType mapType)
+        {
+            if (!TryReadPixels(tex, out var source, out var width, out var height)) return null;
+            var dest = new Color[source.Length];
+            RemapPixelsChunk(source, dest, 0, source.Length, mappingFn, mapType);
+            return CreateTextureFromPixels(dest, width, height);
         }
     }
 }

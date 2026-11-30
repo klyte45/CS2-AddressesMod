@@ -433,3 +433,85 @@ K45::ADR.vuio[aggregateMarkerSettings.removePresetConfirmBody]	Remove preset {na
 K45::ADR.vuio[aggregateMarkerSettings.removePresetConfirmYes]	Remove	Remover
 K45::ADR.vuio[aggregateMarkerSettings.removePresetConfirmNo]	Cancel	Cancelar
 K45::ADR.vuio[aggregateMarkerSettings.factoryPresetDefault]	Default marker	Marcador padrão
+K45::ADR.vuio[aggregateMarkerSettings.warningSignKindSection]	Warning signs (presets)	Sinalização de advertência (predefinições)
+K45::ADR.vuio[warningSign.referenceSystemLabel]	Reference labels	Rótulos de referência
+K45::ADR.vuio[warningSign.referenceSystem.mutcd]	MUTCD	MUTCD
+K45::ADR.vuio[warningSign.referenceSystem.vienna]	Vienna (text)	Viena (texto)
+K45::ADR.vuio[warningSign.setupWithFirst]	Set up with first	Configurar com o primeiro
+K45::ADR.vuio[warningSign.removeAll]	Remove all bindings	Remover todas as associações
+K45::ADR.vuio[warningSign.advanced]	Advanced…	Avançado…
+K45::ADR.vuio[warningSign.advancedTitleRegional]	Warning signs — all highways	Sinais de advertência — todas as rodovias
+K45::ADR.vuio[warningSign.advancedTitleHighway]	Warning sign bindings	Associações de sinais de advertência
+K45::ADR.vuio[warningSign.advancedClose]	Close	Fechar
+K45::ADR.vuio[warningSign.advancedRegionalHint]	Per-code preset bindings are edited on each highway route aggregate. Use the buttons above to apply or clear bindings on every highway.	Associações por código são editadas em cada agregado de rodovia. Use os botões acima para aplicar ou limpar em todas as rodovias.
+K45::ADR.vuio[warningSign.bindingDisabled]	Disabled	Desativado
+K45::ADR.vuio[HighwayAggregateSettings.WarningSignBindings]	Warning signs	Sinais de advertência
+K45::ADR.vuio[HighwayAggregateSettings.WarningSignAdvanced]	Configure…	Configurar…
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExport]	Export presets to disk	Exportar predefinições para o disco
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImport]	Import presets from disk	Importar predefinições do disco
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportTitle]	Export marking style presets	Exportar predefinições de estilo de marcação
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportPrompt]	Enter a file name (without extension).	Digite um nome de arquivo (sem extensão).
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportConfirm]	Export	Exportar
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportSuccessTitle]	Presets exported	Predefinições exportadas
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportSuccessBody]	Saved to:	Salvo em:
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsOpenFolder]	Open folder	Abrir pasta
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportFailed]	Export failed.	Falha na exportação.
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportTitle]	Import marking style presets	Importar predefinições de estilo de marcação
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportPrompt]	Choose a .adrhwpresets.xml file.	Escolha um arquivo .adrhwpresets.xml.
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportModeTitle]	Import mode	Modo de importação
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportModeBody]	Replace replaces each catalog in the file. Add appends new presets without removing existing ones.	Substituir troca cada catálogo do arquivo. Adicionar acrescenta predefinições sem remover as existentes.
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportReplace]	Replace	Substituir
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportAdd]	Add	Adicionar
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportSuccessTitle]	Presets imported	Predefinições importadas
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportSuccessBody]	Catalogs were updated. Preset IDs changed — review highway mileage, entrance, and warning-sign picks on affected aggregates.	Os catálogos foram atualizados. Os IDs das predefinições mudaram — revise as escolhas de quilometragem, entrada e placas de advertência nos agregados afetados.
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportErrorTitle]	Import failed	Falha na importação
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportFailed]	Import failed.	Falha na importação.
+K45::ADR.vuio[warningSign.presetPlate]	Warning plate	Placa de advertência
+K45::ADR.vuio[warningSign.referenceSystem.mbst]	MBST plate	Placa MBST
+K45::ADR.vuio[glossary.mbstWarning.A1a_CurvaAcentuadaEsquerda]	Sharp curve to the left	Curva acentuada à esquerda
+K45::ADR.vuio[glossary.mbstWarning.A1b_CurvaAcentuadaDireita]	Sharp curve to the right	Curva acentuada à direita
+K45::ADR.vuio[glossary.mbstWarning.A2a_CurvaEsquerda]	Curve to the left	Curva esquerda
+K45::ADR.vuio[glossary.mbstWarning.A2b_CurvaDireita]	Curve to the right	Curva à direita
+K45::ADR.vuio[glossary.mbstWarning.A3a_PistaSinuosaEsquerda]	Winding road to the left	Pista sinuosa à esquerda
+K45::ADR.vuio[glossary.mbstWarning.A3b_PistaSinuosaDireita]	Winding road to the right	Pista sinuosa à direita
+K45::ADR.vuio[glossary.mbstWarning.A5a_SCurvaEsquerda]	S-curve to the left	Curva em “S” à esquerda
+K45::ADR.vuio[glossary.mbstWarning.A5b_SCurvaDireita]	S-curve to the right	Curva em “S” à direita
+K45::ADR.vuio[glossary.mbstWarning.A7a_ViaLateralEsquerda]	Side road on the left	Via lateral à esquerda
+K45::ADR.vuio[glossary.mbstWarning.A7b_ViaLateralDireita]	Side road on the right	Via lateral à direita
+K45::ADR.vuio[glossary.mbstWarning.A8_IntersecaoT]	T-intersection	Interseção em “T”
+K45::ADR.vuio[glossary.mbstWarning.A9_BifurcacaoY]	Y-junction	Bifurcação em “Y”
+K45::ADR.vuio[glossary.mbstWarning.A12_Rotatoria]	Circular intersection	Interseção em círculo
+K45::ADR.vuio[glossary.mbstWarning.A13a_ConfluenciaEsquerda]	Merge from the left	Confluência à esquerda
+K45::ADR.vuio[glossary.mbstWarning.A13b_ConfluenciaDireita]	Merge from the right	Confluência à direita
+K45::ADR.vuio[glossary.mbstWarning.A14_Semaforo]	Traffic signals ahead	Semáforo à frente
+K45::ADR.vuio[glossary.mbstWarning.A16_BondeVLT]	Streetcar or light rail	Bonde / VLT
+K45::ADR.vuio[glossary.mbstWarning.A20a_DecliveAcentuado]	Steep downgrade	Declive acentuado
+K45::ADR.vuio[glossary.mbstWarning.A20b_AcliveAcentuado]	Steep upgrade	Aclive acentuado
+K45::ADR.vuio[glossary.mbstWarning.A21a_EstreitamentoCentro]	Road narrows at center	Estreitamento de pista ao centro
+K45::ADR.vuio[glossary.mbstWarning.A21b_EstreitamentoEsquerda]	Road narrows on the left	Estreitamento de pista à esquerda
+K45::ADR.vuio[glossary.mbstWarning.A21c_EstreitamentoDireita]	Road narrows on the right	Estreitamento de pista à direita
+K45::ADR.vuio[glossary.mbstWarning.A21d_AlargamentoEsquerda]	Road widens on the left	Alargamento de pista à esquerda
+K45::ADR.vuio[glossary.mbstWarning.A21e_AlargamentoDireita]	Road widens on the right	Alargamento de pista à direita
+K45::ADR.vuio[glossary.mbstWarning.A22_Ponte]	Narrow bridge	Ponte estreita
+K45::ADR.vuio[glossary.mbstWarning.A25_MaoDuplaAdiante]	Two-way traffic ahead	Mão dupla adiante
+K45::ADR.vuio[glossary.mbstWarning.A32a_TransitoPedestres]	Pedestrian traffic	Trânsito de pedestres
+K45::ADR.vuio[glossary.mbstWarning.A32b_PassagemPedestres]	Marked pedestrian crossing	Passagem sinalizada de pedestres
+K45::ADR.vuio[glossary.mbstWarning.A39_FerroviaSemBarreira]	Unguarded level crossing	Passagem de nível sem barreira
+K45::ADR.vuio[glossary.mbstWarning.A40_FerroviaComBarreira]	Guarded level crossing	Passagem de nível com barreira
+K45::ADR.vuio[glossary.mbstWarning.A42a_InicioPistaDupla]	Begin divided highway	Início de pista dupla
+K45::ADR.vuio[glossary.mbstWarning.A42b_FimPistaDupla]	End divided highway	Fim de pista dupla
+K45::ADR.vuio[glossary.mbstWarning.A42c_PistaDividida]	Divided roadway	Pista dividida
+K45::ADR.vuio[glossary.mbstWarning.A21f_AlargamentoCentro]	Road widens at center	Alargamento de pista ao centro
+K45::ADR.vuio[glossary.mbstWarning.A4a_CurvaAcentuadaSEsquerda]	Sharp reverse curve to the left	Curva acentuada em “S” à esquerda
+K45::ADR.vuio[glossary.mbstWarning.A4b_CurvaAcentuadaSDireita]	Sharp reverse curve to the right	Curva acentuada em “S” à direita
+K45::ADR.vuio[glossary.mbstWarning.A10a_EntroncamentoObliquoEsquerda]	Oblique junction on the left	Entroncamento oblíquo à esquerda
+K45::ADR.vuio[glossary.mbstWarning.A10b_EntroncamentoObliquoDireita]	Oblique junction on the right	Entroncamento oblíquo à direita
+K45::ADR.vuio[glossary.mbstWarning.A11a_JuncoesSucessivasEsquerdaPrimeiro]	Staggered junctions, first on the left	Junções sucessivas contrárias, primeira à esquerda
+K45::ADR.vuio[glossary.mbstWarning.A11b_JuncoesSucessivasDireitaPrimeiro]	Staggered junctions, first on the right	Junções sucessivas contrárias, primeira à direita
+K45::ADR.vuio[glossary.mbstWarning.A15_ParadaObrigatoriaAdiante]	Stop sign ahead	Parada obrigatória à frente
+K45::ADR.vuio[glossary.mbstWarning.A6a_CruzamentoVias]	Crossroads	Cruzamento de vias
+K45::ADR.vuio[glossary.mbstWarning.A6b_CruzamentoComplexo]	Complex crossroads	Cruzamento complexo de vias
+K45::ADR.vuio[glossary.mbstWarning.A11c_JuncoesSucessivasEsquerda]	Successive junctions, left	Junções sucessivas à esquerda
+K45::ADR.vuio[glossary.mbstWarning.A11d_JuncoesSucessivasDireita]	Successive junctions, right	Junções sucessivas à direita
+K45::ADR.vuio[glossary.mbstWarning.A45_SemSaida]	Dead end ahead	Rua sem saída adiante
+K45::ADR.vuio[glossary.mbstWarning.A42d_FimPistaDividida]	End divided roadway	Fim de pista dividida

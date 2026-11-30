@@ -63,7 +63,7 @@ namespace BelzontAdr
         public AdrAggregateMarkerLateralRole lateralRole;
         /// <summary>Road entrance: attachment node. Mileage: <see cref="Entity.Null"/>.</summary>
         public Entity junctionNode;
-        /// <summary>Warning sign: <see cref="CtbWarningSignCode"/> int. Other kinds: 0.</summary>
+        /// <summary>Warning sign: <see cref="MbstWarningSignCode"/> int. Other kinds: 0.</summary>
         public int signCode;
         /// <summary>Warning sign: chain meter at condition end; <see cref="NoConditionEndSentinel"/> = same as start.</summary>
         public int conditionEndChainMeter;

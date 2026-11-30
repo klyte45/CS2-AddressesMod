@@ -11,6 +11,7 @@
 - When **Write Everywhere** is installed, generated posts resolve route and mileage text from the **owning aggregate** (not per-marker authorship). Kind defaults can drive CUSTOM_N for mod markers or custom assets.
 - Markers **reconcile** when membership, highway data, marker rules, geometry, or global kind defaults change. Disabling mileage or clearing highway data removes **generated mileage markers only**; manual markers are untouched.
 - New internal stack: marker rules and buffers on aggregates, reconcile system, mileage generator, spawn via `K45_ADR_HighwayMarker` archetype (Secondary + Owner + Attached). Generated markers keep `Attached` for WE but are **excluded from vanilla AttachPositionSystem** so procedural poses are not re-snapped to placeable rules.
+- Same proposal is planned to be applied to Railways in a future update, when railway register get available.
 
 ### Aggregate-owned road entrance markers (reassurance / highway ID signs)
 
@@ -38,11 +39,12 @@
 
 ## Behavior changes
 
-- **Freedom (imperial) addressing** — House numbers and highway chain distances no longer use yards. Distances use **milli-miles** (miles ÷ 1000), aligned with metric meter-style stepping. Road Grouping mileage cards and close-view span text use normalized mile formatting (including dense cards at one decimal mile).
+- **US units (imperial) addressing** — House numbers and highway chain distances no longer use yards. Distances use **milli-miles** (miles ÷ 1000), aligned with metric meter-style stepping. Road Grouping mileage cards and close-view span text use normalized mile formatting (including dense cards at one decimal mile).
 - **Highway names in the game** — Roads linked to an ADR aggregate with a highway route prefer the **authored highway registry name** over vanilla segment names when the game resolves `GetName` / rendered road labels (unchanged manual placeable markers).
 - **Generated vs manual highway markers** — Procedural aggregate-owned markers are **not** treated as player-placed RoadMark objects in the selection panel; manually placed highway markers keep full RoadMark options.
 
 ## Bug fixes
 
+- Fixed regional map, it doesn't freezes the game anymore while loading
 - Minor region editor stylesheet alignment (vuio commons path).
 - Many bugs supressed by the changes from topics above.

@@ -1,10 +1,13 @@
+using BelzontAdr.Utils.AggregateMarker;
 using Belzont.Utils;
 using BelzontAdr.Psl;
 using Colossal.Entities;
+using Colossal.Serialization.Entities;
 using Game.Common;
 using Game.Net;
 using Game.Objects;
 using Game.Prefabs;
+using Game.Serialization;
 using System;
 using System.Collections.Generic;
 using Unity.Entities;
@@ -15,8 +18,9 @@ namespace BelzontAdr
 {
     /// <summary>
     /// Dirty-driven reconcile of aggregate-owned markers vs generator desired slots.
+    /// After load, <see cref="PostDeserialize"/> schedules one full pass (MK-08).
     /// </summary>
-    public partial class AdrAggregateMarkerReconcileSystem : SystemBase
+    public partial class AdrAggregateMarkerReconcileSystem : SystemBase, IPostDeserialize
     {
         private EntityQuery m_dirtyAggregatesQuery;
         private EntityQuery m_allAdrAggregatesQuery;
@@ -34,6 +38,7 @@ namespace BelzontAdr
         private readonly List<ADRNameAggregateMarker> m_resultScratch = new(64);
 
         private bool m_forceKindDefaults;
+        private bool m_pendingPostDeserializeReconcile;
 
         protected override void OnCreate()
         {
@@ -46,6 +51,7 @@ namespace BelzontAdr
 
             m_generators.Add(new AdrAggregateMarkerMileageGenerator(m_adrMain, m_highwayRoutes));
             m_generators.Add(new AdrAggregateMarkerRoadEntranceGenerator(m_adrMain, m_highwayRoutes));
+            m_generators.Add(new AdrAggregateMarkerWarningSignGenerator(m_adrMain, m_highwayRoutes));
 
             m_dirtyAggregatesQuery = GetEntityQuery(
                 ComponentType.ReadOnly<ADRNameAggregate>(),
@@ -57,21 +63,27 @@ namespace BelzontAdr
                 ComponentType.Exclude<Deleted>());
         }
 
+        public void PostDeserialize(Context context)
+        {
+            m_pendingPostDeserializeReconcile = true;
+        }
+
         protected override void OnUpdate()
         {
             try
             {
                 m_forceKindDefaults = m_kindSettings.IsDirty;
-                if (m_forceKindDefaults)
+                if (m_pendingPostDeserializeReconcile || m_forceKindDefaults)
                 {
-                    using var all = m_allAdrAggregatesQuery.ToEntityArray(Unity.Collections.Allocator.Temp);
-                    for (int i = 0; i < all.Length; i++)
+                    ReconcileAllAdrAggregates();
+
+                    m_pendingPostDeserializeReconcile = false;
+                    if (m_forceKindDefaults)
                     {
-                        ReconcileAggregate(all[i]);
+                        m_kindSettings.ClearDirty();
+                        m_forceKindDefaults = false;
                     }
 
-                    m_kindSettings.ClearDirty();
-                    m_forceKindDefaults = false;
                     return;
                 }
 
@@ -96,6 +108,19 @@ namespace BelzontAdr
             }
         }
 
+        private void ReconcileAllAdrAggregates()
+        {
+            using var all = m_allAdrAggregatesQuery.ToEntityArray(Unity.Collections.Allocator.Temp);
+            for (int i = 0; i < all.Length; i++)
+            {
+                ReconcileAggregate(all[i]);
+                if (EntityManager.HasComponent<ADRNameAggregateMarkersDirty>(all[i]))
+                {
+                    EntityManager.RemoveComponent<ADRNameAggregateMarkersDirty>(all[i]);
+                }
+            }
+        }
+
         private void ReconcileAggregate(Entity aggregate)
         {
             if (!m_membership.IsAdrNameAggregate(aggregate))
@@ -110,11 +135,28 @@ namespace BelzontAdr
             bool hasHighwayRoute = HasHighwayRoute(aggregate);
             bool mileageGenerationActive = IsMileageGenerationActive(aggregate);
             bool roadEntranceGenerationActive = IsRoadEntranceGenerationActive(aggregate);
-            if (hasHighwayRoute && (mileageGenerationActive || roadEntranceGenerationActive))
+            bool warningSignGenerationActive = IsWarningSignGenerationActive(aggregate);
+            if (hasHighwayRoute)
             {
                 for (int g = 0; g < m_generators.Count; g++)
                 {
-                    m_generators[g].CollectDesiredSlots(EntityManager, aggregate, m_desiredScratch);
+                    var generator = m_generators[g];
+                    if (generator.Kind == AdrAggregateMarkerKind.Mileage && !mileageGenerationActive)
+                    {
+                        continue;
+                    }
+
+                    if (generator.Kind == AdrAggregateMarkerKind.RoadEntrance && !roadEntranceGenerationActive)
+                    {
+                        continue;
+                    }
+
+                    if (generator.Kind == AdrAggregateMarkerKind.WarningSign && !warningSignGenerationActive)
+                    {
+                        continue;
+                    }
+
+                    generator.CollectDesiredSlots(EntityManager, aggregate, m_desiredScratch);
                 }
             }
 
@@ -151,6 +193,12 @@ namespace BelzontAdr
                     continue;
                 }
 
+                if (entry.kind == AdrAggregateMarkerKind.WarningSign && !warningSignGenerationActive)
+                {
+                    DestroyOwnedMarker(entry.m_Marker, aggregate);
+                    continue;
+                }
+
                 if (!m_desiredBySlot.TryGetValue(entry.slot, out var desired))
                 {
                     if (IsOwnedMarkerForAggregate(entry.m_Marker, aggregate))
@@ -181,7 +229,12 @@ namespace BelzontAdr
                     continue;
                 }
 
-                var kindDefaults = m_kindSettings.GetDefaultsForAggregateSpawn(EntityManager, aggregate, desired.slot.kind);
+                if (!TryResolveKindDefaults(aggregate, desired, out var kindDefaults))
+                {
+                    DestroyOwnedMarker(entry.m_Marker, aggregate);
+                    continue;
+                }
+
                 bool canSpawn = TryResolveSpawnPrefab(kindDefaults, out Entity desiredPrefab, out _);
                 bool prefabMismatch = !canSpawn
                     || !EntityManager.TryGetComponent(entry.m_Marker, out PrefabRef prefabRef)
@@ -202,7 +255,9 @@ namespace BelzontAdr
 
                 bool needsMove = ShouldMoveMarker(aggregate, entry.m_Marker, desired);
                 bool needsModDefaults = NeedsModMarkerKindDefaultsRefresh(entry.m_Marker, kindDefaults);
-                if (m_forceKindDefaults || needsMove || needsModDefaults)
+                bool needsTrafficSign = desired.slot.kind == AdrAggregateMarkerKind.WarningSign
+                    && NeedsTrafficSignDataRefresh(entry.m_Marker, desired);
+                if (m_forceKindDefaults || needsMove || needsModDefaults || needsTrafficSign)
                 {
                     if (needsMove)
                     {
@@ -211,7 +266,12 @@ namespace BelzontAdr
 
                     if (!kindDefaults.useCustomAsset && (m_forceKindDefaults || needsModDefaults))
                     {
-                        ApplyKindDefaults(entry.m_Marker, desired.slot.kind, aggregate);
+                        ApplyKindDefaults(entry.m_Marker, kindDefaults);
+                    }
+
+                    if (needsTrafficSign || m_forceKindDefaults)
+                    {
+                        ApplyTrafficSignMarkerData(entry.m_Marker, desired);
                     }
                 }
 
@@ -254,6 +314,11 @@ namespace BelzontAdr
                 {
                     anyModLayout = true;
                     AdrPslRegistration.RefreshMarkerParams(marker);
+                }
+
+                if (EntityManager.HasComponent<ADRTrafficSignMarkerData>(marker))
+                {
+                    AdrPslRegistration.RefreshTrafficSignMarkerMetadata(marker);
                 }
             }
 
@@ -321,14 +386,54 @@ namespace BelzontAdr
                    && m_kindSettings.IsGenerationAllowedForKind(rules, AdrAggregateMarkerKind.RoadEntrance);
         }
 
+        private bool IsWarningSignGenerationActive(Entity aggregate)
+        {
+            if (!HasHighwayRoute(aggregate))
+            {
+                return false;
+            }
+
+            if (!EntityManager.TryGetComponent(aggregate, out ADRNameAggregateMarkerRules rules))
+            {
+                return false;
+            }
+
+            return m_kindSettings.IsGenerationAllowedForKind(
+                EntityManager,
+                aggregate,
+                rules,
+                AdrAggregateMarkerKind.WarningSign);
+        }
+
+        private bool TryResolveKindDefaults(
+            Entity aggregate,
+            in AdrAggregateMarkerDesiredSlot desired,
+            out AdrAggregateMarkerKindSettingsSystem.KindDefaults kindDefaults)
+        {
+            if (desired.slot.kind == AdrAggregateMarkerKind.WarningSign)
+            {
+                var signCode = (MbstWarningSignCode)desired.slot.signCode;
+                return m_kindSettings.TryGetDefaultsForWarningSignSpawn(
+                    EntityManager,
+                    aggregate,
+                    signCode,
+                    out kindDefaults);
+            }
+
+            kindDefaults = m_kindSettings.GetDefaultsForAggregateSpawn(
+                EntityManager,
+                aggregate,
+                desired.slot.kind);
+            return !kindDefaults.useCustomAsset || kindDefaults.HasCompleteCustomPrefab;
+        }
+
         private void GetSpawnTransform(
             Entity aggregate,
             in AdrAggregateMarkerDesiredSlot desired,
             out float3 worldPosition,
             out quaternion rotation)
         {
-            var kindDefaults = m_kindSettings.GetDefaultsForAggregateSpawn(EntityManager, aggregate, desired.slot.kind);
-            if (!kindDefaults.useCustomAsset)
+            if (!TryResolveKindDefaults(aggregate, desired, out var kindDefaults) || !kindDefaults.useCustomAsset)
             {
                 worldPosition = desired.worldPosition;
                 rotation = desired.rotation;
@@ -439,7 +544,11 @@ namespace BelzontAdr
 
         private Entity SpawnMarker(Entity aggregate, in AdrAggregateMarkerDesiredSlot desired)
         {
-            var kindDefaults = m_kindSettings.GetDefaultsForAggregateSpawn(EntityManager, aggregate, desired.slot.kind);
+            if (!TryResolveKindDefaults(aggregate, desired, out var kindDefaults))
+            {
+                return Entity.Null;
+            }
+
             if (!TryResolveSpawnPrefab(kindDefaults, out Entity prefabEntity, out EntityArchetype archetype)
                 || prefabEntity == Entity.Null
                 || !archetype.Valid)
@@ -472,7 +581,12 @@ namespace BelzontAdr
                 });
                 if (!kindDefaults.useCustomAsset)
                 {
-                    ApplyKindDefaults(marker, desired.slot.kind, aggregate);
+                    ApplyKindDefaults(marker, kindDefaults);
+                }
+
+                if (desired.slot.kind == AdrAggregateMarkerKind.WarningSign)
+                {
+                    ApplyTrafficSignMarkerData(marker, desired);
                 }
 
                 // Mirror SecondaryObjectSystem / ApplyObjects: Applied + Created + Updated.
@@ -508,9 +622,8 @@ namespace BelzontAdr
             }
         }
 
-        private void ApplyKindDefaults(Entity marker, AdrAggregateMarkerKind kind, Entity aggregate)
+        private void ApplyKindDefaults(Entity marker, in AdrAggregateMarkerKindSettingsSystem.KindDefaults defaults)
         {
-            var defaults = m_kindSettings.GetDefaultsForAggregateSpawn(EntityManager, aggregate, kind);
             var data = new ADRHighwayMarkerData
             {
                 Initialized = true,
@@ -537,6 +650,66 @@ namespace BelzontAdr
             {
                 EntityManager.AddComponent<ADRHighwayMarkerDataDirty>(marker);
             }
+        }
+
+        private static Entity ResolveTrafficSignConditionAnchor(in AdrAggregateMarkerDesiredSlot desired)
+        {
+            if (desired.warningAnchorKind == TrafficSignAnchorKind.Node)
+            {
+                return desired.slot.junctionNode;
+            }
+
+            if (desired.warningAnchorKind == TrafficSignAnchorKind.EdgeCurve)
+            {
+                return desired.edge;
+            }
+
+            return Entity.Null;
+        }
+
+        private void ApplyTrafficSignMarkerData(Entity marker, in AdrAggregateMarkerDesiredSlot desired)
+        {
+            var data = new ADRTrafficSignMarkerData
+            {
+                group = TrafficSignGroup.Warning,
+                signCode = (MbstWarningSignCode)desired.slot.signCode,
+                distanceToConditionMeters = desired.warningDistanceToConditionMeters,
+                distanceToConditionEndMeters = desired.warningDistanceToConditionEndMeters,
+                anchorKind = desired.warningAnchorKind,
+                conditionAnchor = ResolveTrafficSignConditionAnchor(desired),
+                detectorRevision = AdrTrafficSignPlacementTunables.DetectorRevision,
+            };
+
+            if (EntityManager.HasComponent<ADRTrafficSignMarkerData>(marker))
+            {
+                EntityManager.SetComponentData(marker, data);
+            }
+            else
+            {
+                EntityManager.AddComponentData(marker, data);
+            }
+
+            EnsureTag<Updated>(marker);
+        }
+
+        private bool NeedsTrafficSignDataRefresh(Entity marker, in AdrAggregateMarkerDesiredSlot desired)
+        {
+            if (!EntityManager.TryGetComponent(marker, out ADRTrafficSignMarkerData current))
+            {
+                return true;
+            }
+
+            if (current.signCode != (MbstWarningSignCode)desired.slot.signCode
+                || math.abs(current.distanceToConditionMeters - desired.warningDistanceToConditionMeters) > 0.05f
+                || math.abs(current.distanceToConditionEndMeters - desired.warningDistanceToConditionEndMeters) > 0.05f
+                || current.anchorKind != desired.warningAnchorKind
+                || current.detectorRevision != AdrTrafficSignPlacementTunables.DetectorRevision)
+            {
+                return true;
+            }
+
+            Entity anchor = ResolveTrafficSignConditionAnchor(desired);
+            return current.conditionAnchor != anchor;
         }
 
         private void DestroyOwnedMarker(Entity marker, Entity aggregate)

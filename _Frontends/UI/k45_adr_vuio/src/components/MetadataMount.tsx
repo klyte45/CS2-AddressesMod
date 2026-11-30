@@ -1,5 +1,5 @@
 import { ObjectTyped } from "object-typed";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { AdrFields, AdrFieldData, Condition } from "service/AdrHighwayRoutesSystem";
 
 /** Minimal number binding used by SIP/tool MultiUIValueBinding and settings local state. */
@@ -11,10 +11,15 @@ export type MetadataParamBinding = {
 type MetadataProps = {
     metadata: AdrFields<string>;
     parameters: MetadataParamBinding[];
+    /** Bumps when preset/layout reload should re-read parameters (not on each param edit). */
+    syncRevision?: string | number;
     output: React.FC<MountMetadataComponentProps>;
 };
-export const MetadataMount = ({ metadata, parameters, output: Output }: MetadataProps) => {
+export const MetadataMount = ({ metadata, parameters, syncRevision, output: Output }: MetadataProps) => {
     const [storedValues, setStoredValues] = useState<Record<keyof typeof metadata, number>>({});
+    const suppressPushRef = useRef(false);
+    /** When true, storedValues updates are UI-only (slider drag); cleared on commit. */
+    const previewOnlyRef = useRef(false);
 
     function selectParam(fieldData: AdrFieldData<string>) {
         return parameters[fieldData.parameter];
@@ -28,57 +33,98 @@ export const MetadataMount = ({ metadata, parameters, output: Output }: Metadata
         const relativeValue = fieldValue & maskRelative;
         const maskAbsolute = maskRelative << fieldData.position;
         const absoluteValue = relativeValue << fieldData.position;
-        // console.log(paramValue, fieldData, fieldValue, maskRelative, relativeValue, maskAbsolute, absoluteValue);
         return (paramValue & ~maskAbsolute) | absoluteValue;
     }
 
-    function checkConditionsAreMet(field: AdrFieldData<string>) {
-        return field.condition == undefined || evaluateCondition(field.condition);
+    function checkConditionsAreMet(field: AdrFieldData<string>, values: Record<string, number>) {
+        return field.condition == undefined || evaluateCondition(field.condition, values);
     }
 
-    function evaluateCondition(condition: Condition<string>): boolean {
+    function evaluateCondition(condition: Condition<string>, values: Record<string, number>): boolean {
         const [k, v] = ObjectTyped.entries(condition)[0];
         switch (k) {
             case "or":
-                return (v as Condition<string>[]).some(x => evaluateCondition(x));
+                return (v as Condition<string>[]).some(x => evaluateCondition(x, values));
             case "and":
-                return (v as Condition<string>[]).every(x => evaluateCondition(x));
+                return (v as Condition<string>[]).every(x => evaluateCondition(x, values));
         }
         const valueArray = (v as [string, number]);
         switch (k) {
             case "eq":
-                return storedValues[valueArray[0]] == valueArray[1];
+                return values[valueArray[0]] == valueArray[1];
             case "ne":
-                return storedValues[valueArray[0]] != valueArray[1];
+                return values[valueArray[0]] != valueArray[1];
             case "gt":
-                return storedValues[valueArray[0]] > valueArray[1];
+                return values[valueArray[0]] > valueArray[1];
             case "lt":
-                return storedValues[valueArray[0]] < valueArray[1];
+                return values[valueArray[0]] < valueArray[1];
         }
         return false;
     }
 
+    function storedValuesHydrated(values: Record<string, number>): boolean {
+        return ObjectTyped.keys(metadata).every((k) => typeof values[k] === "number");
+    }
+
     useEffect(() => {
+        suppressPushRef.current = true;
         setStoredValues(ObjectTyped.fromEntries(
             ObjectTyped.entries(metadata).map(x => {
                 return [x[0], paramValueToFieldValue(selectParam(x[1]).value, x[1])];
             })
         ));
-    }, [metadata]);
-    useEffect(() => {
-        const newParamsValues = ObjectTyped.entries(metadata).filter(x => checkConditionsAreMet(x[1])).map((x) => {
-            return [x[1].parameter, mergeFieldValueToParam(0, storedValues[x[0]], x[1])];
+        queueMicrotask(() => {
+            suppressPushRef.current = false;
         });
-        // console.log(newParamsValues, storedValues);
-        parameters[0].set(newParamsValues.filter(x => x[0] == 0).reduce((p, n) => p | n[1], 0));
-        parameters[1].set(newParamsValues.filter(x => x[0] == 1).reduce((p, n) => p | n[1], 0));
-    }, [storedValues]);
-    const validOptions = ObjectTyped.entries(metadata).filter(x => checkConditionsAreMet(x[1]));
+    }, [metadata, syncRevision]);
 
-    return <Output validOptions={validOptions} setStoredValues={(f, v) => setStoredValues({ ...storedValues, [f]: v * 1 })} storedValues={storedValues} />;
+    useEffect(() => {
+        if (suppressPushRef.current || previewOnlyRef.current || !storedValuesHydrated(storedValues)) {
+            return;
+        }
+
+        let param0 = parameters[0].value;
+        let param1 = parameters[1].value;
+        for (const [fieldKey, fieldData] of ObjectTyped.entries(metadata)) {
+            if (!checkConditionsAreMet(fieldData, storedValues)) {
+                continue;
+            }
+            const slice = storedValues[fieldKey];
+            if (fieldData.parameter === 0) {
+                param0 = mergeFieldValueToParam(param0, slice, fieldData);
+            } else {
+                param1 = mergeFieldValueToParam(param1, slice, fieldData);
+            }
+        }
+
+        if (param0 !== parameters[0].value) {
+            parameters[0].set(param0);
+        }
+        if (param1 !== parameters[1].value) {
+            parameters[1].set(param1);
+        }
+    }, [storedValues, metadata]);
+    const validOptions = ObjectTyped.entries(metadata).filter(x => checkConditionsAreMet(x[1], storedValues));
+
+    return (
+        <Output
+            validOptions={validOptions}
+            setStoredValues={(f, v) => {
+                previewOnlyRef.current = false;
+                setStoredValues({ ...storedValues, [f]: v * 1 });
+            }}
+            previewStoredValues={(f, v) => {
+                previewOnlyRef.current = true;
+                setStoredValues({ ...storedValues, [f]: v * 1 });
+            }}
+            storedValues={storedValues}
+        />
+    );
 };
 export type MountMetadataComponentProps = {
     validOptions: [string, AdrFieldData<string>][];
     setStoredValues: (field: string, newValue: number) => any;
+    /** Update UI only; does not push parameter bindings (use for slider drag). */
+    previewStoredValues?: (field: string, newValue: number) => any;
     storedValues: Record<string, number>;
 };

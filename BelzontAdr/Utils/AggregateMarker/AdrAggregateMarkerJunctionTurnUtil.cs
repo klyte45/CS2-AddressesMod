@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Unity.Entities;
 using Unity.Mathematics;
 
-namespace BelzontAdr
+namespace BelzontAdr.Utils.AggregateMarker
 {
     /// <summary>
     /// Junction turn-lane checks for road-entrance incoming validation (two-way carriageways).

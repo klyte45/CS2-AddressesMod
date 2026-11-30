@@ -65,10 +65,15 @@ export function normalizeDefaults(data: Partial<AggregateMarkerKindDefaults> | n
         && ObjectTyped.entries(PylonFormat).some((x) => typeof x[1] === "number" && x[1] === data.pylonFormat)
         ? data.pylonFormat
         : KIND_DEFAULTS_FALLBACK.pylonFormat;
-    const positionOffset = vecToApi(vecFromApi(data?.positionOffset as number[] | undefined));
-    const rotationOffset = vecToApi(vecFromApi(data?.rotationOffset as number[] | undefined));
+    const useCustomAsset = !!data?.useCustomAsset;
+    const positionOffset = useCustomAsset
+        ? vecToApi(vecFromApi(data?.positionOffset as number[] | undefined))
+        : vecToApi(ZERO_VEC);
+    const rotationOffset = useCustomAsset
+        ? vecToApi(vecFromApi(data?.rotationOffset as number[] | undefined))
+        : vecToApi(ZERO_VEC);
     return {
-        useCustomAsset: !!data?.useCustomAsset,
+        useCustomAsset,
         customPrefabType: (data?.customPrefabType ?? "").trim(),
         customPrefabName: (data?.customPrefabName ?? "").trim(),
         displayInformation: display,

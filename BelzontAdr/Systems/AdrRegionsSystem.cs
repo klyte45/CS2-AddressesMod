@@ -22,8 +22,6 @@ using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
-using static BelzontAdr.ADRMapUtils;
-using Color = UnityEngine.Color;
 using ColorExtensions = Belzont.Utils.ColorExtensions;
 using Transform = Game.Objects.Transform;
 
@@ -61,9 +59,14 @@ namespace BelzontAdr
             eventCaller($"{SYSTEM_PREFIX}listHighways", ListHighways);
             eventCaller($"{SYSTEM_PREFIX}listTrainTracks", ListTrainTracks);
             eventCaller($"{SYSTEM_PREFIX}listUrbanRoads", ListUrbanRoads);
-            eventCaller($"{SYSTEM_PREFIX}getCityTerrain", () => GetCityMapBase64(m_terrainSystem.heightmap as RenderTexture, x => x.r, MapType.Topographic));
-            eventCaller($"{SYSTEM_PREFIX}getCityWater", () => GetCityMapBase64(m_waterSystem.WaterTexture, x => x.r, MapType.Transparency));
-            eventCaller($"{SYSTEM_PREFIX}getCityWaterPollution", () => GetCityMapBase64(m_waterSystem.WaterTexture, x => x.a, MapType.Transparency));
+            eventCaller($"{SYSTEM_PREFIX}requestCityMap", (Func<string, bool, string>)RequestCityMap);
+            eventCaller($"{SYSTEM_PREFIX}isCityMapLoading", IsCityMapLoading);
+            eventCaller($"{SYSTEM_PREFIX}requestNetworkPaths", (Func<bool, MapPathDto[]>)RequestNetworkPaths);
+            eventCaller($"{SYSTEM_PREFIX}isNetworkPathsLoading", IsNetworkPathsLoading);
+            // Legacy sync wrappers — prefer requestCityMap / onCityMapReady
+            eventCaller($"{SYSTEM_PREFIX}getCityTerrain", () => RequestCityMap(MAP_KIND_TERRAIN, false) ?? string.Empty);
+            eventCaller($"{SYSTEM_PREFIX}getCityWater", () => RequestCityMap(MAP_KIND_WATER, false) ?? string.Empty);
+            eventCaller($"{SYSTEM_PREFIX}getCityWaterPollution", () => RequestCityMap(MAP_KIND_WATER_POLLUTION, false) ?? string.Empty);
             eventCaller($"{SYSTEM_PREFIX}getLandRegionNeighborhood", GetLandRegionNeighborhood);
             eventCaller($"{SYSTEM_PREFIX}getWaterRegionNeighborhood", GetWaterRegionNeighborhood);
             eventCaller($"{SYSTEM_PREFIX}getAirRegionNeighborhood", GetAirRegionNeighborhood);
@@ -72,20 +75,7 @@ namespace BelzontAdr
             eventCaller($"{SYSTEM_PREFIX}removeRegionCity", RemoveRegionCity);
         }
 
-        private string GetCityMapBase64(RenderTexture texture, Func<Color, float> channelSelector, MapType mapType)
-        {
-            Texture2D t2d = null;
-            try
-            {
-                t2d = RenderTextureTo2D(texture, channelSelector, mapType);
-                return EncodeToBase64(t2d);
-            }
-            finally
-            {
-                GameObject.Destroy(t2d);
-            }
-        }
-        private string EncodeToBase64(Texture2D texture2D) => $"data:image/png;base64,{Convert.ToBase64String(texture2D.EncodeToPNG())}";
+        private static string EncodeToBase64(Texture2D texture2D) => $"data:image/png;base64,{Convert.ToBase64String(texture2D.EncodeToPNG())}";
 
         public void SetupCaller(Action<string, object[]> eventCaller)
         {
@@ -419,6 +409,8 @@ namespace BelzontAdr
             {
                 runOnUpdate.Dequeue().Invoke();
             }
+            TickMapGeneration();
+            TickNetworkPathGeneration();
             if (!m_outsideConnectionsUnmapped.IsEmpty)
             {
                 var landArray = new NativeArray<CityJobData>(GetLandRegionNeighborhood().Select(x => x.ToCityJobData()).ToArray(), Allocator.TempJob);

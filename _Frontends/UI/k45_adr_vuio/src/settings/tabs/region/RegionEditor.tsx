@@ -1,4 +1,4 @@
-import { CityResponseData, Entity, EnumValueType, RegionService } from "adr";
+import { CityResponseData, Entity, EnumValueType, MapPathDto, RegionService } from "adr";
 import { VanillaComponentResolver } from "@klyte45/vuio-commons";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { translate } from "../../translate";
@@ -37,15 +37,6 @@ interface ObjectOutsideConnectionResponse {
     outsideConnectionType: EnumValueType<OutsideConnectionType>;
 }
 
-interface AggregationData {
-    entity: Entity;
-    name: string;
-    curves: [[number, number, number], [number, number, number], [number, number, number], [number, number, number]][];
-    nodes: Entity[];
-    /** Registry highway id from ADR aggregate; empty/default when not associated. */
-    highwayId: string;
-}
-
 export type ExtraMapPoint = {
     x: number;
     y: number;
@@ -59,17 +50,34 @@ type PointerSnapshot = {
 };
 
 const DEFAULT_MAP_ZOOM = 5 / 7;
+const DEFAULT_HIGHWAY_ID = "00000000000000000000000000000000";
+
+function layerClassName(layer: string): string {
+    switch (layer) {
+        case "highway": return styles.mapHighway;
+        case "train": return styles.mapTrainTrack;
+        case "urban": return styles.mapUrbanRoads;
+        default: return styles.mapUrbanRoads;
+    }
+}
+
+function pathElementId(item: MapPathDto, index: number): string {
+    const prefix = item.layer === "highway" ? "tr" : item.layer === "train" ? "hw" : "rd";
+    if (item.entity?.Index != null) {
+        return `${prefix}_${item.entity.Index}_${item.entity.Version}`;
+    }
+    return `${prefix}_coalesced_${index}`;
+}
 
 export const RegionEditor = () => {
     const [currentTab, setCurrentTab] = useState<RegionTabKey>("highways");
     const [buildIdx, setBuildIdx] = useState(0);
-    const [isLoading, setIsLoading] = useState(false);
+    const [shellReady, setShellReady] = useState(false);
+    const [mapReady, setMapReady] = useState(false);
     const [mapSize, setMapSize] = useState<number[]>([]);
     const [mapOffset, setMapOffset] = useState<number[]>([]);
     const [outsideConnections, setOutsideConnections] = useState<ObjectOutsideConnectionResponse[]>([]);
-    const [highways, setHighways] = useState<AggregationData[]>([]);
-    const [trainTracks, setTrainTracks] = useState<AggregationData[]>([]);
-    const [urbanRoads, setUrbanRoads] = useState<AggregationData[]>([]);
+    const [networkPaths, setNetworkPaths] = useState<MapPathDto[]>([]);
     const [terrainMap, setTerrainMap] = useState<string | null>(null);
     const [waterMap, setWaterMap] = useState<string | null>(null);
     const [regionLand, setRegionLand] = useState<CityResponseData[] | null>(null);
@@ -82,41 +90,83 @@ export const RegionEditor = () => {
     const [mapPointSelectionInfo, setMapPointSelectionInfo] = useState<PointerSnapshot>();
     const [extraMapPoints, setExtraMapPoints] = useState<ExtraMapPoint[]>([]);
     const mapRef = useRef<HTMLDivElement>(null);
+    const pendingAssets = useRef({
+        waiting: false,
+        terrain: null as string | null,
+        water: null as string | null,
+        paths: null as MapPathDto[] | null,
+    });
+
+    const tryRevealMap = () => {
+        const p = pendingAssets.current;
+        if (!p.waiting) return;
+        if (!p.terrain || !p.water || p.paths === null) return;
+        setTerrainMap(p.terrain);
+        setWaterMap(p.water);
+        setNetworkPaths(p.paths);
+        p.waiting = false;
+        setMapReady(true);
+        setBuildIdx((x) => x + 1);
+    };
 
     const loadMapData = async () => {
-        setIsLoading(true);
+        setMapReady(false);
+        setTerrainMap(null);
+        setWaterMap(null);
+        setNetworkPaths([]);
+        pendingAssets.current = { waiting: true, terrain: null, water: null, paths: null };
+
         await Promise.all([
             RegionService.getCityBounds().then((x) => {
                 setMapSize([x[3] - x[0], x[4] - x[1], x[5] - x[2]]);
                 setMapOffset([x[0], x[1], x[2]]);
             }),
-            RegionService.listHighways().then(setHighways),
-            RegionService.listTrainTracks().then(setTrainTracks),
-            RegionService.listUrbanRoads().then(setUrbanRoads),
             RegionService.listOutsideConnections().then(setOutsideConnections),
-            RegionService.getCityTerrain().then(setTerrainMap),
-            RegionService.getCityWater().then(setWaterMap),
             RegionService.getLandRegionNeighborhood().then(setRegionLand),
             RegionService.getWaterRegionNeighborhood().then(setRegionWater),
             RegionService.getAirRegionNeighborhood().then(setRegionAir),
         ]);
+        setShellReady(true);
         setBuildIdx((x) => x + 1);
-        setIsLoading(false);
+
+        const [terrain, water, paths] = await Promise.all([
+            RegionService.requestCityMap("terrain", true),
+            RegionService.requestCityMap("water", true),
+            RegionService.requestNetworkPaths(true),
+        ]);
+        if (terrain) pendingAssets.current.terrain = terrain;
+        if (water) pendingAssets.current.water = water;
+        if (paths) pendingAssets.current.paths = paths;
+        tryRevealMap();
     };
 
     const reloadNeighborhoods = async () => {
-        setIsLoading(true);
         await Promise.all([
             RegionService.getLandRegionNeighborhood().then(setRegionLand),
             RegionService.getWaterRegionNeighborhood().then(setRegionWater),
             RegionService.getAirRegionNeighborhood().then(setRegionAir),
         ]);
         setBuildIdx((x) => x + 1);
-        setIsLoading(false);
     };
 
     useEffect(() => {
+        const onMapReady = (kind: string, dataUrl: string) => {
+            if (kind === "terrain") pendingAssets.current.terrain = dataUrl;
+            else if (kind === "water") pendingAssets.current.water = dataUrl;
+            else return;
+            tryRevealMap();
+        };
+        const onPathsReady = (paths: MapPathDto[]) => {
+            pendingAssets.current.paths = paths ?? [];
+            tryRevealMap();
+        };
+        RegionService.onCityMapReady(onMapReady);
+        RegionService.onNetworkPathsReady(onPathsReady);
         void loadMapData();
+        return () => {
+            RegionService.offCityMapReady();
+            RegionService.offNetworkPathsReady();
+        };
     }, []);
 
     const onWheel = (event: React.WheelEvent<HTMLDivElement>) => {
@@ -166,7 +216,7 @@ export const RegionEditor = () => {
     const TabBar = VR.TabBar;
     const Tab = VR.Tab;
 
-    if (buildIdx < 1 || isLoading) {
+    if (!shellReady || mapSize.length < 3) {
         return <div className={styles.loadmapWait}>{translate("regionSettings.loadmap")}</div>;
     }
 
@@ -195,89 +245,105 @@ export const RegionEditor = () => {
             <div
                 className={`${styles.mapSide} k45_btnHost`}
                 style={{ "--currentZoom": effZoom } as CSSProperties}
-                onWheel={onWheel}
+                onWheel={mapReady ? onWheel : undefined}
                 onMouseLeave={() => setMouseInfo(undefined)}
-                onDoubleClick={(event) => setMapPointSelectionInfo({ clientX: event.clientX, clientY: event.clientY })}
-                onMouseMove={onMouseMove}
+                onDoubleClick={mapReady ? (event) => setMapPointSelectionInfo({ clientX: event.clientX, clientY: event.clientY }) : undefined}
+                onMouseMove={mapReady ? onMouseMove : undefined}
             >
-                <MapDiv
-                    ref={mapRef}
-                    waterMap={waterMap}
-                    cityMap={terrainMap}
-                    style={{ transform: `translate(-50%, -50%) scale(${zoom / 20}) translate(${mapTranslationX}%, ${mapTranslationY}%)` }}
-                    beforeAnyLayer={svgNeighborsDraw.length > 0 && (
-                        <svg
-                            viewBox={[mapOffset[0] * mapBeyondBordersSizeMultiplier, mapOffset[2] * mapBeyondBordersSizeMultiplier, mapSize[0] * mapBeyondBordersSizeMultiplier, mapSize[2] * mapBeyondBordersSizeMultiplier].join(" ")}
-                            width={`${mapBeyondBordersSizeMultiplier * 100}%`}
-                            height={`${mapBeyondBordersSizeMultiplier * 100}%`}
-                            style={{ transform: `translate(-${50 - 50 / mapBeyondBordersSizeMultiplier}%, -${50 - 50 / mapBeyondBordersSizeMultiplier}%)` }}
-                        >
-                            {svgNeighborsDraw}
-                        </svg>
-                    )}
-                >
-                    <svg
-                        viewBox={[mapOffset[0] * mapBeyondBordersSizeMultiplier, mapOffset[2] * mapBeyondBordersSizeMultiplier, mapSize[0] * mapBeyondBordersSizeMultiplier, mapSize[2] * mapBeyondBordersSizeMultiplier].join(" ")}
-                        width={`${mapBeyondBordersSizeMultiplier * 100}%`}
-                        height={`${mapBeyondBordersSizeMultiplier * 100}%`}
-                        className={styles.pathsOverlay}
-                        style={{ transform: `translate(-${50 - 50 / mapBeyondBordersSizeMultiplier}%, -${50 - 50 / mapBeyondBordersSizeMultiplier}%) scaleY(-1)` }}
-                    >
-                        {urbanRoads.map((item, i) => <path key={`urban_${i}`} d={item.curves.map((curve) => `M ${curve[0][0]} ${curve[0][2]} C ${curve[1][0]} ${curve[1][2]}, ${curve[2][0]} ${curve[2][2]}, ${curve[3][0]} ${curve[3][2]}`).join(" ")} className={[styles.mapUrbanRoads, `hwId_${item.highwayId}`].join(" ")} id={`rd_${item.entity.Index}_${item.entity.Version}`} />)}
-                        {trainTracks.map((item, i) => <path key={`train_${i}`} d={item.curves.map((curve) => `M ${curve[0][0]} ${curve[0][2]} C ${curve[1][0]} ${curve[1][2]}, ${curve[2][0]} ${curve[2][2]}, ${curve[3][0]} ${curve[3][2]}`).join(" ")} className={[styles.mapTrainTrack, `hwId_${item.highwayId}`].join(" ")} id={`hw_${item.entity.Index}_${item.entity.Version}`} />)}
-                        {highways.map((item, i) => <path key={`highway_${i}`} d={item.curves.map((curve) => `M ${curve[0][0]} ${curve[0][2]} C ${curve[1][0]} ${curve[1][2]}, ${curve[2][0]} ${curve[2][2]}, ${curve[3][0]} ${curve[3][2]}`).join(" ")} className={[styles.mapHighway, `hwId_${item.highwayId}`].join(" ")} id={`tr_${item.entity.Index}_${item.entity.Version}`} />)}
-                    </svg>
-                    {extraMapPoints.map((item, i) => {
-                        const { bottom, left } = asRelativePosition(item, mapOffset, mapSize);
-                        return (
-                            <div
-                                key={`${i}_${item.id}`}
-                                className={[styles.extraMapPoint, ...(item.classNames ?? [])].join(" ")}
-                                style={{ left: `${left}%`, bottom: `${100 - bottom}%` }}
-                            >
-                                <div className={styles.extraMapPointLabel}>★</div>
-                            </div>
-                        );
-                    })}
-                    {selectionPosition && (() => {
-                        const { bottom, left } = asRelativePosition(selectionPosition, mapOffset, mapSize);
-                        return <div className={styles.selectedPoint} style={{ left: `${left}%`, bottom: `${100 - bottom}%` }} />;
-                    })()}
-                    {outsideConnections
-                        .filter((item) => ![OutsideConnectionType.Pipe, OutsideConnectionType.Electricity].includes(item.outsideConnectionType.value__))
-                        .map((item, i) => {
-                            const { bottom, left } = asRelativePosition({ x: item.position[0], y: -item.position[2] }, mapOffset, mapSize);
-                            const nameRotationDeg = bottom < 1 ? 45 : bottom > 99 ? -45 : 0;
-                            const isAtLeft = left < 1;
-
-                            return (
-                                <div
-                                    key={`outside_${i}`}
-                                    className={[styles.outsideConnectionPoint, styles[OutsideConnectionType[item.outsideConnectionType.value__]]].join(" ")}
-                                    style={{ left: `${left}%`, bottom: `${bottom}%` }}
+                {!mapReady || !terrainMap || !waterMap ? (
+                    <div className={styles.loadmapWait}>{translate("regionSettings.loadmap")}</div>
+                ) : (
+                    <>
+                        <MapDiv
+                            ref={mapRef}
+                            waterMap={waterMap}
+                            cityMap={terrainMap}
+                            style={{ transform: `translate(-50%, -50%) scale(${zoom / 20}) translate(${mapTranslationX}%, ${mapTranslationY}%)` }}
+                            beforeAnyLayer={svgNeighborsDraw.length > 0 && (
+                                <svg
+                                    viewBox={[mapOffset[0] * mapBeyondBordersSizeMultiplier, mapOffset[2] * mapBeyondBordersSizeMultiplier, mapSize[0] * mapBeyondBordersSizeMultiplier, mapSize[2] * mapBeyondBordersSizeMultiplier].join(" ")}
+                                    width={`${mapBeyondBordersSizeMultiplier * 100}%`}
+                                    height={`${mapBeyondBordersSizeMultiplier * 100}%`}
+                                    style={{ transform: `translate(-${50 - 50 / mapBeyondBordersSizeMultiplier}%, -${50 - 50 / mapBeyondBordersSizeMultiplier}%)` }}
                                 >
+                                    {svgNeighborsDraw}
+                                </svg>
+                            )}
+                        >
+                            <svg
+                                viewBox={[mapOffset[0] * mapBeyondBordersSizeMultiplier, mapOffset[2] * mapBeyondBordersSizeMultiplier, mapSize[0] * mapBeyondBordersSizeMultiplier, mapSize[2] * mapBeyondBordersSizeMultiplier].join(" ")}
+                                width={`${mapBeyondBordersSizeMultiplier * 100}%`}
+                                height={`${mapBeyondBordersSizeMultiplier * 100}%`}
+                                className={styles.pathsOverlay}
+                                style={{ transform: `translate(-${50 - 50 / mapBeyondBordersSizeMultiplier}%, -${50 - 50 / mapBeyondBordersSizeMultiplier}%) scaleY(-1)` }}
+                            >
+                                {networkPaths.map((item, i) => {
+                                    const hwClass = item.highwayId && item.highwayId !== DEFAULT_HIGHWAY_ID
+                                        ? `hwId_${item.highwayId}`
+                                        : undefined;
+                                    return (
+                                        <path
+                                            key={`${item.layer}_${i}_${item.entity?.Index ?? "c"}`}
+                                            d={item.d}
+                                            className={[layerClassName(item.layer), hwClass].filter(Boolean).join(" ")}
+                                            id={pathElementId(item, i)}
+                                        />
+                                    );
+                                })}
+                            </svg>
+                            {extraMapPoints.map((item, i) => {
+                                const { bottom, left } = asRelativePosition(item, mapOffset, mapSize);
+                                return (
                                     <div
-                                        className={[styles.name, isAtLeft ? styles.leftName : ""].join(" ")}
-                                        style={{
-                                            transformOrigin: "center left",
-                                            transform: `translate(0, ${nameRotationDeg < 22.5 ? "-50%" : "0"}) rotate(${nameRotationDeg}deg)`,
-                                        }}
+                                        key={`${i}_${item.id}`}
+                                        className={[styles.extraMapPoint, ...(item.classNames ?? [])].join(" ")}
+                                        style={{ left: `${left}%`, bottom: `${100 - bottom}%` }}
                                     >
-                                        {item.name}
+                                        <div className={styles.extraMapPointLabel}>★</div>
                                     </div>
-                                </div>
-                            );
-                        })}
-                </MapDiv>
-                {currentMouseHoverPosition && <div className={styles.hoverPositionBox}>{`(${currentMouseHoverPosition.x.toFixed(1)} ; ${currentMouseHoverPosition.y.toFixed(1)})`}</div>}
-                <div className={styles.selectedPositionBox}>
-                    <div className={styles.circleLegend} />
-                    {selectionPosition
-                        ? `(${selectionPosition.x.toFixed(1)} ; ${selectionPosition.y.toFixed(1)}) | Δ (0;0) = ${Math.sqrt(selectionPosition.x * selectionPosition.x + selectionPosition.y * selectionPosition.y).toFixed(2)}m`
-                        : translate("regionSettings.doubleClickToSelectPoint")}
-                </div>
-                <button type="button" onClick={() => void loadMapData()} className={["neutralBtn", styles.reloadButton].join(" ")}>{translate("regionSettings.reloadMapButton")}</button>
-                <button type="button" onClick={() => setSelectedRegionMapType((selectedRegionMapType + 1) % 4)} className={["neutralBtn", styles.toggleMapMode].join(" ")}>{translate(`regionSettings.mapModeName.${selectedRegionMapType}`)}</button>
+                                );
+                            })}
+                            {selectionPosition && (() => {
+                                const { bottom, left } = asRelativePosition(selectionPosition, mapOffset, mapSize);
+                                return <div className={styles.selectedPoint} style={{ left: `${left}%`, bottom: `${100 - bottom}%` }} />;
+                            })()}
+                            {outsideConnections
+                                .filter((item) => ![OutsideConnectionType.Pipe, OutsideConnectionType.Electricity].includes(item.outsideConnectionType.value__))
+                                .map((item, i) => {
+                                    const { bottom, left } = asRelativePosition({ x: item.position[0], y: -item.position[2] }, mapOffset, mapSize);
+                                    const nameRotationDeg = bottom < 1 ? 45 : bottom > 99 ? -45 : 0;
+                                    const isAtLeft = left < 1;
+
+                                    return (
+                                        <div
+                                            key={`outside_${i}`}
+                                            className={[styles.outsideConnectionPoint, styles[OutsideConnectionType[item.outsideConnectionType.value__]]].join(" ")}
+                                            style={{ left: `${left}%`, bottom: `${bottom}%` }}
+                                        >
+                                            <div
+                                                className={[styles.name, isAtLeft ? styles.leftName : ""].join(" ")}
+                                                style={{
+                                                    transformOrigin: "center left",
+                                                    transform: `translate(0, ${nameRotationDeg < 22.5 ? "-50%" : "0"}) rotate(${nameRotationDeg}deg)`,
+                                                }}
+                                            >
+                                                {item.name}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                        </MapDiv>
+                        {currentMouseHoverPosition && <div className={styles.hoverPositionBox}>{`(${currentMouseHoverPosition.x.toFixed(1)} ; ${currentMouseHoverPosition.y.toFixed(1)})`}</div>}
+                        <div className={styles.selectedPositionBox}>
+                            <div className={styles.circleLegend} />
+                            {selectionPosition
+                                ? `(${selectionPosition.x.toFixed(1)} ; ${selectionPosition.y.toFixed(1)}) | Δ (0;0) = ${Math.sqrt(selectionPosition.x * selectionPosition.x + selectionPosition.y * selectionPosition.y).toFixed(2)}m`
+                                : translate("regionSettings.doubleClickToSelectPoint")}
+                        </div>
+                        <button type="button" onClick={() => void loadMapData()} className={["neutralBtn", styles.reloadButton].join(" ")}>{translate("regionSettings.reloadMapButton")}</button>
+                        <button type="button" onClick={() => setSelectedRegionMapType((selectedRegionMapType + 1) % 4)} className={["neutralBtn", styles.toggleMapMode].join(" ")}>{translate(`regionSettings.mapModeName.${selectedRegionMapType}`)}</button>
+                    </>
+                )}
             </div>
             <div className={styles.dataSide}>
                 <div className={styles.regionNav}>

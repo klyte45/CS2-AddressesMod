@@ -8,10 +8,12 @@ import {
 import { LocElementType, VanillaComponentResolver, VanillaWidgets } from "@klyte45/vuio-commons";
 import { LocElement } from "cs2/bindings";
 import { DropdownItem } from "cs2/bindings";
-import { ConfirmationDialog, Portal } from "cs2/ui";
+import { ConfirmationDialog, Portal, Scrollable } from "cs2/ui";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { HwPropsPresetsIoFooter } from "./HwPropsPresetsIoFooter";
 import { translate } from "utility/translate";
 import { KindDefaultsSettingsCard } from "./KindDefaultsSettingsCard";
+import { WarningSignCatalogSection } from "./WarningSignCatalogSection";
 import styles from "./aggregateMarkerKindSettings.module.scss";
 import { FocusDisabled } from "cs2/input";
 
@@ -28,7 +30,15 @@ const KIND_SECTIONS: { kind: AdrAggregateMarkerKind; titleKey: string }[] = [
 
 const clampPresetName = (name: string) => name.trim().slice(0, 30);
 
-const KindCatalogSection = ({ kind, titleKey }: { kind: AdrAggregateMarkerKind; titleKey: string }) => {
+const KindCatalogSection = ({
+    kind,
+    titleKey,
+    catalogReloadToken,
+}: {
+    kind: AdrAggregateMarkerKind;
+    titleKey: string;
+    catalogReloadToken: number;
+}) => {
     const VR = VanillaComponentResolver.instance;
     const VW = VanillaWidgets.instance;
     const StringDD = VW?.DropdownField<string>();
@@ -69,11 +79,24 @@ const KindCatalogSection = ({ kind, titleKey }: { kind: AdrAggregateMarkerKind; 
 
     useEffect(() => {
         void refresh();
-    }, [refresh]);
+    }, [refresh, catalogReloadToken]);
 
     useEffect(() => {
         setDisplayName(selectedPreset?.displayName ?? "");
     }, [selectedPreset?.id, selectedPreset?.displayName]);
+
+    const commitDisplayName = useCallback(async () => {
+        if (!selectedPreset) {
+            return;
+        }
+        const value = clampPresetName(displayName);
+        if (!value || value === selectedPreset.displayName) {
+            setDisplayName(selectedPreset.displayName);
+            return;
+        }
+        await AggregateMarkerKindService.renamePreset(kind, selectedPreset.id, value);
+        await refresh();
+    }, [selectedPreset, displayName, kind, refresh]);
 
     const onAdd = async () => {
         const added = await AggregateMarkerKindService.addPreset(kind);
@@ -92,7 +115,7 @@ const KindCatalogSection = ({ kind, titleKey }: { kind: AdrAggregateMarkerKind; 
     }, [kind, selectedPreset]);
 
     const save = useCallback(
-        async (data: AggregateMarkerKindDefaults) => {
+        async (data: AggregateMarkerKindDefaults, options?: { silent?: boolean }) => {
             if (!selectedPreset) {
                 return;
             }
@@ -101,7 +124,9 @@ const KindCatalogSection = ({ kind, titleKey }: { kind: AdrAggregateMarkerKind; 
                 await AggregateMarkerKindService.renamePreset(kind, selectedPreset.id, value);
             }
             await AggregateMarkerKindService.setPreset(kind, selectedPreset.id, value, data);
-            await refresh();
+            if (!options?.silent) {
+                await refresh();
+            }
         },
         [kind, selectedPreset, displayName, refresh],
     );
@@ -195,6 +220,7 @@ const KindCatalogSection = ({ kind, titleKey }: { kind: AdrAggregateMarkerKind; 
                                         maxLength={30}
                                         disabled={!selectedPreset}
                                         onChange={(v) => setDisplayName(v.slice(0, 30))}
+                                        onChangeEnd={() => { void commitDisplayName(); }}
                                     />
                                 }
                             />
@@ -242,12 +268,27 @@ const KindCatalogSection = ({ kind, titleKey }: { kind: AdrAggregateMarkerKind; 
     );
 };
 
-export const AggregateMarkerKindCatalogCmp = () => (
-    <FocusDisabled>
-        <div className={`${styles.cardGrid} k45_btnHost`}>
-            {KIND_SECTIONS.map((section) => (
-                <KindCatalogSection key={section.kind} kind={section.kind} titleKey={section.titleKey} />
-            ))}
-        </div>
-    </FocusDisabled>
-);
+export const AggregateMarkerKindCatalogCmp = () => {
+    const [catalogReloadToken, setCatalogReloadToken] = useState(0);
+
+    return (
+        <FocusDisabled>
+            <div className={styles.k45_outerKindCatalog}>
+                <Scrollable>
+                    <div className={`${styles.cardGrid} k45_btnHost`}>
+                        {KIND_SECTIONS.map((section) => (
+                            <KindCatalogSection
+                                key={section.kind}
+                                kind={section.kind}
+                                titleKey={section.titleKey}
+                                catalogReloadToken={catalogReloadToken}
+                            />
+                        ))}
+                        <WarningSignCatalogSection catalogReloadToken={catalogReloadToken} />
+                    </div>
+                </Scrollable>
+                <HwPropsPresetsIoFooter onCatalogChanged={() => setCatalogReloadToken((t) => t + 1)} />
+            </div>
+        </FocusDisabled>
+    );
+};

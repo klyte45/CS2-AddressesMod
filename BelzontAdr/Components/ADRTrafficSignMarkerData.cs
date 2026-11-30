@@ -5,14 +5,14 @@ using Unity.Entities;
 namespace BelzontAdr
 {
     /// <summary>
-    /// CTB / traffic-sign semantics on generated warning-sign markers (not on <see cref="ADRHighwayMarkerData"/>).
+    /// MBST / traffic-sign semantics on generated warning-sign markers (not on <see cref="ADRHighwayMarkerData"/>).
     /// </summary>
     public struct ADRTrafficSignMarkerData : IComponentData, ISerializable
     {
         private const uint CURRENT_VERSION = 0;
 
         public TrafficSignGroup group;
-        public CtbWarningSignCode signCode;
+        public MbstWarningSignCode signCode;
         public float distanceToConditionMeters;
         public float distanceToConditionEndMeters;
         public TrafficSignAnchorKind anchorKind;
@@ -25,7 +25,7 @@ namespace BelzontAdr
         public static ADRTrafficSignMarkerData CreateDefault() => new()
         {
             group = TrafficSignGroup.None,
-            signCode = CtbWarningSignCode.None,
+            signCode = MbstWarningSignCode.None,
             anchorKind = TrafficSignAnchorKind.ChainMeter,
             conditionAnchor = Entity.Null,
         };
@@ -54,7 +54,7 @@ namespace BelzontAdr
             reader.Read(out byte groupByte);
             group = (TrafficSignGroup)groupByte;
             reader.Read(out int code);
-            signCode = (CtbWarningSignCode)code;
+            signCode = (MbstWarningSignCode)code;
             reader.Read(out distanceToConditionMeters);
             reader.Read(out distanceToConditionEndMeters);
             reader.Read(out byte anchorByte);

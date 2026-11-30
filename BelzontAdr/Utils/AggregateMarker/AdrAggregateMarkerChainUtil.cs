@@ -1,10 +1,11 @@
+using BelzontAdr;
 using Colossal.Entities;
 using Game.Net;
 using Game.Prefabs;
 using Unity.Entities;
 using Unity.Mathematics;
 
-namespace BelzontAdr
+namespace BelzontAdr.Utils.AggregateMarker
 {
     /// <summary>
     /// Chain-distance helpers for aggregate-owned mileage markers (walk mirrors <see cref="AdrRoadAddressNumbering.TryGetDistanceAlongAdr"/>).

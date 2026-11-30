@@ -1,7 +1,7 @@
 ﻿#if !RELEASE
 #define LOCAL
 #endif
-using AddressesCS2.Prefabs;
+using BelzontAdr.Prefabs;
 using BelzontCommons.Assets;
 using Colossal.IO.AssetDatabase;
 

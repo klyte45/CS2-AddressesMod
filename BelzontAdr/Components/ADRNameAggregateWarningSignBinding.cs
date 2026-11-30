@@ -5,7 +5,7 @@ using Unity.Entities;
 namespace BelzontAdr
 {
     /// <summary>
-    /// Per-highway CTB code → preset binding. <see cref="presetId"/> == default means disabled.
+    /// Per-highway MBST code → preset binding. <see cref="presetId"/> == default means disabled.
     /// Sibling buffer on <see cref="ADRNameAggregate"/> with <see cref="ADRNameAggregateMarkerRules"/>.
     /// </summary>
     [InternalBufferCapacity(0)]

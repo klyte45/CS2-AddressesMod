@@ -28,11 +28,10 @@ namespace BelzontAdr
             AdrTrafficSignWalkUtil.CollectJunctionNodesOnWalk(entityManager, walk, s_junctionNodes);
 
             AdrTrafficSignCurveUtil.CollectRawCandidates(entityManager, walk, s_segments, output);
-            AdrTrafficSignNodeUtil.CollectRawCandidates(
-                entityManager, adrMain, highwayRoutes, walk, s_junctionNodes, output);
-            AdrTrafficSignProfileUtil.CollectRawCandidates(entityManager, walk, s_segments, output);
-            AdrTrafficSignProximityUtil.CollectRawCandidates(
-                entityManager, adrMain, highwayRoutes, walk, s_junctionNodes, output);
+            AdrTrafficSignDoc26Util.CollectRawCandidates(
+                entityManager, adrMain, highwayRoutes, walk, s_segments, s_junctionNodes, output);
+
+            AdrTrafficSignChainRunUtil.StampContiguousRunIndices(s_segments, output);
         }
     }
 }

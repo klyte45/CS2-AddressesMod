@@ -40,6 +40,8 @@ namespace BelzontAdr
             // LBL-02/03/04: TMP bake + placement + FillNameMeshes (after vanilla AggregateMeshSystem prefab init).
             updateSystem.UpdateAfter<AdrRoadNameLabelMeshSystem, AggregateMeshSystem>(SystemUpdatePhase.PreCulling);
             updateSystem.UpdateBefore<PreDeserialize<AdrRoadNameLabelMeshSystem>>(SystemUpdatePhase.Deserialize);
+            // MK-08: regenerate desired slots vs saved markers after city load (detector revision, poses, orphans).
+            updateSystem.UpdateAfter<PostDeserialize<AdrAggregateMarkerReconcileSystem>>(SystemUpdatePhase.Deserialize);
             // LBL-04: name DrawMesh path (parity with AggregateRenderSystem name loop; no arrows).
             updateSystem.UpdateAt<AdrRoadNameLabelRenderSystem>(SystemUpdatePhase.Rendering);
             // LBL-05 H1: rewrite CreationDefinition AggregateElement (S1 remainder / S2 ADR) before highlight.

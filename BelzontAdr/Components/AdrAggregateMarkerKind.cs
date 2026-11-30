@@ -8,7 +8,7 @@ namespace BelzontAdr
         Mileage = 0,
         /// <summary>Highway entrance / ID signs at non-member junctions — <see cref="AdrAggregateMarkerRoadEntranceGenerator"/>.</summary>
         RoadEntrance = 1,
-        /// <summary>CTB warning signs along highway chain (generator WS-03, future).</summary>
+        /// <summary>MBST warning signs along highway chain (generator WS-03, future).</summary>
         WarningSign = 2,
     }
 

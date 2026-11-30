@@ -1,3 +1,4 @@
+using BelzontAdr;
 using Colossal.Entities;
 using Colossal.Mathematics;
 using Game.Net;
@@ -7,7 +8,7 @@ using System.Collections.Generic;
 using Unity.Entities;
 using Unity.Mathematics;
 
-namespace BelzontAdr
+namespace BelzontAdr.Utils.AggregateMarker
 {
     public static class AdrAggregateMarkerPoseUtil
     {
@@ -105,6 +106,23 @@ namespace BelzontAdr
                 ? rightRoad > leftRoad
                 : forwardRoad >= backwardRoad;
             return new CrossSection(isOneWay, hasMedian && !isOneWay, rightSideDriven);
+        }
+
+        /// <summary>
+        /// Divided roadway for detectors and rules (A-42 transitions, road metadata, etc.).
+        /// Uses <see cref="RoadComposition.m_Flags"/> on the net composition prefab entity
+        /// (<c>Composition.m_Edge</c>) — not <see cref="CrossSection.HasMedian"/>, which is
+        /// buildable median areas for shoulder/median marker snap.
+        /// </summary>
+        public static bool EdgeHasSeparatedCarriageways(EntityManager entityManager, Entity edge)
+        {
+            if (!entityManager.TryGetComponent(edge, out Composition composition)
+                || !entityManager.TryGetComponent(composition.m_Edge, out RoadComposition roadComposition))
+            {
+                return false;
+            }
+
+            return (roadComposition.m_Flags & Game.Prefabs.RoadFlags.SeparatedCarriageways) != 0;
         }
 
         /// <summary>

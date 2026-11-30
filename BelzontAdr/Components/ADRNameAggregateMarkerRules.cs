@@ -8,7 +8,7 @@ namespace BelzontAdr
     /// <summary>
     /// Authored marker generation rules on an <see cref="ADRNameAggregate"/>.
     /// Always present with defaults (opt-in mileage; no hide behavior in v1).
-    /// CTB warning-sign preset bindings: <see cref="ADRNameAggregateWarningSignBinding"/> buffer on the same entity (no master enable flag).
+    /// MBST warning-sign preset bindings: <see cref="ADRNameAggregateWarningSignBinding"/> buffer on the same entity (no master enable flag).
     /// </summary>
     public struct ADRNameAggregateMarkerRules : IComponentData, IQueryTypeParameter, ISerializable
     {

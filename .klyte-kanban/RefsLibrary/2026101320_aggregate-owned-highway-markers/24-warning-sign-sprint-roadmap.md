@@ -1,6 +1,6 @@
 # Aggregate-owned CTB warning signs — multi-sprint roadmap & Kanban catalog
 
-*Added: 2026-11-24 · Hub: [15](15-warning-sign-detection-overview.md) · Registry: [16](16-ctb-warning-sign-registry.md) · Detectors: [17](17-detection-curve-geometry.md)–[20](20-detection-proximity-crossnet.md) · WE: [21](21-warning-sign-we-integration.md) · Research: [22](22-warning-sign-research-index.md), [23](23-warning-sign-verified-backend-apis.md) · Presets: [14](14-named-model-presets-up-to-20.md) (**MM shipped**) · Foundation: MK / EN / MM delivered*
+*Added: 2026-11-24 · Hub: [15](15-warning-sign-detection-overview.md) · Registry: [16](16-ctb-warning-sign-registry.md) · Detectors: [17](17-detection-curve-geometry.md) + [26](26-a-6-a-15-raw-rules.md) · WE: [21](21-warning-sign-we-integration.md) · Research: [22](22-warning-sign-research-index.md), [23](23-warning-sign-verified-backend-apis.md) · Presets: [14](14-named-model-presets-up-to-20.md) (**MM shipped**) · Foundation: MK / EN / MM delivered*
 
 ## Goal
 
@@ -14,7 +14,7 @@ This catalog is for **future** coding sprints. Create Kanban board tasks via MCP
 |------------|-----|
 | MK + EN + **MM** (**delivered**) | Reconcile, ownership, lateral pose, `Hash128` catalog, highway rules host |
 | [16](16-ctb-warning-sign-registry.md) | `CtbWarningSignCode`, advisory, spacing, precedence |
-| [17](17-detection-curve-geometry.md)–[20](20-detection-proximity-crossnet.md) | Detector algorithms + tunables |
+| [17](17-detection-curve-geometry.md), [26](26-a-6-a-15-raw-rules.md) | Curve + non-curve detector algorithms + tunables |
 | [23](23-warning-sign-verified-backend-apis.md) | PR-WS **closed** — backend facts for implement |
 | [21](21-warning-sign-we-integration.md) | `ADRTrafficSignMarkerData` vs `ADRHighwayMarkerData` |
 
@@ -74,12 +74,12 @@ Sprint D: WS-04 ──► WS-06 ──► WS-07
 | Order | ID | Title | Size | Depends | Primary docs | Outcome |
 |-------|-----|-------|------|---------|--------------|---------|
 | 1 | WS-01 | Types, component, slot v2, rules CTB map, WarningSign catalog cap | M | MM ✓ | [16](16-ctb-warning-sign-registry.md), [15](15-warning-sign-detection-overview.md) | Save/load; preset cap **3 × N** |
-| 2 | WS-02 | Detector utils (curve, junction, profile, proximity) | **L** | WS-01 | [17](17-detection-curve-geometry.md)–[20](20-detection-proximity-crossnet.md), [23](23-warning-sign-verified-backend-apis.md) | Raw candidate emission APIs |
+| 2 | WS-02 | Detector utils (curve + doc26) | **L** | WS-01 | [17](17-detection-curve-geometry.md), [26](26-a-6-a-15-raw-rules.md), [23](23-warning-sign-verified-backend-apis.md) | Raw candidate emission APIs |
 | 3 | WS-03 | `AdrAggregateMarkerWarningSignGenerator` + chain post-process | **L** | WS-02 | [16](16-ctb-warning-sign-registry.md), [15](15-warning-sign-detection-overview.md) | Desired slots w/ placed chain meters |
 | 4 | WS-04 | Reconcile: register generator; stamp component; preset via CTB map | M | WS-03 | [21](21-warning-sign-we-integration.md), [16](16-ctb-warning-sign-registry.md) | World props + metadata |
 | 5 | WS-05 | `AdrTrafficSignMarkerWEFn` + PSL groups + optional wedefault smoke | M | WS-01 | [21](21-warning-sign-we-integration.md) | WE reads sign semantics |
 | 6 | WS-06 | Regional 3-button UX, advanced modal, highway CTB UI, i18n glossary | **L** | WS-04, MM ✓ | [15](15-warning-sign-detection-overview.md), [16](16-ctb-warning-sign-registry.md) | Player config + reference labels |
-| 7 | WS-07 | Dirty wiring + acceptance / dogfood checklist | M | WS-03–06 | [17](17-detection-curve-geometry.md)–[20](20-detection-proximity-crossnet.md) | Checklist green |
+| 7 | WS-07 | Dirty wiring + acceptance / dogfood checklist | M | WS-03–06 | [17](17-detection-curve-geometry.md), [26](26-a-6-a-15-raw-rules.md) | Checklist green |
 
 ---
 
@@ -102,9 +102,7 @@ Sprint D: WS-04 ──► WS-06 ──► WS-07
 | Util (suggested name) | Doc | Codes (superficial) |
 |------------------------|-----|---------------------|
 | `AdrTrafficSignCurveUtil` | [17](17-detection-curve-geometry.md) | A-1a/b … A-5a/b; span merge; EdgeCurve anchors |
-| `AdrTrafficSignNodeUtil` | [18](18-detection-intersection-topology.md) | A-6, A-7a/b, A-8, A-9, A-12, A-13a/b; roads-only + two-way gates |
-| `AdrTrafficSignProfileUtil` | [19](19-detection-profile-elevation.md) | A-20a/b, A-21a–c (± d/e Later), A-22, A-25, A-42a/b/c |
-| `AdrTrafficSignProximityUtil` | [20](20-detection-proximity-crossnet.md) | A-32b, A-33a/b, A-14, A-16, A-39, A-40; scan window + vehicle-type gates |
+| `AdrTrafficSignDoc26Util` | [26](26-a-6-a-15-raw-rules.md) | Cases 0–5 (everything except curves): A-6a/b … A-45/A-16, profile, flags, mixed-net (A-49/A-50 deferred) |
 
 - Wire constants from [23](23-warning-sign-verified-backend-apis.md) where cited (speed m/s, `Gate`, `Crosswalk`, lane/track flags).
 - Reuse [`AdrNetKindUtil`](../../../BelzontAdr/Utils/AdrNetKind.cs), chain/junction helpers from road entrance / mileage stack.
@@ -157,7 +155,7 @@ Sprint D: WS-04 ──► WS-06 ──► WS-07
 **Outcome:** Acceptance rows from detector docs exercised on real aggregates.
 
 - Expand dirty sources: CTB map, catalog, member geometry, composition/elevation, proximity window invalidates ([15](15-warning-sign-detection-overview.md)).
-- Dogfood matrix (superficial): one smoke per detector family **17–20**; precedence spot-check (A-12 vs A-6); spacing clamp on short chain; rail/tram node (A-40 / A-16 vs A-6).
+- Dogfood matrix (superficial): one smoke per **17** (curves) + **26** (doc26); precedence spot-check (A-12 vs A-6); spacing clamp on short chain; rail/tram node (A-40 / A-16 vs A-6).
 - Document known false positives / tuning backlog; bump `detectorRevision` when constants change.
 - Build verify via **`kcs2m_build_verify`** after product changes.
 
@@ -169,12 +167,12 @@ Sprint D: WS-04 ──► WS-06 ──► WS-07
 |-----|------------------------|-------|
 | [16](16-ctb-warning-sign-registry.md) | Enum, precedence, advisory, spacing, preset naming, reference display | WS-01, WS-03, WS-06 |
 | [17](17-detection-curve-geometry.md) | Curve / winding / S-curve heuristics | WS-02, WS-07 |
-| [18](18-detection-intersection-topology.md) | Junction topology + gates | WS-02, WS-07 |
-| [19](19-detection-profile-elevation.md) | Grade, width, bridge, two-way, median | WS-02, WS-07 |
-| [20](20-detection-proximity-crossnet.md) | LC, tram, signals, school, crosswalk | WS-02, WS-07 |
+| [26](26-a-6-a-15-raw-rules.md) | Non-curve junction / profile / flags / mixed-net (`AdrTrafficSignDoc26Util`) | WS-02, WS-07 |
 | [21](21-warning-sign-we-integration.md) | Component vs highway marker; formulae | WS-04, WS-05 |
 | [22](22-warning-sign-research-index.md) | PR-WS index (**closed**) | — (reference only) |
 | [23](23-warning-sign-verified-backend-apis.md) | Locked backend facts for utils | WS-02, WS-03 |
+
+*Docs 18–20 (intersection / profile / proximity splits) were retired; logic lives in [26](26-a-6-a-15-raw-rules.md) + utils.*
 
 ---
 
@@ -186,7 +184,7 @@ Sprint D: WS-04 ──► WS-06 ──► WS-07
 - [ ] Per-highway map: each shipped code disabled or bound to `[int]`-prefixed preset
 - [ ] UI shows reference label (CTB default) while stored name keeps `[enum int]` prefix
 - [ ] WE formulae return code + distances; optional in-repo layout visible in dev smoke
-- [ ] Roads-only + two-way gates per [16](16-ctb-warning-sign-registry.md) / [18](18-detection-intersection-topology.md)
+- [ ] Roads-only + two-way gates per [16](16-ctb-warning-sign-registry.md) / [26](26-a-6-a-15-raw-rules.md)
 - [ ] Rail/tram nodes emit A-39 / A-40 / A-16 instead of A-6 family when applicable
 - [ ] Dirty edits (geometry, bindings, catalog) refresh markers coherently
 - [ ] i18n full locale coverage for **new** keys introduced in WS-06
@@ -195,6 +193,6 @@ Sprint D: WS-04 ──► WS-06 ──► WS-07
 ## Later (not this epic)
 
 - City-wide non-aggregate warning signs; série B/C on `TrafficSignGroup`
-- A-32a pedestrian area; A-21d/e widening detectors ([19](19-detection-profile-elevation.md))
+- A-32a pedestrian area; richer A-21d/e widening heuristics (doc [26](26-a-6-a-15-raw-rules.md) Case 1)
 - Player-editable advisory tables in regional settings
 - Community WE pack documentation ([21](21-warning-sign-we-integration.md) Later consumers)

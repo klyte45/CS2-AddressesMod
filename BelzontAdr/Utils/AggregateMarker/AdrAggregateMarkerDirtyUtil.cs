@@ -1,7 +1,8 @@
+using BelzontAdr;
 using Colossal.Entities;
 using Unity.Entities;
 
-namespace BelzontAdr
+namespace BelzontAdr.Utils.AggregateMarker
 {
   /// <summary>
   /// MK-08 will call from membership, highway writes, rules, and geometry updates.

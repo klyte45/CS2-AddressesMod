@@ -1,7 +1,8 @@
+**End time:** 2026-11-25 00:22 -0300
+**Start time:** 2026-11-25 00:15 -0300
 # [0114] WS-04-Reconcile-register-generator-stamp-component-preset-via-CTB-map
 
-**Developed by:** 
-
+**Developed by:** Composer 2.5 <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026101320_aggregate-owned-highway-markers/24-warning-sign-sprint-roadmap.md WS-04; 21-warning-sign-we-integration.md; 16-ctb-warning-sign-registry.md
@@ -29,13 +30,13 @@ Sprint D (doc 24): first task after WS-03 generator. Register AdrAggregateMarker
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] Register WarningSign generator on AdrAggregateMarkerReconcileSystem registry
-- [ ] Spawn path: KindDefaults from matched preset + ADRTrafficSignMarkerData fill per doc 21
-- [ ] Stable slot matching includes signCode + placed chain meter + lateral (+ anchor entity as needed)
-- [ ] Disable all CTB codes or clear highway route destroys WarningSign generated markers only
-- [ ] PSL / WE refresh after component writes (coordinate WS-05 groups)
-- [ ] kcs2m_build_verify succeeds after changes
-- [ ] Does not change mileage or road-entrance algorithms
+- [x] Register WarningSign generator on AdrAggregateMarkerReconcileSystem registry
+- [x] Spawn path: KindDefaults from matched preset + ADRTrafficSignMarkerData fill per doc 21
+- [x] Stable slot matching includes signCode + placed chain meter + lateral (+ anchor entity as needed)
+- [x] Disable all CTB codes or clear highway route destroys WarningSign generated markers only
+- [x] PSL / WE refresh after component writes (coordinate WS-05 groups)
+- [x] kcs2m_build_verify succeeds after changes
+- [x] Does not change mileage or road-entrance algorithms
 
 ---
 

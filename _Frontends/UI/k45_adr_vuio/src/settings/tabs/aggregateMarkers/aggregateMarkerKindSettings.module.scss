@@ -73,7 +73,7 @@
     min-width: 0;
 }
 
-.presetSelectRow [class*= dropdown-toggle_] {
+.presetSelectRow [class*=dropdown-toggle_] {
     flex: 1 1 auto;
     margin-right: var(--gap2);
     margin-bottom: var(--gap2);
@@ -83,6 +83,58 @@
     flex: 0 0 auto;
     margin-right: var(--gap2);
     margin-bottom: var(--gap2);
+}
+
+.presetNameSplitRow {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    width: 100%;
+    min-width: 0;
+    gap: var(--gap3);
+    box-sizing: border-box;
+
+    .presetNameSplitCell {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+}
+
+.presetSignCodeDropdown,
+.presetNameSuffixField {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.hwPropsIoFooter {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    width: 100%;
+    margin-top: var(--gap2);
+    padding-top: var(--gap2);
+    border-top: 1rem solid var(--menuBorderColor2);
+
+    button {
+        margin-left: var(--gap2);
+        margin-bottom: var(--gap2);
+    }
+}
+
+.hwPropsExportModal {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap2);
+    width: 100%;
+    min-width: 0;
+}
+
+.hwPropsExportPrompt {
+    font-size: calc(18rem * var(--fontScale));
+    color: var(--menuText2Normal);
 }
 
 .presetClipboardActions {
@@ -96,5 +148,16 @@
     button {
         margin-left: var(--gap2);
         margin-bottom: var(--gap2);
+    }
+}
+
+.k45_outerKindCatalog {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 4rem;
+
+    >[class*=scrollable_] {
+        flex-grow: 1;
     }
 }

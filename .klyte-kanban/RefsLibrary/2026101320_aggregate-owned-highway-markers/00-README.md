@@ -69,14 +69,14 @@ Original draft preferred decisions over exhaustive Game.dll investigation and fl
 14. [14-named-model-presets-up-to-20.md](14-named-model-presets-up-to-20.md) — **named presets** MM-01…MM-08 (**shipped**)
 15. [15-warning-sign-detection-overview.md](15-warning-sign-detection-overview.md) — **CTB warning signs** WS-01…WS-07 hub (**next coding epic**)
 16. [16-ctb-warning-sign-registry.md](16-ctb-warning-sign-registry.md) — codes, precedence, 100 m redistribution
-17. [17-detection-curve-geometry.md](17-detection-curve-geometry.md) — curve variants A-1a/b … A-5a/b
-18. [18-detection-intersection-topology.md](18-detection-intersection-topology.md) — intersection variants
-19. [19-detection-profile-elevation.md](19-detection-profile-elevation.md) — profile variants
-20. [20-detection-proximity-crossnet.md](20-detection-proximity-crossnet.md) — proximity variants
+17. [17-detection-curve-geometry.md](17-detection-curve-geometry.md) — curve variants A-1a/b … A-5a/b (`AdrTrafficSignCurveUtil`)
+26. [26-a-6-a-15-raw-rules.md](26-a-6-a-15-raw-rules.md) — non-curve Cases 0–5 (`AdrTrafficSignDoc26Util`; Case 2 `GetAngleToPoint` azimuths)
 21. [21-warning-sign-we-integration.md](21-warning-sign-we-integration.md) — `ADRTrafficSignMarkerData` + in-repo WE
+*Docs 18–20 (split detectors) retired — superseded by [26](26-a-6-a-15-raw-rules.md).*
 22. [22-warning-sign-research-index.md](22-warning-sign-research-index.md) — PR-WS-* index
 23. [23-warning-sign-verified-backend-apis.md](23-warning-sign-verified-backend-apis.md) — PR-WS **closed** (kcs2m)
 24. [24-warning-sign-sprint-roadmap.md](24-warning-sign-sprint-roadmap.md) — **multi-sprint** WS-01…WS-07 Kanban catalog
+25. [25-ctb-serie-a-plate-names-ptbr.md](25-ctb-serie-a-plate-names-ptbr.md) — **CTB Série A** official PT-BR names (+ v1 enum mapping)
 
 ## Success criteria (this pack)
 

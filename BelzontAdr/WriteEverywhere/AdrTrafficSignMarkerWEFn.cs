@@ -29,8 +29,8 @@ namespace BelzontAdr
             AdrUpdateGroups.AdrNameAggregateMembership,
             AdrUpdateGroups.AttachedParentNet,
         })]
-        public static int GetCtbWarningSignCode(Entity marker)
-            => TryGetData(marker, out var data) ? (int)data.signCode : (int)CtbWarningSignCode.None;
+        public static int GetMbstWarningSignCode(Entity marker)
+            => TryGetData(marker, out var data) ? (int)data.signCode : (int)MbstWarningSignCode.None;
 
         [ModFormula(typeof(float), RequiredUpdateGroups = new uint[]
         {

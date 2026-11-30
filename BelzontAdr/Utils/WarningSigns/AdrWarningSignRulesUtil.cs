@@ -1,14 +1,15 @@
+using BelzontAdr;
 using Colossal.Entities;
 using Unity.Entities;
 
-namespace BelzontAdr
+namespace BelzontAdr.Utils.WarningSigns
 {
-    public static class AdrCtbWarningSignRulesUtil
+    public static class AdrWarningSignRulesUtil
     {
         public static bool TryGetBindingPresetId(
             EntityManager em,
             Entity aggregate,
-            CtbWarningSignCode signCode,
+            MbstWarningSignCode signCode,
             out Colossal.Hash128 presetId)
         {
             presetId = default;

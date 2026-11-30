@@ -28,7 +28,7 @@ export type KindDefaultsSettingsCardProps = {
     /** Bumps internal reload when identity changes (e.g. preset slot index). */
     reloadKey?: string | number;
     load: () => Promise<AggregateMarkerKindDefaults>;
-    save: (data: AggregateMarkerKindDefaults) => Promise<void>;
+    save: (data: AggregateMarkerKindDefaults, options?: { silent?: boolean }) => Promise<void>;
     /** When true, render only defaults controls (no outer card / title). */
     embedded?: boolean;
 };
@@ -88,14 +88,15 @@ export const KindDefaultsSettingsCard = ({ cardTitle, reloadKey, load, save, emb
     }, []);
 
     useEffect(() => {
-        if (!defaults?.displayInformation) {
+        if (!defaults?.displayInformation || defaults.useCustomAsset) {
+            setMetadata(null);
             return;
         }
         void AdrHighwayRoutesSystem.getOptionsMetadataFromLayout(defaults.displayInformation).then((x) => {
             const data = x && JSON.parse(x);
             setMetadata(AdrHighwayRoutesSystem.validateMetadata(data));
         });
-    }, [defaults?.displayInformation]);
+    }, [defaults?.displayInformation, defaults?.useCustomAsset, reloadKey]);
 
     useEffect(() => {
         if (!defaults?.useCustomAsset) {
@@ -122,16 +123,32 @@ export const KindDefaultsSettingsCard = ({ cardTitle, reloadKey, load, save, emb
         return () => window.clearTimeout(handle);
     }, [assetQuery, defaults?.useCustomAsset]);
 
-    const persist = async (next: AggregateMarkerKindDefaults) => {
+    const persist = async (next: AggregateMarkerKindDefaults, options?: { silent?: boolean }) => {
         const normalized = normalizeDefaults(next);
-        setBusy(true);
+        // Silent commits (slider release) must not toggle busy — disabling the control
+        // blurs the numeric input and re-fires onChangeEnd.
+        const blockUi = !options?.silent;
+        if (blockUi) {
+            setBusy(true);
+        }
         try {
-            await save(normalized);
+            await save(normalized, options);
             setDefaults(normalized);
             defaultsRef.current = normalized;
         } finally {
-            setBusy(false);
+            if (blockUi) {
+                setBusy(false);
+            }
         }
+    };
+
+    const patchLocal = (partial: Partial<AggregateMarkerKindDefaults>) => {
+        if (!defaultsRef.current) {
+            return;
+        }
+        const next = normalizeDefaults({ ...defaultsRef.current, ...partial });
+        defaultsRef.current = next;
+        setDefaults(next);
     };
 
     const patch = (partial: Partial<AggregateMarkerKindDefaults>) => {
@@ -139,6 +156,18 @@ export const KindDefaultsSettingsCard = ({ cardTitle, reloadKey, load, save, emb
             return;
         }
         void persist({ ...defaultsRef.current, ...partial });
+    };
+
+    const patchSlider = (partial: Partial<AggregateMarkerKindDefaults>) => {
+        patchLocal(partial);
+    };
+
+    /** FloatSlider onChangeEnd is onDragEnd/onBlur — argument is often a FocusEvent, not the value. */
+    const commitSlider = () => {
+        if (!defaultsRef.current) {
+            return;
+        }
+        void persist(defaultsRef.current, { silent: true });
     };
 
     const setCustomMode = (useCustomAsset: boolean) => {
@@ -190,7 +219,7 @@ export const KindDefaultsSettingsCard = ({ cardTitle, reloadKey, load, save, emb
                 const next = normalizeDefaults({ ...defaultsRef.current, numericCustomParam1: v });
                 defaultsRef.current = next;
                 setDefaults(next);
-                void save(next);
+                void save(next, { silent: true });
             },
         },
         {
@@ -204,7 +233,7 @@ export const KindDefaultsSettingsCard = ({ cardTitle, reloadKey, load, save, emb
                 const next = normalizeDefaults({ ...defaultsRef.current, numericCustomParam2: v });
                 defaultsRef.current = next;
                 setDefaults(next);
-                void save(next);
+                void save(next, { silent: true });
             },
         },
     ], [save]);
@@ -281,7 +310,7 @@ export const KindDefaultsSettingsCard = ({ cardTitle, reloadKey, load, save, emb
     );
 
     const renderFallbackCustomParamsSection = () => (
-        <VR.InfoSection >
+        <VR.InfoSection key={`fallback-params-${reloadKey ?? ""}`}>
             <></>
             <VR.InfoRow
 
@@ -325,8 +354,10 @@ export const KindDefaultsSettingsCard = ({ cardTitle, reloadKey, load, save, emb
         if (metadata) {
             return (
                 <MetadataMount
+                    key={`${reloadKey ?? ""}-${defaults.displayInformation}`}
                     metadata={metadata}
                     parameters={paramBindings}
+                    syncRevision={`${reloadKey ?? ""}-${defaults.displayInformation}`}
                     output={mountMetadataOptionsSettings}
                 />
             );
@@ -345,7 +376,8 @@ export const KindDefaultsSettingsCard = ({ cardTitle, reloadKey, load, save, emb
                 right={
                     <VW.FloatSlider
                         disabled={busy}
-                        onChange={(x) => patch({ pylonSpacing: x })}
+                        onChange={(x) => patchSlider({ pylonSpacing: x })}
+                        onChangeEnd={() => commitSlider()}
                         value={defaults.pylonSpacing}
                         min={0.05}
                         max={3}
@@ -356,8 +388,11 @@ export const KindDefaultsSettingsCard = ({ cardTitle, reloadKey, load, save, emb
         );
     };
 
+    // Exclude continuous slider fields — including them remounts mid-drag and cuts the gesture.
+    const weEditorKey = `${reloadKey ?? ""}|${defaults.displayInformation}|${defaults.pylonCount}|${defaults.pylonFormat}|${defaults.pylonMaterial}`;
+
     const renderPoleDefaultsSection = () => (
-        <>
+        <div key={weEditorKey}>
             <h4>{translate(LocalizationStrings.poleSettings)}</h4>
             <VR.InfoRow
 
@@ -403,7 +438,8 @@ export const KindDefaultsSettingsCard = ({ cardTitle, reloadKey, load, save, emb
                 right={
                     <VW.FloatSlider
                         disabled={busy}
-                        onChange={(x) => patch({ pylonHeight: x })}
+                        onChange={(x) => patchSlider({ pylonHeight: x })}
+                        onChangeEnd={() => commitSlider()}
                         value={defaults.pylonHeight}
                         min={0.25}
                         max={10}
@@ -444,7 +480,7 @@ export const KindDefaultsSettingsCard = ({ cardTitle, reloadKey, load, save, emb
                 }
             />
             {renderCustomDisplayParamsSection()}
-        </>
+        </div>
     );
 
     const renderDefaultsBody = () => {
@@ -478,7 +514,12 @@ export const KindDefaultsSettingsCard = ({ cardTitle, reloadKey, load, save, emb
     );
 };
 
-function mountMetadataOptionsSettings({ validOptions, setStoredValues, storedValues }: MountMetadataComponentProps) {
+function mountMetadataOptionsSettings({
+    validOptions,
+    setStoredValues,
+    previewStoredValues,
+    storedValues,
+}: MountMetadataComponentProps) {
     const VR = VanillaComponentResolver.instance;
     const VW = VanillaWidgets.instance;
     const NumberDD = VW.DropdownField<number>();
@@ -496,7 +537,8 @@ function mountMetadataOptionsSettings({ validOptions, setStoredValues, storedVal
             return (
                 <VW.IntSlider
                     value={storedValues[fieldKey]}
-                    onChange={(y) => setStoredValues(fieldKey, y)}
+                    onChange={(y) => (previewStoredValues ?? setStoredValues)(fieldKey, y)}
+                    onChangeEnd={() => setStoredValues(fieldKey, storedValues[fieldKey])}
                     min={min}
                     max={max}
                 />

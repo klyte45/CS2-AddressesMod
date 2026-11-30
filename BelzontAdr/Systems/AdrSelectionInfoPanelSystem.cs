@@ -47,6 +47,10 @@ namespace BelzontAdr
             eventCaller("selectionPanel.setRoadEntranceMarkersEnabled", SetRoadEntranceMarkersEnabled);
             eventCaller("selectionPanel.setMileageModelId", SetMileageModelId);
             eventCaller("selectionPanel.setRoadEntranceModelId", SetRoadEntranceModelId);
+            eventCaller("selectionPanel.listWarningSignBindingRows", ListWarningSignBindingRows);
+            eventCaller("selectionPanel.setWarningSignBinding", SetWarningSignBinding);
+            eventCaller("selectionPanel.setupWarningSignsWithFirst", SetupWarningSignsWithFirst);
+            eventCaller("selectionPanel.removeAllWarningSignBindings", RemoveAllWarningSignBindings);
         }
 
         public void SetupCaller(Action<string, object[]> eventCaller)
@@ -418,6 +422,8 @@ namespace BelzontAdr
 
             result.mileagePresets = m_kindSettings.ListPresetsForUi((int)AdrAggregateMarkerKind.Mileage);
             result.roadEntrancePresets = m_kindSettings.ListPresetsForUi((int)AdrAggregateMarkerKind.RoadEntrance);
+            result.warningSignPresets = m_kindSettings.ListPresetsForUi((int)AdrAggregateMarkerKind.WarningSign);
+            result.trafficSignReferenceSystem = (int)m_kindSettings.TrafficSignReferenceSystem;
         }
 
         /// <summary>
@@ -652,6 +658,51 @@ namespace BelzontAdr
             return true;
         }
 
+        private AdrAggregateMarkerKindSettingsSystem.WarningSignBindingRowUi[] ListWarningSignBindingRows(Entity entity)
+        {
+            if (!TryResolveAdrHighwayHost(entity, out Entity adr))
+            {
+                return Array.Empty<AdrAggregateMarkerKindSettingsSystem.WarningSignBindingRowUi>();
+            }
+
+            membershipSystem.EnsureMarkerRules(adr);
+            m_kindSettings.ValidateAndSanitizeWarningSignBindings(EntityManager, adr);
+            return m_kindSettings.ListWarningSignBindingRowsForEntity(adr);
+        }
+
+        private bool SetWarningSignBinding(Entity entity, int signCode, string presetId)
+        {
+            if (!TryResolveAdrHighwayHost(entity, out Entity adr))
+            {
+                return false;
+            }
+
+            membershipSystem.EnsureMarkerRules(adr);
+            return m_kindSettings.SetWarningSignBindingForEntity(adr, signCode, presetId);
+        }
+
+        private int SetupWarningSignsWithFirst(Entity entity)
+        {
+            if (!TryResolveAdrHighwayHost(entity, out Entity adr))
+            {
+                return 0;
+            }
+
+            membershipSystem.EnsureMarkerRules(adr);
+            return m_kindSettings.SetupWarningSignsWithFirstForEntity(adr);
+        }
+
+        private bool RemoveAllWarningSignBindings(Entity entity)
+        {
+            if (!TryResolveAdrHighwayHost(entity, out Entity adr))
+            {
+                return false;
+            }
+
+            membershipSystem.EnsureMarkerRules(adr);
+            return m_kindSettings.RemoveAllWarningSignBindingsForEntity(adr);
+        }
+
         private bool SetRoadEntranceModelId(Entity entity, string modelId)
         {
             if (!TryResolveAdrHighwayHost(entity, out Entity adr))
@@ -777,6 +828,8 @@ namespace BelzontAdr
             public string roadEntranceModelId;
             public AggregateMarkerModelPreset.PresetSummaryUi[] mileagePresets;
             public AggregateMarkerModelPreset.PresetSummaryUi[] roadEntrancePresets;
+            public AggregateMarkerModelPreset.PresetSummaryUi[] warningSignPresets;
+            public int trafficSignReferenceSystem;
         }
 
         private enum AdrEntityType

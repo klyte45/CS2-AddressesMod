@@ -433,3 +433,85 @@ K45::ADR.vuio[aggregateMarkerSettings.removePresetConfirmBody]	프리셋 {name}�
 K45::ADR.vuio[aggregateMarkerSettings.removePresetConfirmYes]	제거
 K45::ADR.vuio[aggregateMarkerSettings.removePresetConfirmNo]	취소
 K45::ADR.vuio[aggregateMarkerSettings.factoryPresetDefault]	기본 마커
+K45::ADR.vuio[aggregateMarkerSettings.warningSignKindSection]	경고 표지판(사전 설정)
+K45::ADR.vuio[warningSign.referenceSystemLabel]	참조 레이블
+K45::ADR.vuio[warningSign.referenceSystem.mutcd]	MUTCD
+K45::ADR.vuio[warningSign.referenceSystem.vienna]	비엔나
+K45::ADR.vuio[warningSign.setupWithFirst]	첫 번째로 설정
+K45::ADR.vuio[warningSign.removeAll]	모든 바인딩 제거
+K45::ADR.vuio[warningSign.advanced]	고급…
+K45::ADR.vuio[warningSign.advancedTitleRegional]	경고 표지판 - 모든 고속도로
+K45::ADR.vuio[warningSign.advancedTitleHighway]	경고 표시 바인딩
+K45::ADR.vuio[warningSign.advancedClose]	닫기
+K45::ADR.vuio[warningSign.advancedRegionalHint]	코드별 사전 설정 바인딩은 각 고속도로 경로 집계에서 편집됩니다. 위의 버튼을 사용하여 모든 고속도로에 바인딩을 적용하거나 지웁니다.
+K45::ADR.vuio[warningSign.bindingDisabled]	비활성화됨
+K45::ADR.vuio[HighwayAggregateSettings.WarningSignBindings]	경고 표지판
+K45::ADR.vuio[HighwayAggregateSettings.WarningSignAdvanced]	설정…
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExport]	프리셋을 디스크에 내보내기
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImport]	디스크에서 프리셋 가져오기
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportTitle]	마킹 스타일 프리셋 내보내기
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportPrompt]	파일 이름을 입력하십시오(확장자 제외).
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportConfirm]	내보내기
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportSuccessTitle]	프리셋이 내보내졌습니다
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportSuccessBody]	저장됨:
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsOpenFolder]	폴더 열기
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportFailed]	내보내기 실패.
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportTitle]	마킹 스타일 프리셋 가져오기
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportPrompt]	.adrhwpresets.xml 파일을 선택하십시오.
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportModeTitle]	가져오기 모드
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportModeBody]	파일의 각 카탈로그를 대체합니다. 기존 항목을 제거하지 않고 새 프리셋을 추가합니다.
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportReplace]	대체
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportAdd]	추가
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportSuccessTitle]	프리셋이 가져와졌습니다
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportSuccessBody]	카탈로그가 업데이트되었습니다. 프리셋 ID가 변경되었습니다. 영향을 받는 집계 항목에서 고속도로 마일리지, 진입 및 경고 표지판 선택을 검토하십시오.
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportErrorTitle]	가져오기 실패
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportFailed]	가져오기 실패.
+K45::ADR.vuio[warningSign.presetPlate]	경고판
+K45::ADR.vuio[warningSign.referenceSystem.mbst]	MBST 플레이트
+K45::ADR.vuio[glossary.mbstWarning.A1a_CurvaAcentuadaEsquerda]	급격한 좌회전
+K45::ADR.vuio[glossary.mbstWarning.A1b_CurvaAcentuadaDireita]	오른쪽으로 급격한 커브
+K45::ADR.vuio[glossary.mbstWarning.A2a_CurvaEsquerda]	왼쪽으로 굽이침
+K45::ADR.vuio[glossary.mbstWarning.A2b_CurvaDireita]	우회전
+K45::ADR.vuio[glossary.mbstWarning.A3a_PistaSinuosaEsquerda]	왼쪽의 구불구불한 길
+K45::ADR.vuio[glossary.mbstWarning.A3b_PistaSinuosaDireita]	오른쪽의 구불구불한 길
+K45::ADR.vuio[glossary.mbstWarning.A5a_SCurvaEsquerda]	왼쪽 S자 곡선
+K45::ADR.vuio[glossary.mbstWarning.A5b_SCurvaDireita]	오른쪽 S 곡선
+K45::ADR.vuio[glossary.mbstWarning.A7a_ViaLateralEsquerda]	왼쪽의 샛길
+K45::ADR.vuio[glossary.mbstWarning.A7b_ViaLateralDireita]	오른쪽 측면 도로
+K45::ADR.vuio[glossary.mbstWarning.A8_IntersecaoT]	T자형 교차로
+K45::ADR.vuio[glossary.mbstWarning.A9_BifurcacaoY]	Y자 접합부
+K45::ADR.vuio[glossary.mbstWarning.A12_Rotatoria]	원형 교차
+K45::ADR.vuio[glossary.mbstWarning.A13a_ConfluenciaEsquerda]	왼쪽에서 병합
+K45::ADR.vuio[glossary.mbstWarning.A13b_ConfluenciaDireita]	오른쪽에서 병합
+K45::ADR.vuio[glossary.mbstWarning.A14_Semaforo]	앞에 신호등
+K45::ADR.vuio[glossary.mbstWarning.A16_BondeVLT]	노면전차 또는 경전철
+K45::ADR.vuio[glossary.mbstWarning.A20a_DecliveAcentuado]	급격한 하락
+K45::ADR.vuio[glossary.mbstWarning.A20b_AcliveAcentuado]	가파른 업그레이드
+K45::ADR.vuio[glossary.mbstWarning.A21a_EstreitamentoCentro]	중앙에서 차선이 좁아집니다
+K45::ADR.vuio[glossary.mbstWarning.A21b_EstreitamentoEsquerda]	왼쪽에서 차선이 좁아집니다
+K45::ADR.vuio[glossary.mbstWarning.A21c_EstreitamentoDireita]	오른쪽에서 차선이 좁아집니다
+K45::ADR.vuio[glossary.mbstWarning.A21d_AlargamentoEsquerda]	왼쪽으로 차선이 넓어집니다
+K45::ADR.vuio[glossary.mbstWarning.A21e_AlargamentoDireita]	오른쪽으로 차선이 넓어집니다
+K45::ADR.vuio[glossary.mbstWarning.A22_Ponte]	좁은 다리
+K45::ADR.vuio[glossary.mbstWarning.A25_MaoDuplaAdiante]	앞에 양방향 교통
+K45::ADR.vuio[glossary.mbstWarning.A32a_TransitoPedestres]	보행자 통행
+K45::ADR.vuio[glossary.mbstWarning.A32b_PassagemPedestres]	표시된 횡단보도
+K45::ADR.vuio[glossary.mbstWarning.A39_FerroviaSemBarreira]	보호되지 않은 건널목
+K45::ADR.vuio[glossary.mbstWarning.A40_FerroviaComBarreira]	보호식 건널목
+K45::ADR.vuio[glossary.mbstWarning.A42a_InicioPistaDupla]	분리 고속도로 시작
+K45::ADR.vuio[glossary.mbstWarning.A42b_FimPistaDupla]	분리 고속도로 끝
+K45::ADR.vuio[glossary.mbstWarning.A42c_PistaDividida]	분할된 도로
+K45::ADR.vuio[glossary.mbstWarning.A21f_AlargamentoCentro]	중앙에서 차선이 넓어집니다
+K45::ADR.vuio[glossary.mbstWarning.A4a_CurvaAcentuadaSEsquerda]	급격한 좌측 S자 커브
+K45::ADR.vuio[glossary.mbstWarning.A4b_CurvaAcentuadaSDireita]	급격한 우측 S자 커브
+K45::ADR.vuio[glossary.mbstWarning.A10a_EntroncamentoObliquoEsquerda]	왼쪽의 사선 교차로
+K45::ADR.vuio[glossary.mbstWarning.A10b_EntroncamentoObliquoDireita]	오른쪽 사선 교차로
+K45::ADR.vuio[glossary.mbstWarning.A11a_JuncoesSucessivasEsquerdaPrimeiro]	계단식 교차로, 왼쪽부터 먼저
+K45::ADR.vuio[glossary.mbstWarning.A11b_JuncoesSucessivasDireitaPrimeiro]	계단식 교차로, 오른쪽부터
+K45::ADR.vuio[glossary.mbstWarning.A15_ParadaObrigatoriaAdiante]	앞에 정지 표지판
+K45::ADR.vuio[glossary.mbstWarning.A6a_CruzamentoVias]	교차로
+K45::ADR.vuio[glossary.mbstWarning.A6b_CruzamentoComplexo]	복잡한 교차로
+K45::ADR.vuio[glossary.mbstWarning.A11c_JuncoesSucessivasEsquerda]	연속된 교차로, 왼쪽
+K45::ADR.vuio[glossary.mbstWarning.A11d_JuncoesSucessivasDireita]	연속된 분기점, 오른쪽
+K45::ADR.vuio[glossary.mbstWarning.A45_SemSaida]	앞에 막다른 길
+K45::ADR.vuio[glossary.mbstWarning.A42d_FimPistaDividida]	분할된 도로의 끝

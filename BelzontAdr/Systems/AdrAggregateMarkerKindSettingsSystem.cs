@@ -1,3 +1,4 @@
+using BelzontAdr.Utils.AggregateMarker;
 using Belzont.Interfaces;
 using Belzont.Utils;
 using Colossal.Entities;
@@ -11,6 +12,7 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using static BelzontAdr.ADRHighwayMarkerData;
+using BelzontAdr.Utils.WarningSigns;
 
 namespace BelzontAdr
 {
@@ -20,7 +22,7 @@ namespace BelzontAdr
     public partial class AdrAggregateMarkerKindSettingsSystem : GameSystemBase, IBelzontBindable, IDefaultSerializable
     {
         private const string PREFIX = "aggregateMarkerKind.";
-        private const uint CURRENT_VERSION = 3;
+        private const uint CURRENT_VERSION = 4;
         private const int SearchDefaultLimit = 20;
 
         /// <summary>Populated while deserializing save v2 → v3, before aggregate rules v1 → v2 upgrade.</summary>
@@ -32,6 +34,7 @@ namespace BelzontAdr
         private readonly Dictionary<AdrAggregateMarkerKind, List<AggregateMarkerModelPreset>> m_catalog = new();
         private readonly Dictionary<AdrAggregateMarkerKind, Dictionary<Colossal.Hash128, int>> m_idIndex = new();
         private KindDefaults.UIData? m_clipboardDefaults;
+        private TrafficSignReferenceSystem m_trafficSignReferenceSystem = TrafficSignReferenceSystem.Mbst;
         private bool m_dirty;
 
         private PrefabSystem m_prefabSystem;
@@ -69,6 +72,27 @@ namespace BelzontAdr
             }
 
             return defaults;
+        }
+
+        public bool TryGetDefaultsForWarningSignSpawn(
+            EntityManager entityManager,
+            Entity aggregate,
+            MbstWarningSignCode signCode,
+            out KindDefaults defaults)
+        {
+            defaults = KindDefaults.SpawnBlocked();
+            if (!AdrWarningSignRulesUtil.TryGetBindingPresetId(entityManager, aggregate, signCode, out Colossal.Hash128 presetId))
+            {
+                return false;
+            }
+
+            if (!TryGetPresetDefaults(AdrAggregateMarkerKind.WarningSign, presetId, out defaults))
+            {
+                defaults = KindDefaults.SpawnBlocked();
+                return false;
+            }
+
+            return true;
         }
 
         public bool TryGetPresetDefaults(AdrAggregateMarkerKind kind, Colossal.Hash128 id, out KindDefaults defaults)
@@ -111,7 +135,7 @@ namespace BelzontAdr
             for (int i = bindings.Length - 1; i >= 0; i--)
             {
                 var entry = bindings[i];
-                if (!CtbWarningSignRegistry.IsShippedV1Code(entry.signCode))
+                if (!MbstWarningSignRegistry.IsShippedV1Code(entry.signCode))
                 {
                     bindings.RemoveAt(i);
                     continue;
@@ -166,7 +190,7 @@ namespace BelzontAdr
         {
             if (kind == AdrAggregateMarkerKind.WarningSign)
             {
-                return AdrCtbWarningSignRulesUtil.HasAnyEnabledBinding(entityManager, aggregate);
+                return AdrWarningSignRulesUtil.HasAnyEnabledBinding(entityManager, aggregate);
             }
 
             return IsGenerationAllowedForKind(rules, kind);
@@ -199,6 +223,8 @@ namespace BelzontAdr
             callBinder($"{PREFIX}getClipboardHasPayload", GetClipboardHasPayloadUi);
             callBinder($"{PREFIX}searchPlaceablePrefabs", SearchPlaceablePrefabsUi);
             callBinder($"{PREFIX}resolvePlaceablePrefab", ResolvePlaceablePrefabUi);
+            RegisterWarningSignBinders(callBinder);
+            RegisterHwPropsPresetsBinders(callBinder);
         }
 
         public void SetupEventBinder(Action<string, Delegate> eventBinder) { }
@@ -211,7 +237,7 @@ namespace BelzontAdr
 
         private static int GetMaxPresetsForKind(AdrAggregateMarkerKind kind)
             => kind == AdrAggregateMarkerKind.WarningSign
-                ? CtbWarningSignRegistry.MaxCatalogPresets
+                ? MbstWarningSignRegistry.MaxCatalogPresets
                 : AggregateMarkerModelPreset.MaxPresetsPerKind;
 
         private void EnsureWarningSignCatalogExists()
@@ -369,6 +395,19 @@ namespace BelzontAdr
                     changed = true;
                 }
 
+                if (kind == AdrAggregateMarkerKind.WarningSign
+                    && EntityManager.TryGetBuffer(aggregate, true, out DynamicBuffer<ADRNameAggregateWarningSignBinding> bindings))
+                {
+                    for (int b = 0; b < bindings.Length; b++)
+                    {
+                        if (bindings[b].presetId.Equals(id))
+                        {
+                            bindings[b] = new ADRNameAggregateWarningSignBinding(bindings[b].signCode, default);
+                            changed = true;
+                        }
+                    }
+                }
+
                 if (changed)
                 {
                     EntityManager.SetComponentData(aggregate, rules);
@@ -391,7 +430,7 @@ namespace BelzontAdr
             var result = new AggregateMarkerModelPreset.PresetSummaryUi[list.Count];
             for (int i = 0; i < list.Count; i++)
             {
-                result[i] = list[i].ToSummaryUi();
+                result[i] = ToPresetSummaryUi(list[i], kind);
             }
 
             return result;
@@ -423,13 +462,18 @@ namespace BelzontAdr
                 preset.displayName = AggregateMarkerModelPreset.ClampDisplayName(displayName);
             }
 
-            if (defaultsUi.customPrefabType != null || defaultsUi.useCustomAsset || defaultsUi.displayInformation != 0)
-            {
-                preset.defaults = KindDefaults.FromUI(defaultsUi);
-            }
+            preset.defaults = KindDefaults.FromUI(defaultsUi);
 
             list[index] = preset;
-            m_dirty = true;
+            if (kind == AdrAggregateMarkerKind.WarningSign)
+            {
+                AfterWarningSignCatalogMutation();
+            }
+            else
+            {
+                m_dirty = true;
+            }
+
             return true;
         }
 
@@ -442,11 +486,22 @@ namespace BelzontAdr
                 return default;
             }
 
-            var preset = CreateFactoryPreset(kind, null);
+            string displayNameOverride = kind == AdrAggregateMarkerKind.WarningSign
+                ? CreateWarningSignFactoryDisplayName()
+                : null;
+            var preset = CreateFactoryPreset(kind, displayNameOverride);
             list.Add(preset);
             RebuildIndex(kind);
-            m_dirty = true;
-            return preset.ToSummaryUi();
+            if (kind == AdrAggregateMarkerKind.WarningSign)
+            {
+                AfterWarningSignCatalogMutation();
+            }
+            else
+            {
+                m_dirty = true;
+            }
+
+            return ToPresetSummaryUi(preset, kind);
         }
 
         private bool RemovePresetUi(int kindByte, string idText)
@@ -462,7 +517,15 @@ namespace BelzontAdr
             list.RemoveAt(index);
             RebuildIndex(kind);
             ClearHighwayRefsForPreset(kind, id);
-            m_dirty = true;
+            if (kind == AdrAggregateMarkerKind.WarningSign)
+            {
+                AfterWarningSignCatalogMutation();
+            }
+            else
+            {
+                m_dirty = true;
+            }
+
             return true;
         }
 
@@ -478,7 +541,15 @@ namespace BelzontAdr
             var preset = list[index];
             preset.displayName = AggregateMarkerModelPreset.ClampDisplayName(displayName);
             list[index] = preset;
-            m_dirty = true;
+            if (kind == AdrAggregateMarkerKind.WarningSign)
+            {
+                AfterWarningSignCatalogMutation();
+            }
+            else
+            {
+                m_dirty = true;
+            }
+
             return true;
         }
 
@@ -644,6 +715,8 @@ namespace BelzontAdr
                     kvp.Value[i].Serialize(writer);
                 }
             }
+
+            writer.Write((byte)m_trafficSignReferenceSystem);
         }
 
         public void Deserialize<R>(R reader) where R : IReader
@@ -670,6 +743,18 @@ namespace BelzontAdr
                     }
 
                     m_catalog[kind] = list;
+                }
+
+                if (version >= 4)
+                {
+                    reader.Read(out byte referenceSystemByte);
+                    m_trafficSignReferenceSystem = Enum.IsDefined(typeof(TrafficSignReferenceSystem), referenceSystemByte)
+                        ? (TrafficSignReferenceSystem)referenceSystemByte
+                        : TrafficSignReferenceSystem.Mbst;
+                }
+                else
+                {
+                    m_trafficSignReferenceSystem = TrafficSignReferenceSystem.Mbst;
                 }
 
                 RebuildAllIndices();
@@ -788,6 +873,7 @@ namespace BelzontAdr
             };
             RebuildAllIndices();
             m_clipboardDefaults = null;
+            m_trafficSignReferenceSystem = TrafficSignReferenceSystem.Mbst;
             m_dirty = false;
         }
 
@@ -904,6 +990,9 @@ namespace BelzontAdr
                 {
                     defaults.pylonFormat = PylonFormat.Cylinder;
                 }
+
+                defaults.positionOffset = float3.zero;
+                defaults.rotationOffset = float3.zero;
                 return defaults;
             }
 

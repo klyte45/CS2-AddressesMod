@@ -2,20 +2,20 @@
 
 *Pack: [00-README](00-README.md) · Index: [22](22-warning-sign-research-index.md) (recipes) · Pattern: [07](07-lane-pose-and-width-apis.md)*
 
-Closes **PR-WS-01…08** via **kcs2m** backend MCP (build `Game.dll`, `Colossal.Mathematics.dll`). Detectors: [17](17-detection-curve-geometry.md)–[20](20-detection-proximity-crossnet.md). Advisory speed scale: [16](16-ctb-warning-sign-registry.md).
+Closes **PR-WS-01…08** via **kcs2m** backend MCP (build `Game.dll`, `Colossal.Mathematics.dll`). Detectors: [17](17-detection-curve-geometry.md) (curves), [26](26-a-6-a-15-raw-rules.md) (non-curve). Advisory speed scale: [16](16-ctb-warning-sign-registry.md).
 
 ## Summary
 
 | ID | Topic | Primary types | Detector doc |
 |----|-------|----------------|--------------|
 | PR-WS-01 | Curve / Bezier sampling | `Game.Net.Curve`, `MathUtils` on `Bezier4x3` | [17](17-detection-curve-geometry.md) |
-| PR-WS-02 | Junction angle noise | `Roundabout`, `NodeGeometry`, `CompositionFlags` | [18](18-detection-intersection-topology.md) |
-| PR-WS-03 | Rail level crossing | `Gate`, `LevelCrossing` flags | [20](20-detection-proximity-crossnet.md) A-39/A-40 |
-| PR-WS-04 | Crosswalk | `CompositionFlags.General.Crosswalk`, `NetCompositionCrosswalk` | [20](20-detection-proximity-crossnet.md) A-32b |
-| PR-WS-05 | Signals + speed class | `TrafficLights`, `CarLane.m_SpeedLimit` | [20](20-detection-proximity-crossnet.md) A-14 |
-| PR-WS-06 | School zone | `Game.Buildings.School`, `SchoolData` | [20](20-detection-proximity-crossnet.md) A-33 |
+| PR-WS-02 | Junction angle noise | `Roundabout`, `NodeGeometry`, `CompositionFlags` | [26](26-a-6-a-15-raw-rules.md) Case 2 (`GetAngleToPoint`) |
+| PR-WS-03 | Rail level crossing | `Gate`, `LevelCrossing` flags | [26](26-a-6-a-15-raw-rules.md) Case 5 A-39/A-40 |
+| PR-WS-04 | Crosswalk | `CompositionFlags.General.Crosswalk`, `NetCompositionCrosswalk` | [26](26-a-6-a-15-raw-rules.md) Case 0 A-32b |
+| PR-WS-05 | Signals + speed class | `TrafficLights`, `CarLane.m_SpeedLimit` | [26](26-a-6-a-15-raw-rules.md) Case 0 A-14 |
+| PR-WS-06 | School zone | `Game.Buildings.School`, `SchoolData` | [26](26-a-6-a-15-raw-rules.md) (deferred plates) |
 | PR-WS-07 | Advisory `speedScale` | `CarLane`, `RoadData`, `NetInitializeSystem` | [16](16-ctb-warning-sign-registry.md) |
-| PR-WS-08 | Vehicle / net kind | `LaneFlags`, `TrackData.m_TrackType` | [20](20-detection-proximity-crossnet.md), [`AdrNetKindUtil`](../../../BelzontAdr/Utils/AdrNetKind.cs) |
+| PR-WS-08 | Vehicle / net kind | `LaneFlags`, `TrackData.m_TrackType` | [26](26-a-6-a-15-raw-rules.md) Case 5, [`AdrNetKindUtil`](../../../BelzontAdr/Utils/AdrNetKind.cs) |
 
 ---
 
@@ -104,7 +104,7 @@ Discovery: walk member junctions / composition entities — **no** city-wide `Cr
 
 ---
 
-## PR-WS-06 — School zone (A-33a/b)
+## PR-WS-06 — School zone (A-33a/b) — deferred (not shipped in v1 catalog)
 
 | Concern | Type / API | File (line) | Notes |
 |---------|------------|-------------|--------|

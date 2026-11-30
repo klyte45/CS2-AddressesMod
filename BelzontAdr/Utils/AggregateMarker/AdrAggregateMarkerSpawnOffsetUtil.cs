@@ -1,7 +1,7 @@
 using Belzont.Utils;
 using Unity.Mathematics;
 
-namespace BelzontAdr
+namespace BelzontAdr.Utils.AggregateMarker
 {
     /// <summary>
     /// Applies custom-asset spawn offsets on top of generator slot pose (local to slot facing).

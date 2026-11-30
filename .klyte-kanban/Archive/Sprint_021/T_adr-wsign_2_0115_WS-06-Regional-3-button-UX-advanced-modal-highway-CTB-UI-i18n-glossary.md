@@ -1,7 +1,8 @@
+**End time:** 2026-11-25 00:23 -0300
+**Start time:** 2026-11-25 00:22 -0300
 # [0115] WS-06-Regional-3-button-UX-advanced-modal-highway-CTB-UI-i18n-glossary
 
-**Developed by:** 
-
+**Developed by:** Composer 2.5 <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026101320_aggregate-owned-highway-markers/24-warning-sign-sprint-roadmap.md WS-06; 15-warning-sign-detection-overview.md; 16-ctb-warning-sign-registry.md
@@ -29,13 +30,13 @@ Sprint D (doc 24): large L task after WS-04. Regional card with Setup with first
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] Regional WarningSign card: Setup with first, Remove all, Advanced per doc 15
-- [ ] TrafficSignReferenceSystem setting (CTB / MUTCD / Vienna) formats preset labels from [int] + reference table
-- [ ] Highway SIP / grouping: per-code preset dropdown filtered by [{signCode}] prefix or disable
-- [ ] Glossary keys K45::ADR.vuio[glossary.ctbWarning.{enumName}] + UI chrome with full shipped locale coverage
-- [ ] Frontend binders in _Frontends/; backend list DTOs return stored name + optional formatted label
-- [ ] kcs2m_build_verify succeeds after changes
-- [ ] Does not change mileage or road-entrance regional UX
+- [x] Regional WarningSign card: Setup with first, Remove all, Advanced per doc 15
+- [x] TrafficSignReferenceSystem setting (CTB / MUTCD / Vienna) formats preset labels from [int] + reference table
+- [x] Highway SIP / grouping: per-code preset dropdown filtered by [{signCode}] prefix or disable
+- [x] Glossary keys K45::ADR.vuio[glossary.ctbWarning.{enumName}] + UI chrome with full shipped locale coverage
+- [x] Frontend binders in _Frontends/; backend list DTOs return stored name + optional formatted label
+- [x] kcs2m_build_verify succeeds after changes
+- [x] Does not change mileage or road-entrance regional UX
 
 ---
 

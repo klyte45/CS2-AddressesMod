@@ -17,5 +17,7 @@ namespace BelzontAdr
     public float warningDistanceToConditionMeters;
     /// <summary>WarningSign pipeline: placed sign → condition end. Zero for other kinds.</summary>
     public float warningDistanceToConditionEndMeters;
+    /// <summary>WarningSign reconcile stamp (doc 21).</summary>
+    public TrafficSignAnchorKind warningAnchorKind;
   }
 }

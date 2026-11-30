@@ -433,3 +433,85 @@ K45::ADR.vuio[aggregateMarkerSettings.removePresetConfirmBody]	Удалить п
 K45::ADR.vuio[aggregateMarkerSettings.removePresetConfirmYes]	Удалить
 K45::ADR.vuio[aggregateMarkerSettings.removePresetConfirmNo]	Отмена
 K45::ADR.vuio[aggregateMarkerSettings.factoryPresetDefault]	Маркер по умолчанию
+K45::ADR.vuio[aggregateMarkerSettings.warningSignKindSection]	Предупреждающие знаки (пресеты)
+K45::ADR.vuio[warningSign.referenceSystemLabel]	Справочные метки
+K45::ADR.vuio[warningSign.referenceSystem.mutcd]	MUTCD
+K45::ADR.vuio[warningSign.referenceSystem.vienna]	Вена
+K45::ADR.vuio[warningSign.setupWithFirst]	Настроить с первым
+K45::ADR.vuio[warningSign.removeAll]	Удалить все привязки
+K45::ADR.vuio[warningSign.advanced]	Расширенный…
+K45::ADR.vuio[warningSign.advancedTitleRegional]	Предупреждающие знаки — все автомагистрали
+K45::ADR.vuio[warningSign.advancedTitleHighway]	Привязки предупреждающих знаков
+K45::ADR.vuio[warningSign.advancedClose]	Закрыть
+K45::ADR.vuio[warningSign.advancedRegionalHint]	Предварительные привязки по коду редактируются для каждого агрегата маршрута автомагистрали. Используйте кнопки выше, чтобы применить или очистить привязки на всех автомагистралях.
+K45::ADR.vuio[warningSign.bindingDisabled]	Отключено
+K45::ADR.vuio[HighwayAggregateSettings.WarningSignBindings]	Предупреждающие знаки
+K45::ADR.vuio[HighwayAggregateSettings.WarningSignAdvanced]	Настроить…
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExport]	Экспортировать пресеты на диск
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImport]	Импортировать пресеты с диска
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportTitle]	Экспортировать предустановки стиля разметки
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportPrompt]	Введите имя файла (без расширения).
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportConfirm]	Экспорт
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportSuccessTitle]	Предустановки экспортированы
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportSuccessBody]	Сохранено в:
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsOpenFolder]	Открыть папку
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportFailed]	Экспорт не удался.
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportTitle]	Импортировать предустановки стиля разметки
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportPrompt]	Выберите файл .adrhwpresets.xml.
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportModeTitle]	Режим импорта
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportModeBody]	Заменяет заменяет каждый каталог в файле. Добавляет добавляет новые пресеты, не удаляя существующие.
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportReplace]	Заменить
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportAdd]	Добавить
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportSuccessTitle]	Предустановки импортированы
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportSuccessBody]	Каталоги были обновлены. Идентификаторы предустановок изменились — проверьте выбор пробега, входа и предупреждающих знаков в затронутых агрегатах.
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportErrorTitle]	Импорт не удался
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportFailed]	Импорт не удался.
+K45::ADR.vuio[warningSign.presetPlate]	Предупреждающая табличка
+K45::ADR.vuio[warningSign.referenceSystem.mbst]	Номера MBST
+K45::ADR.vuio[glossary.mbstWarning.A1a_CurvaAcentuadaEsquerda]	Резкий поворот налево
+K45::ADR.vuio[glossary.mbstWarning.A1b_CurvaAcentuadaDireita]	Резкий поворот направо
+K45::ADR.vuio[glossary.mbstWarning.A2a_CurvaEsquerda]	Левый поворот
+K45::ADR.vuio[glossary.mbstWarning.A2b_CurvaDireita]	Поворот направо
+K45::ADR.vuio[glossary.mbstWarning.A3a_PistaSinuosaEsquerda]	Извилистая дорога налево
+K45::ADR.vuio[glossary.mbstWarning.A3b_PistaSinuosaDireita]	Извилистая дорога направо
+K45::ADR.vuio[glossary.mbstWarning.A5a_SCurvaEsquerda]	S-образная кривая влево
+K45::ADR.vuio[glossary.mbstWarning.A5b_SCurvaDireita]	S-образная кривая вправо
+K45::ADR.vuio[glossary.mbstWarning.A7a_ViaLateralEsquerda]	Боковая дорога слева
+K45::ADR.vuio[glossary.mbstWarning.A7b_ViaLateralDireita]	Боковая дорога справа
+K45::ADR.vuio[glossary.mbstWarning.A8_IntersecaoT]	Т-перекресток
+K45::ADR.vuio[glossary.mbstWarning.A9_BifurcacaoY]	Y-образный разветвление
+K45::ADR.vuio[glossary.mbstWarning.A12_Rotatoria]	Круговое пересечение
+K45::ADR.vuio[glossary.mbstWarning.A13a_ConfluenciaEsquerda]	Слияние слева
+K45::ADR.vuio[glossary.mbstWarning.A13b_ConfluenciaDireita]	Слияние справа
+K45::ADR.vuio[glossary.mbstWarning.A14_Semaforo]	Светофор впереди
+K45::ADR.vuio[glossary.mbstWarning.A16_BondeVLT]	Трамвай или легкорельсовый транспорт
+K45::ADR.vuio[glossary.mbstWarning.A20a_DecliveAcentuado]	Резкое падение
+K45::ADR.vuio[glossary.mbstWarning.A20b_AcliveAcentuado]	Резкий подъем
+K45::ADR.vuio[glossary.mbstWarning.A21a_EstreitamentoCentro]	Дорожная полоса сужается в центре
+K45::ADR.vuio[glossary.mbstWarning.A21b_EstreitamentoEsquerda]	Дорога сужается слева
+K45::ADR.vuio[glossary.mbstWarning.A21c_EstreitamentoDireita]	Дорога сужается справа
+K45::ADR.vuio[glossary.mbstWarning.A21d_AlargamentoEsquerda]	Дорожная полоса расширяется слева
+K45::ADR.vuio[glossary.mbstWarning.A21e_AlargamentoDireita]	Дорожная полоса расширяется справа
+K45::ADR.vuio[glossary.mbstWarning.A22_Ponte]	Узкий мост
+K45::ADR.vuio[glossary.mbstWarning.A25_MaoDuplaAdiante]	Впереди двустороннее движение
+K45::ADR.vuio[glossary.mbstWarning.A32a_TransitoPedestres]	Пешеходный трафик
+K45::ADR.vuio[glossary.mbstWarning.A32b_PassagemPedestres]	Обознаженное пешеходное перекресток
+K45::ADR.vuio[glossary.mbstWarning.A39_FerroviaSemBarreira]	Незащищенный железнодорожный переезд
+K45::ADR.vuio[glossary.mbstWarning.A40_FerroviaComBarreira]	Защищенный железнодорожный переезд
+K45::ADR.vuio[glossary.mbstWarning.A42a_InicioPistaDupla]	Начало разделенной автомагистрали
+K45::ADR.vuio[glossary.mbstWarning.A42b_FimPistaDupla]	Конец разделительной автомагистрали
+K45::ADR.vuio[glossary.mbstWarning.A42c_PistaDividida]	Разделенная дорога
+K45::ADR.vuio[glossary.mbstWarning.A21f_AlargamentoCentro]	Дорожная полоса расширяется в центре
+K45::ADR.vuio[glossary.mbstWarning.A4a_CurvaAcentuadaSEsquerda]	Резкий левый S-образный поворот
+K45::ADR.vuio[glossary.mbstWarning.A4b_CurvaAcentuadaSDireita]	Резкий правый S-образный поворот
+K45::ADR.vuio[glossary.mbstWarning.A10a_EntroncamentoObliquoEsquerda]	Косой перекресток слева
+K45::ADR.vuio[glossary.mbstWarning.A10b_EntroncamentoObliquoDireita]	Косой перекресток справа
+K45::ADR.vuio[glossary.mbstWarning.A11a_JuncoesSucessivasEsquerdaPrimeiro]	Поэтапные перекрестки, сначала слева
+K45::ADR.vuio[glossary.mbstWarning.A11b_JuncoesSucessivasDireitaPrimeiro]	Поэтапные перекрестки, сначала справа
+K45::ADR.vuio[glossary.mbstWarning.A15_ParadaObrigatoriaAdiante]	Остановка впереди
+K45::ADR.vuio[glossary.mbstWarning.A6a_CruzamentoVias]	Перекресток
+K45::ADR.vuio[glossary.mbstWarning.A6b_CruzamentoComplexo]	Сложный перекресток
+K45::ADR.vuio[glossary.mbstWarning.A11c_JuncoesSucessivasEsquerda]	Последовательные перекрестки, слева
+K45::ADR.vuio[glossary.mbstWarning.A11d_JuncoesSucessivasDireita]	Последовательные перекрестки справа
+K45::ADR.vuio[glossary.mbstWarning.A45_SemSaida]	Тупик впереди
+K45::ADR.vuio[glossary.mbstWarning.A42d_FimPistaDividida]	Конец разделенной проезжей части

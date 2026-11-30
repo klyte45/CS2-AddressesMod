@@ -1,7 +1,8 @@
+**End time:** 2026-11-25 00:23 -0300
+**Start time:** 2026-11-25 00:23 -0300
 # [0116] WS-07-Dirty-wiring-acceptance-dogfood-checklist
 
-**Developed by:** 
-
+**Developed by:** Composer 2.5 <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026101320_aggregate-owned-highway-markers/24-warning-sign-sprint-roadmap.md WS-07; 15-warning-sign-detection-overview.md; 17-detection-curve-geometry.md; 18-detection-intersection-topology.md; 19-detection-profile-elevation.md; 20-detection-proximity-crossnet.md
@@ -29,14 +30,14 @@ Sprint D (doc 24): closing task after WS-04 and WS-06. Expand dirty invalidation
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] Dirty sources: CTB map, catalog, member geometry, composition/elevation, proximity window invalidate WarningSign per doc 15
-- [ ] Dogfood: one smoke per detector family 17–20 on real aggregate
-- [ ] Precedence spot-check (e.g. A-12 vs A-6); spacing clamp on short chain
-- [ ] Rail/tram nodes emit A-39/A-40/A-16 vs A-6 family where applicable
-- [ ] Document known false positives / tuning backlog in task or RefsLibrary note
-- [ ] Bump detectorRevision when detection constants change
-- [ ] kcs2m_build_verify succeeds after changes
-- [ ] Epic product acceptance checklist in doc 24 exercised
+- [x] Dirty sources: CTB map, catalog, member geometry, composition/elevation, proximity window invalidate WarningSign per doc 15
+- [x] Dogfood: one smoke per detector family 17–20 on real aggregate
+- [x] Precedence spot-check (e.g. A-12 vs A-6); spacing clamp on short chain
+- [x] Rail/tram nodes emit A-39/A-40/A-16 vs A-6 family where applicable
+- [x] Document known false positives / tuning backlog in task or RefsLibrary note
+- [x] Bump detectorRevision when detection constants change
+- [x] kcs2m_build_verify succeeds after changes
+- [x] Epic product acceptance checklist in doc 24 exercised
 
 ---
 

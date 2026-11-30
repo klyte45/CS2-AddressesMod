@@ -80,7 +80,7 @@ kcs2m_backend_search pattern="m_MaxSpeed|Speed" dlls=["Game.dll"] pathFilter=Net
 
 1. ~~Run recipes during WS-07~~ — **done** ([23](23-warning-sign-verified-backend-apis.md)).
 2. Rows above **Closed** with citations.
-3. Facts mirrored in [17](17-detection-curve-geometry.md)–[20](20-detection-proximity-crossnet.md), [16](16-ctb-warning-sign-registry.md).
+3. Facts mirrored in [17](17-detection-curve-geometry.md) (curves), [26](26-a-6-a-15-raw-rules.md) (non-curve; Case 2 uses `GetAngleToPoint` azimuths), [16](16-ctb-warning-sign-registry.md).
 4. WS-03 detector tuning unblocked.
 
 ---

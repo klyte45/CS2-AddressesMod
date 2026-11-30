@@ -286,6 +286,15 @@ export class NamingRulesService {
     static async loadRoadPrefixRulesFileDefault(): Promise<number> { return await engine.call("k45::adr.main.loadRoadPrefixRulesFileDefault"); }
 }
 
+export type RegionMapKind = "terrain" | "water" | "waterPollution";
+
+export type MapPathDto = {
+    entity: Entity;
+    highwayId: string;
+    layer: "highway" | "train" | "urban" | string;
+    d: string;
+};
+
 export class RegionService {
     static listOutsideConnections() {
         return engine.call("k45::adr.regions.listOutsideConnections");
@@ -301,6 +310,32 @@ export class RegionService {
     }
     static listUrbanRoads() {
         return engine.call("k45::adr.regions.listUrbanRoads");
+    }
+    /** Request async map generation; returns cache hit or null while generating. */
+    static requestCityMap(kind: RegionMapKind, force = false): Promise<string | null> {
+        return engine.call("k45::adr.regions.requestCityMap", kind, force);
+    }
+    static isCityMapLoading(): Promise<boolean> {
+        return engine.call("k45::adr.regions.isCityMapLoading");
+    }
+    static onCityMapReady(event: (kind: RegionMapKind, dataUrl: string) => void) {
+        return engine.on("k45::adr.regions.onCityMapReady", event);
+    }
+    static offCityMapReady() {
+        engine.off("k45::adr.regions.onCityMapReady");
+    }
+    /** Request async network SVG paths; returns cache hit or null while generating. */
+    static requestNetworkPaths(force = false): Promise<MapPathDto[] | null> {
+        return engine.call("k45::adr.regions.requestNetworkPaths", force);
+    }
+    static isNetworkPathsLoading(): Promise<boolean> {
+        return engine.call("k45::adr.regions.isNetworkPathsLoading");
+    }
+    static onNetworkPathsReady(event: (paths: MapPathDto[]) => void) {
+        return engine.on("k45::adr.regions.onNetworkPathsReady", event);
+    }
+    static offNetworkPathsReady() {
+        engine.off("k45::adr.regions.onNetworkPathsReady");
     }
     static getCityTerrain(): Promise<string> {
         return engine.call("k45::adr.regions.getCityTerrain");
@@ -397,6 +432,8 @@ export type SelectedInfoOptions = {
     roadEntranceModelId?: string;
     mileagePresets?: AggregateMarkerModelPresetSummary[];
     roadEntrancePresets?: AggregateMarkerModelPresetSummary[];
+    warningSignPresets?: AggregateMarkerModelPresetSummary[];
+    trafficSignReferenceSystem?: number;
 };
 
 export enum AdrEntityType {
@@ -455,9 +492,27 @@ export class SelectInfoPanelService {
     static async setRoadEntranceMarkersEnabled(x: Entity, enabled: boolean): Promise<boolean> { return await engine.call("k45::adr.selectionPanel.setRoadEntranceMarkersEnabled", x, enabled); }
     static async setMileageModelId(x: Entity, modelId: string): Promise<boolean> { return await engine.call("k45::adr.selectionPanel.setMileageModelId", x, modelId ?? ""); }
     static async setRoadEntranceModelId(x: Entity, modelId: string): Promise<boolean> { return await engine.call("k45::adr.selectionPanel.setRoadEntranceModelId", x, modelId ?? ""); }
+    static async listWarningSignBindingRows(x: Entity): Promise<WarningSignBindingRow[]> {
+        return await engine.call("k45::adr.selectionPanel.listWarningSignBindingRows", x);
+    }
+    static async setWarningSignBinding(x: Entity, signCode: number, presetId: string = ""): Promise<boolean> {
+        return await engine.call("k45::adr.selectionPanel.setWarningSignBinding", x, signCode, presetId ?? "");
+    }
+    static async setupWarningSignsWithFirst(x: Entity): Promise<number> {
+        return await engine.call("k45::adr.selectionPanel.setupWarningSignsWithFirst", x);
+    }
+    static async removeAllWarningSignBindings(x: Entity): Promise<boolean> {
+        return await engine.call("k45::adr.selectionPanel.removeAllWarningSignBindings", x);
+    }
 }
 
-export type AdrAggregateMarkerKind = 0 | 1;
+export enum TrafficSignReferenceSystem {
+    Mbst = 0,
+    Mutcd = 1,
+    Vienna = 2,
+}
+
+export type AdrAggregateMarkerKind = 0 | 1 | 2;
 
 const AGG_MARKER_KIND_PREFIX = "k45::adr.aggregateMarkerKind.";
 export type AggregateMarkerKindDefaults = {
@@ -486,6 +541,23 @@ export type PlaceablePrefabHit = {
 export type AggregateMarkerModelPresetSummary = {
     id: string;
     displayName: string;
+    formattedDisplayName?: string;
+};
+
+export type WarningSignBindingRow = {
+    signCode: number;
+    enumName: string;
+    referenceLabel: string;
+    glossaryKey: string;
+    presetId: string;
+    enabled: boolean;
+    presetOptions: AggregateMarkerModelPresetSummary[];
+};
+
+export type WarningSignCatalogCodeOption = {
+    signCode: number;
+    referenceLabel: string;
+    glossaryKey: string;
 };
 
 export type AggregateMarkerModelPresetFull = AggregateMarkerModelPresetSummary & {
@@ -530,6 +602,57 @@ export class AggregateMarkerKindService {
     }
     static async resolvePlaceablePrefab(type: string, name: string): Promise<PlaceablePrefabHit | null> {
         return await engine.call(AGG_MARKER_KIND_PREFIX + "resolvePlaceablePrefab", type ?? "", name ?? "");
+    }
+    static async getReferenceSystem(): Promise<number> {
+        return await engine.call(AGG_MARKER_KIND_PREFIX + "getReferenceSystem");
+    }
+    static async setReferenceSystem(system: number): Promise<boolean> {
+        return await engine.call(AGG_MARKER_KIND_PREFIX + "setReferenceSystem", system);
+    }
+    static async listWarningSignCatalogCodes(): Promise<WarningSignCatalogCodeOption[]> {
+        return await engine.call(AGG_MARKER_KIND_PREFIX + "listWarningSignCatalogCodes");
+    }
+    static async applySetupWithFirstOnAllHighways(): Promise<number> {
+        return await engine.call(AGG_MARKER_KIND_PREFIX + "applySetupWithFirstOnAllHighways");
+    }
+    static async removeAllWarningSignBindingsAllHighways(): Promise<number> {
+        return await engine.call(AGG_MARKER_KIND_PREFIX + "removeAllWarningSignBindingsAllHighways");
+    }
+
+    static readonly hwPropsPresetsFilePattern = "*.adrhwpresets.xml";
+
+    static async getHwPropsPresetsFolder(): Promise<string> {
+        return await engine.call(AGG_MARKER_KIND_PREFIX + "getHwPropsPresetsFolder");
+    }
+
+    static async openHwPropsPresetsFolder(): Promise<boolean> {
+        return await engine.call(AGG_MARKER_KIND_PREFIX + "openHwPropsPresetsFolder");
+    }
+
+    static async listHwPropsPresetsFiles(
+        folder: string,
+        allowedExtension: string,
+    ): Promise<{ displayName: string; directory: boolean; fullPath: string }[]> {
+        return (await engine.call(
+            AGG_MARKER_KIND_PREFIX + "listHwPropsPresetsFiles",
+            folder ?? "",
+            allowedExtension ?? AggregateMarkerKindService.hwPropsPresetsFilePattern,
+        )) as { displayName: string; directory: boolean; fullPath: string }[];
+    }
+
+    static async exportHwPropsPresetsToDisk(baseFileNameWithoutExtension: string): Promise<unknown> {
+        return await engine.call(
+            AGG_MARKER_KIND_PREFIX + "exportHwPropsPresetsToDisk",
+            baseFileNameWithoutExtension ?? "",
+        );
+    }
+
+    static async importHwPropsPresetsFromDisk(path: string, replace: boolean): Promise<unknown> {
+        return await engine.call(
+            AGG_MARKER_KIND_PREFIX + "importHwPropsPresetsFromDisk",
+            path ?? "",
+            replace,
+        );
     }
 }
 

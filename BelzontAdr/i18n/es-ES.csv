@@ -433,3 +433,85 @@ K45::ADR.vuio[aggregateMarkerSettings.removePresetConfirmBody]	¿Eliminar la con
 K45::ADR.vuio[aggregateMarkerSettings.removePresetConfirmYes]	Eliminar
 K45::ADR.vuio[aggregateMarkerSettings.removePresetConfirmNo]	Cancelar
 K45::ADR.vuio[aggregateMarkerSettings.factoryPresetDefault]	Marcador predeterminado
+K45::ADR.vuio[aggregateMarkerSettings.warningSignKindSection]	Señales de advertencia (preajustes)
+K45::ADR.vuio[warningSign.referenceSystemLabel]	Etiquetas de referencia
+K45::ADR.vuio[warningSign.referenceSystem.mutcd]	MUTCD
+K45::ADR.vuio[warningSign.referenceSystem.vienna]	Viena
+K45::ADR.vuio[warningSign.setupWithFirst]	Configurar con el primero
+K45::ADR.vuio[warningSign.removeAll]	Eliminar todos los enlaces
+K45::ADR.vuio[warningSign.advanced]	Avanzado…
+K45::ADR.vuio[warningSign.advancedTitleRegional]	Señales de advertencia - todas las autopistas
+K45::ADR.vuio[warningSign.advancedTitleHighway]	Enlaces de señales de advertencia
+K45::ADR.vuio[warningSign.advancedClose]	Cerrar
+K45::ADR.vuio[warningSign.advancedRegionalHint]	Los enlaces por código se editan en cada agregado de ruta de autopista. Use los botones superiores para aplicar o borrar enlaces en todas las autopistas.
+K45::ADR.vuio[warningSign.bindingDisabled]	Desactivado
+K45::ADR.vuio[HighwayAggregateSettings.WarningSignBindings]	Señales de advertencia
+K45::ADR.vuio[HighwayAggregateSettings.WarningSignAdvanced]	Configurar…
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExport]	Exportar preajustes al disco
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImport]	Importar preajustes desde el disco
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportTitle]	Exportar preajustes de estilo de marcado
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportPrompt]	Introduce un nombre de archivo (sin extensión).
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportConfirm]	Exportar
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportSuccessTitle]	Preajustes exportados
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportSuccessBody]	Guardado en:
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsOpenFolder]	Abrir carpeta
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsExportFailed]	Fallo en la exportación.
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportTitle]	Importar preajustes de estilo de marcado
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportPrompt]	Elija un archivo .adrhwpresets.xml.
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportModeTitle]	Modo de importación
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportModeBody]	Reemplaza reemplaza cada catálogo en el archivo. Añade añade nuevos preajustes sin eliminar los existentes.
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportReplace]	Reemplazar
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportAdd]	Añadir
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportSuccessTitle]	Preajustes importados
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportSuccessBody]	Los catálogos han sido actualizados. Los IDs de las predefiniciones han cambiado: revise las selecciones de kilometraje, entrada y señales de advertencia en los agregados afectados.
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportErrorTitle]	Importación fallida
+K45::ADR.vuio[aggregateMarkerSettings.hwPropsImportFailed]	Importación fallida.
+K45::ADR.vuio[warningSign.presetPlate]	Placa de advertencia
+K45::ADR.vuio[warningSign.referenceSystem.mbst]	Placa MBST
+K45::ADR.vuio[glossary.mbstWarning.A1a_CurvaAcentuadaEsquerda]	Curva pronunciada a la izquierda
+K45::ADR.vuio[glossary.mbstWarning.A1b_CurvaAcentuadaDireita]	Curva pronunciada a la derecha
+K45::ADR.vuio[glossary.mbstWarning.A2a_CurvaEsquerda]	Curva a la izquierda
+K45::ADR.vuio[glossary.mbstWarning.A2b_CurvaDireita]	Curva a la derecha
+K45::ADR.vuio[glossary.mbstWarning.A3a_PistaSinuosaEsquerda]	Carretera sinuosa a la izquierda
+K45::ADR.vuio[glossary.mbstWarning.A3b_PistaSinuosaDireita]	Carretera sinuosa a la derecha
+K45::ADR.vuio[glossary.mbstWarning.A5a_SCurvaEsquerda]	Curva en S hacia la izquierda
+K45::ADR.vuio[glossary.mbstWarning.A5b_SCurvaDireita]	Curva en S a la derecha
+K45::ADR.vuio[glossary.mbstWarning.A7a_ViaLateralEsquerda]	Carretera lateral a la izquierda
+K45::ADR.vuio[glossary.mbstWarning.A7b_ViaLateralDireita]	Carretera lateral a la derecha
+K45::ADR.vuio[glossary.mbstWarning.A8_IntersecaoT]	Intersección en T
+K45::ADR.vuio[glossary.mbstWarning.A9_BifurcacaoY]	Unión en Y
+K45::ADR.vuio[glossary.mbstWarning.A12_Rotatoria]	Intersección circular
+K45::ADR.vuio[glossary.mbstWarning.A13a_ConfluenciaEsquerda]	Fusionar desde la izquierda
+K45::ADR.vuio[glossary.mbstWarning.A13b_ConfluenciaDireita]	Fusionar desde la derecha
+K45::ADR.vuio[glossary.mbstWarning.A14_Semaforo]	Semáforo adelante
+K45::ADR.vuio[glossary.mbstWarning.A16_BondeVLT]	Tranvía o tren ligero
+K45::ADR.vuio[glossary.mbstWarning.A20a_DecliveAcentuado]	Fuerte descenso
+K45::ADR.vuio[glossary.mbstWarning.A20b_AcliveAcentuado]	Ascenso pronunciado
+K45::ADR.vuio[glossary.mbstWarning.A21a_EstreitamentoCentro]	El carril se estrecha en el centro
+K45::ADR.vuio[glossary.mbstWarning.A21b_EstreitamentoEsquerda]	El carril se estrecha a la izquierda
+K45::ADR.vuio[glossary.mbstWarning.A21c_EstreitamentoDireita]	El carril se estrecha a la derecha
+K45::ADR.vuio[glossary.mbstWarning.A21d_AlargamentoEsquerda]	El carril se ensancha a la izquierda
+K45::ADR.vuio[glossary.mbstWarning.A21e_AlargamentoDireita]	El carril se ensancha a la derecha
+K45::ADR.vuio[glossary.mbstWarning.A22_Ponte]	Puente estrecho
+K45::ADR.vuio[glossary.mbstWarning.A25_MaoDuplaAdiante]	Tráfico bidireccional por delante
+K45::ADR.vuio[glossary.mbstWarning.A32a_TransitoPedestres]	Tráfico peatonal
+K45::ADR.vuio[glossary.mbstWarning.A32b_PassagemPedestres]	Paso de cebra marcado
+K45::ADR.vuio[glossary.mbstWarning.A39_FerroviaSemBarreira]	Crucero a nivel sin barreras
+K45::ADR.vuio[glossary.mbstWarning.A40_FerroviaComBarreira]	Pasaje a nivel protegido
+K45::ADR.vuio[glossary.mbstWarning.A42a_InicioPistaDupla]	Comienzo de la autopista dividida
+K45::ADR.vuio[glossary.mbstWarning.A42b_FimPistaDupla]	Fin de autopista dividida
+K45::ADR.vuio[glossary.mbstWarning.A42c_PistaDividida]	Carretera dividida
+K45::ADR.vuio[glossary.mbstWarning.A21f_AlargamentoCentro]	El carril se ensancha en el centro
+K45::ADR.vuio[glossary.mbstWarning.A4a_CurvaAcentuadaSEsquerda]	Curva en S pronunciada a la izquierda
+K45::ADR.vuio[glossary.mbstWarning.A4b_CurvaAcentuadaSDireita]	Curva en S pronunciada a la derecha
+K45::ADR.vuio[glossary.mbstWarning.A10a_EntroncamentoObliquoEsquerda]	Intersección oblicua a la izquierda
+K45::ADR.vuio[glossary.mbstWarning.A10b_EntroncamentoObliquoDireita]	Intersección oblicua a la derecha
+K45::ADR.vuio[glossary.mbstWarning.A11a_JuncoesSucessivasEsquerdaPrimeiro]	Intersecciones escalonadas, primero a la izquierda
+K45::ADR.vuio[glossary.mbstWarning.A11b_JuncoesSucessivasDireitaPrimeiro]	Intersecciones escalonadas, primero a la derecha
+K45::ADR.vuio[glossary.mbstWarning.A15_ParadaObrigatoriaAdiante]	Señal de stop adelante
+K45::ADR.vuio[glossary.mbstWarning.A6a_CruzamentoVias]	Crucero
+K45::ADR.vuio[glossary.mbstWarning.A6b_CruzamentoComplexo]	Crucero complejo
+K45::ADR.vuio[glossary.mbstWarning.A11c_JuncoesSucessivasEsquerda]	Intersecciones sucesivas, a la izquierda
+K45::ADR.vuio[glossary.mbstWarning.A11d_JuncoesSucessivasDireita]	Intersecciones sucesivas a la derecha
+K45::ADR.vuio[glossary.mbstWarning.A45_SemSaida]	Calle sin salida adelante
+K45::ADR.vuio[glossary.mbstWarning.A42d_FimPistaDividida]	Fin de la calzada dividida

@@ -32,7 +32,7 @@ Do **not** change mileage or road-entrance algorithms ([11](11-mileage-markers-s
 | Warning preset catalog **3 × N**; names `[enum int]` (e.g. `[10]`); UI reference label CTB/MUTCD/… | 20/kind cap for WarningSign ([14](14-named-model-presets-up-to-20.md) exception) |
 | Regional: **Setup with first**, **Remove all**, **Advanced** modal                                 | Per-instance sign picker / hide                                                  |
 | In-repo WE formulae + PSL                                                                          | WE community **asset pack** authoring guides                                     |
-| Detector specs [17](17-detection-curve-geometry.md)–[20](20-detection-proximity-crossnet.md)       | Edge-only metadata without spawn entities                                        |
+| Detector specs [17](17-detection-curve-geometry.md) + [26](26-a-6-a-15-raw-rules.md)       | Edge-only metadata without spawn entities                                        |
 
 ---
 
@@ -47,8 +47,8 @@ Do **not** change mileage or road-entrance algorithms ([11](11-mileage-markers-s
 | Slot id             | `AdrAggregateMarkerSlot` **v2:** add `signCode` byte; `conditionEndChainMeter` (or sentinel = start when point condition); keep `targetChainMeters`, `lateralRole`, anchor entity                                                        |
 | Advisory            | Global default meters × **speed scale** → ideal sign chain meter; sparse per-code overrides in [16](16-ctb-warning-sign-registry.md)                                                                                                     |
 | Post-process        | Full chain → **precedence** (semantic dupes only) → **redistribute** for **≥ 100 m** spacing from **chain start** — **no discard for spacing**                                                                                           |
-| A-6…A-9, A-12, A-13 | **Roads-only** junction — every leg `IsRoadEdge`; ≥ one **two-way** arm where applicable ([16](16-ctb-warning-sign-registry.md), [18](18-detection-intersection-topology.md))                                                            |
-| Rail / tram         | **A-40** (`Gate` on node) / **A-39** (LC without `Gate`); **A-16** tram — vehicle-type check per segment ([20](20-detection-proximity-crossnet.md), [23](23-warning-sign-verified-backend-apis.md))                                        |
+| Non-curve plates      | **[26](26-a-6-a-15-raw-rules.md)** via `AdrTrafficSignDoc26Util` — Cases 0–5; dual travel; default 150 m advisory (exceptions A-22 / A-15 / A-32b / A-20 per-code; **A-45 Case 0b: no fixed advisory** — exact `PlacementMinChainMeter`, spacing only). **Case 2 (3 legs):** `GetAngleToPoint` on node→bezier control → `ResolveCase2PlateFromNodeAzimuths` |
+| Curves                | **[17](17-detection-curve-geometry.md)** via `AdrTrafficSignCurveUtil` only |
 | CTB baseline        | Geometric/heuristic baseline bridging Vienna + MUTCD **reference only**                                                                                                                                                                  |
 
 ---
@@ -76,9 +76,7 @@ flowchart TB
   end
   subgraph detect [Detectors]
     D17[17 curves]
-    D18[18 intersections]
-    D19[19 profile]
-    D20[20 proximity]
+    D26[26 doc26]
   end
   subgraph post [Post-process]
     Prec[Precedence dupes]
@@ -106,7 +104,7 @@ flowchart TB
 
 ### Dirty sources
 
-Membership / maintenance, highway data, **CTB map** or catalog changes, member `Curve` / `EdgeGeometry` / `Composition` / `Elevation`, nearby building or track graph changes in scan windows ([20](20-detection-proximity-crossnet.md)).
+Membership / maintenance, highway data, **CTB map** or catalog changes, member `Curve` / `EdgeGeometry` / `Composition` / `Elevation`, track graph at member junctions ([26](26-a-6-a-15-raw-rules.md) Case 5).
 
 ---
 
@@ -149,9 +147,7 @@ Spawn: for each desired slot, `signCode` → lookup binding → `GetDefaultsForA
 | 15 | This file — overview, WS catalog, presets exception |
 | 16 | [CTB registry, spacing, advisory](16-ctb-warning-sign-registry.md) |
 | 17 | [Curve A-1a/b … A-5a/b](17-detection-curve-geometry.md) |
-| 18 | [Intersection variants A-6…A-13](18-detection-intersection-topology.md) |
-| 19 | [Profile variants A-20…A-42](19-detection-profile-elevation.md) |
-| 20 | [Proximity A-32a/b, A-33a/b, A-14, A-16, A-40](20-detection-proximity-crossnet.md) |
+| 26 | [Cases 0–5: intersection, profile, mixed-net](26-a-6-a-15-raw-rules.md) |
 | 21 | [WE / ADRTrafficSignMarkerData](21-warning-sign-we-integration.md) |
 | 22 | [PR-WS research index](22-warning-sign-research-index.md) |
 | 23 | [Verified backend APIs](23-warning-sign-verified-backend-apis.md) (PR-WS **closed**) |
@@ -166,7 +162,7 @@ Spawn: for each desired slot, `signCode` → lookup binding → `GetDefaultsForA
 | Order | ID | Title | Size | Depends | Outcome |
 |-------|-----|-------|------|---------|---------|
 | 1 | WS-01 | Types: `TrafficSignGroup`, `CtbWarningSignCode`, `ADRTrafficSignMarkerData`, slot v2, CTB map on rules; WarningSign catalog cap | M | MM ✓ | Save/load + preset cap |
-| 2 | WS-02 | `AdrTrafficSignCurveUtil`, `NodeUtil`, `ProfileUtil`, `ProximityUtil` | L | WS-01 | Detector primitives |
+| 2 | WS-02 | `AdrTrafficSignCurveUtil`, `AdrTrafficSignDoc26Util` | L | WS-01 | Detector primitives |
 | 3 | WS-03 | `AdrAggregateMarkerWarningSignGenerator` + chain post-process | **L** | WS-02, [16](16-ctb-warning-sign-registry.md) | Desired slots |
 | 4 | WS-04 | Reconcile: component stamp, preset by CTB map | M | WS-03 | World props |
 | 5 | WS-05 | In-repo WE formulae + PSL group | M | WS-01 | [21](21-warning-sign-we-integration.md) |

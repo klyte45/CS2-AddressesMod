@@ -4,7 +4,7 @@ using Colossal.PSI.Common;
 using System;
 using System.IO;
 
-namespace AddressesCS2.Prefabs
+namespace BelzontAdr.Prefabs
 {
     internal struct K45AddressesDatabase : IAssetDatabaseDescriptor<K45AddressesDatabase>, IEquatable<K45AddressesDatabase>
     {
