@@ -716,6 +716,12 @@ namespace BelzontAdr
             ref AdrTrafficSignPlacementCandidate placement,
             bool trafficIncreasesWithChain)
         {
+            // Case 0b A-45 uses exact PlacementMin (crossing / walk start); advisory windows must not move it.
+            if (placement.Raw.SignCode == MbstWarningSignCode.A45_SemSaida)
+            {
+                return;
+            }
+
             if (!TryGetSignPlacementBoundsGlobal(
                     entityManager,
                     segments,

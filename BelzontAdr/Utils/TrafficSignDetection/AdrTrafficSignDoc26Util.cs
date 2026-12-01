@@ -1348,7 +1348,13 @@ namespace BelzontAdr
         }
 
         private static bool IsDeadEndNode(EntityManager entityManager, Entity node)
-        {
+        {           
+            // Map-border / highway exit nodes look like 1-leg stubs but are not cul-de-sacs.
+            if (entityManager.HasComponent<Game.Net.OutsideConnection>(node))
+            {
+                return false;
+            }
+
             if (!entityManager.TryGetBuffer(node, true, out DynamicBuffer<ConnectedEdge> connections))
             {
                 return false;
