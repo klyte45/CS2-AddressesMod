@@ -128,6 +128,12 @@ namespace BelzontAdr
                     ComponentType.ReadOnly<Temp>()
                 }
             });
+
+            RequireAnyForUpdate(
+               m_tempEdgesQuery,
+               m_createdTempEdgesQuery,
+               m_createdPermanentEdgesQuery,
+               m_updatedAdrMemberEdgesQuery);
         }
 
         protected override void OnUpdate()

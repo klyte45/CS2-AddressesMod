@@ -5,7 +5,7 @@
     <Configurations>Debug;Release</Configurations>
     <!-- <DefineConstants Condition="'$(Configuration)'=='Debug'">$(DefineConstants);ADR_DEBUG_SIGNDIST</DefineConstants> -->
     <Bursted Condition="'$(Configuration)'=='Release'">true</Bursted>
-    <Bursted Condition="'$(Configuration)'=='Debug'">false</Bursted>
+    <Bursted Condition="'$(Configuration)'=='Debug'">true</Bursted>
     <!--The file where mod information which is required for publishing mod on PDX mods are stored-->
     <PublishConfigurationPath>Properties\PublishConfiguration.xml</PublishConfigurationPath>
     <WarningsAsErrors>$(WarningsAsErrors),618,612</WarningsAsErrors>
@@ -19,7 +19,7 @@
   <!--Mod data-->
   <PropertyGroup>
     <ModId>74182</ModId>
-    <Version>0.5.0.0</Version>
+    <Version>0.5.0.1</Version>
     <GameVersion>1.7.*</GameVersion>
     <Version Condition="'$(Configuration)'=='Debug'">65534.$([System.DateTime]::Now.ToString("yyyy.Mdd.HHmm"))</Version>
     <ThumbnailPath>Properties/Thumbnail.png</ThumbnailPath>

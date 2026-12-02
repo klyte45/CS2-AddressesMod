@@ -391,6 +391,9 @@ namespace BelzontAdr
             }
             highwaysDataRegistry[newData.Id] = newData;
             AdrPslRegistration.NotifyHighwayRegistryChanged();
+            // Registry name/prefix/suffix feed GetRenderedLabelName — clear TMP cache + mark all
+            // LabelMaterial owners Updated (AdrMainSystem → ForceRegenerateLabels).
+            World.GetExistingSystemManaged<AdrMainSystem>()?.MarkRoadsDirty();
         }
 
         #endregion

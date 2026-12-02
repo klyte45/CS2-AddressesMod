@@ -68,11 +68,15 @@ namespace BelzontAdr
         private EntityQuery m_CreatedPrefabQuery;
         private EntityQuery m_AllNamePrefabQuery;
         private EntityQuery m_LabelQuery;
+        /// <summary>Vanilla-parity gate: LabelMaterial owners with Updated / BatchesUpdated / Deleted.</summary>
+        private EntityQuery m_UpdatedLabelQuery;
         private EntityQuery m_AdrOwnersMissingLabelsQuery;
         private EntityQuery m_TempAggregatesMissingLabelsQuery;
         private EntityQuery m_AllAdrAggregatesQuery;
         private EntityQuery m_S1PlacementQuery;
         private EntityQuery m_S2PlacementQuery;
+        private EntityQuery m_UpdatedS1PlacementQuery;
+        private EntityQuery m_UpdatedS2PlacementQuery;
 
         private List<MeshData> m_LabelData;
         private Dictionary<Entity, string> m_CachedLabels;
@@ -124,6 +128,37 @@ namespace BelzontAdr
                 None = new[] { ComponentType.ReadOnly<Deleted>() }
             });
 
+            // Mirror AggregateMeshSystem.m_UpdatedLabelQuery (plus ADRNameAggregate owners).
+            m_UpdatedLabelQuery = GetEntityQuery(
+                new EntityQueryDesc
+                {
+                    All = new[]
+                    {
+                        ComponentType.ReadOnly<LabelMaterial>(),
+                        ComponentType.ReadOnly<Aggregate>()
+                    },
+                    Any = new[]
+                    {
+                        ComponentType.ReadOnly<Updated>(),
+                        ComponentType.ReadOnly<BatchesUpdated>(),
+                        ComponentType.ReadOnly<Deleted>()
+                    }
+                },
+                new EntityQueryDesc
+                {
+                    All = new[]
+                    {
+                        ComponentType.ReadOnly<LabelMaterial>(),
+                        ComponentType.ReadOnly<ADRNameAggregate>()
+                    },
+                    Any = new[]
+                    {
+                        ComponentType.ReadOnly<Updated>(),
+                        ComponentType.ReadOnly<BatchesUpdated>(),
+                        ComponentType.ReadOnly<Deleted>()
+                    }
+                });
+
             m_AdrOwnersMissingLabelsQuery = GetEntityQuery(new EntityQueryDesc
             {
                 All = new[] { ComponentType.ReadOnly<ADRNameAggregate>() },
@@ -170,6 +205,44 @@ namespace BelzontAdr
                 ComponentType.ReadOnly<ADRNameAggregateElement>(),
                 ComponentType.ReadWrite<LabelPosition>(),
                 ComponentType.Exclude<Deleted>());
+
+            m_UpdatedS1PlacementQuery = GetEntityQuery(new EntityQueryDesc
+            {
+                All = new[]
+                {
+                    ComponentType.ReadOnly<Aggregate>(),
+                    ComponentType.ReadOnly<LabelExtents>(),
+                    ComponentType.ReadOnly<AggregateElement>(),
+                    ComponentType.ReadWrite<LabelPosition>()
+                },
+                Any = new[]
+                {
+                    ComponentType.ReadOnly<Updated>(),
+                    ComponentType.ReadOnly<BatchesUpdated>()
+                },
+                None = new[]
+                {
+                    ComponentType.ReadOnly<Deleted>(),
+                    ComponentType.ReadOnly<ADRNameAggregate>()
+                }
+            });
+
+            m_UpdatedS2PlacementQuery = GetEntityQuery(new EntityQueryDesc
+            {
+                All = new[]
+                {
+                    ComponentType.ReadOnly<ADRNameAggregate>(),
+                    ComponentType.ReadOnly<LabelExtents>(),
+                    ComponentType.ReadOnly<ADRNameAggregateElement>(),
+                    ComponentType.ReadWrite<LabelPosition>()
+                },
+                Any = new[]
+                {
+                    ComponentType.ReadOnly<Updated>(),
+                    ComponentType.ReadOnly<BatchesUpdated>()
+                },
+                None = new[] { ComponentType.ReadOnly<Deleted>() }
+            });
 
             m_FaceColor = Shader.PropertyToID("_FaceColor");
             m_OutlineColor = Shader.PropertyToID("_OutlineColor");
@@ -238,7 +311,12 @@ namespace BelzontAdr
 
             if (m_LabelData == null || m_LabelData.Count == 0)
             {
-                Dependency = ScheduleLabelPlacement(Dependency);
+                // Materials not ready yet — still place when loaded / Updated so LabelPosition exists.
+                EntityQuery earlyGate = loaded ? m_LabelQuery : m_UpdatedLabelQuery;
+                if (!earlyGate.IsEmptyIgnoreFilter)
+                {
+                    Dependency = ScheduleLabelPlacement(Dependency, loaded);
+                }
                 return;
             }
 
@@ -249,18 +327,20 @@ namespace BelzontAdr
                 m_TunnelSelectOn = undergroundOn;
             }
 
-            if (loaded || !m_LabelQuery.IsEmptyIgnoreFilter)
+            // Vanilla AggregateMeshSystem: only vertices + positions + fill when loaded or Updated labels.
+            EntityQuery labelGate = loaded ? m_LabelQuery : m_UpdatedLabelQuery;
+            if (labelGate.IsEmptyIgnoreFilter)
             {
-                UpdateLabelVertices(loaded);
+                return;
             }
 
+            UpdateLabelVertices(loaded);
             bool placementPending = !m_S1PlacementQuery.IsEmptyIgnoreFilter || !m_S2PlacementQuery.IsEmptyIgnoreFilter;
-            JobHandle handle = ScheduleLabelPlacement(Dependency);
-            if (placementPending)
+            JobHandle handle = ScheduleLabelPlacement(Dependency, loaded);
+                if (placementPending)
             {
                 MarkAllNameMeshesDirty();
             }
-
             Dependency = FillNameMeshes(handle);
         }
 
@@ -466,12 +546,15 @@ namespace BelzontAdr
             return jobHandle;
         }
 
-        private JobHandle ScheduleLabelPlacement(JobHandle inputDeps)
+        private JobHandle ScheduleLabelPlacement(JobHandle inputDeps, bool isLoaded)
         {
             JobHandle handle = inputDeps;
             ResolveRefHalfHeightSettings(out bool useExtentsHalfHeight, out float refHalfHeight);
 
-            if (!m_S1PlacementQuery.IsEmptyIgnoreFilter)
+            EntityQuery s1Query = isLoaded ? m_S1PlacementQuery : m_UpdatedS1PlacementQuery;
+            EntityQuery s2Query = isLoaded ? m_S2PlacementQuery : m_UpdatedS2PlacementQuery;
+
+            if (!s1Query.IsEmptyIgnoreFilter)
             {
                 handle = new AdrRoadNameLabelPlacementJobs.UpdateS1LabelPositionsJob
                 {
@@ -487,10 +570,10 @@ namespace BelzontAdr
                     m_TempType = GetComponentTypeHandle<Temp>(true),
                     m_UseExtentsHalfHeight = useExtentsHalfHeight,
                     m_RefHalfHeight = refHalfHeight
-                }.ScheduleParallel(m_S1PlacementQuery, handle);
+                }.ScheduleParallel(s1Query, handle);
             }
 
-            if (!m_S2PlacementQuery.IsEmptyIgnoreFilter)
+            if (!s2Query.IsEmptyIgnoreFilter)
             {
                 handle = new AdrRoadNameLabelPlacementJobs.UpdateS2LabelPositionsJob
                 {
@@ -504,7 +587,7 @@ namespace BelzontAdr
                     m_ConnectedEdges = GetBufferLookup<ConnectedEdge>(true),
                     m_UseExtentsHalfHeight = useExtentsHalfHeight,
                     m_RefHalfHeight = refHalfHeight
-                }.ScheduleParallel(m_S2PlacementQuery, handle);
+                }.ScheduleParallel(s2Query, handle);
             }
 
             return handle;
@@ -965,13 +1048,14 @@ namespace BelzontAdr
 
         private void UpdateLabelVertices(bool isLoaded)
         {
-            if (m_LabelQuery.IsEmptyIgnoreFilter)
+            EntityQuery labelQuery = isLoaded ? m_LabelQuery : m_UpdatedLabelQuery;
+            if (labelQuery.IsEmptyIgnoreFilter)
             {
                 return;
             }
 
             List<MaterialUpdate> materialUpdates = null;
-            using NativeArray<ArchetypeChunk> chunks = m_LabelQuery.ToArchetypeChunkArray(Allocator.TempJob);
+            using NativeArray<ArchetypeChunk> chunks = labelQuery.ToArchetypeChunkArray(Allocator.TempJob);
 
             TextMeshPro textMesh = m_OverlayRenderSystem.GetTextMesh();
             if (textMesh == null)
@@ -1002,6 +1086,38 @@ namespace BelzontAdr
                 bool chunkDirty = isLoaded || chunk.Has(ref updatedType) || chunk.Has(ref batchesUpdatedType);
                 if (!chunkDirty)
                 {
+                    // Deleted-only matches on m_UpdatedLabelQuery: drop cache and remesh without TMP rebake.
+                    NativeArray<Entity> deletedEntities = chunk.GetNativeArray(entityType);
+                    NativeArray<PrefabRef> deletedPrefabs = chunk.GetNativeArray(ref prefabRefType);
+                    for (int d = 0; d < deletedEntities.Length; d++)
+                    {
+                        Entity deleted = deletedEntities[d];
+                        if (deletedPrefabs.Length == 0)
+                        {
+                            m_CachedLabels?.Remove(deleted);
+                            continue;
+                        }
+
+                        PrefabRef prefabRef = deletedPrefabs[d];
+                        int materialIndex = sharedMaterial.m_Index;
+                        if (EntityManager.TryGetComponent(prefabRef.m_Prefab, out NetNameData nameData)
+                            && nameData.m_MaterialIndex >= 0
+                            && m_LabelData != null
+                            && nameData.m_MaterialIndex < m_LabelData.Count)
+                        {
+                            materialIndex = nameData.m_MaterialIndex;
+                        }
+
+                        if (m_LabelData != null
+                            && materialIndex >= 0
+                            && materialIndex < m_LabelData.Count)
+                        {
+                            m_LabelData[materialIndex].m_MeshDirty = true;
+                        }
+
+                        m_CachedLabels?.Remove(deleted);
+                    }
+
                     continue;
                 }
 
