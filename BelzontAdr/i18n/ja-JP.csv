@@ -515,3 +515,6 @@ K45::ADR.vuio[glossary.mbstWarning.A11c_JuncoesSucessivasEsquerda]	連続する�
 K45::ADR.vuio[glossary.mbstWarning.A11d_JuncoesSucessivasDireita]	連続するジャンクション、右
 K45::ADR.vuio[glossary.mbstWarning.A45_SemSaida]	前方に袋小路
 K45::ADR.vuio[glossary.mbstWarning.A42d_FimPistaDividida]	分割された道路の終わり
+K45::ADR.vuio[warningSign.setAllByName]	名前ですべて設定
+K45::ADR.vuio[warningSign.setAllByNameApply]	適用
+K45::ADR.vuio[warningSign.setAllByNameEmpty]	名前なし

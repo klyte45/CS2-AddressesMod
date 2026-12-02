@@ -515,3 +515,6 @@ K45::ADR.vuio[glossary.mbstWarning.A11c_JuncoesSucessivasEsquerda]	Aufeinanderfo
 K45::ADR.vuio[glossary.mbstWarning.A11d_JuncoesSucessivasDireita]	Aufeinanderfolgende Kreuzungen rechts
 K45::ADR.vuio[glossary.mbstWarning.A45_SemSaida]	Endecke vor Ihnen
 K45::ADR.vuio[glossary.mbstWarning.A42d_FimPistaDividida]	Endeinte der geteilten Fahrbahn
+K45::ADR.vuio[warningSign.setAllByName]	Alle nach Namen festlegen
+K45::ADR.vuio[warningSign.setAllByNameApply]	Anwenden
+K45::ADR.vuio[warningSign.setAllByNameEmpty]	Keine Namen

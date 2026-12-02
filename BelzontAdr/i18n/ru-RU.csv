@@ -515,3 +515,6 @@ K45::ADR.vuio[glossary.mbstWarning.A11c_JuncoesSucessivasEsquerda]	Послед�
 K45::ADR.vuio[glossary.mbstWarning.A11d_JuncoesSucessivasDireita]	Последовательные перекрестки справа
 K45::ADR.vuio[glossary.mbstWarning.A45_SemSaida]	Тупик впереди
 K45::ADR.vuio[glossary.mbstWarning.A42d_FimPistaDividida]	Конец разделенной проезжей части
+K45::ADR.vuio[warningSign.setAllByName]	Установить все по имени
+K45::ADR.vuio[warningSign.setAllByNameApply]	Применить
+K45::ADR.vuio[warningSign.setAllByNameEmpty]	Без имён

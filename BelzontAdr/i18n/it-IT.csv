@@ -515,3 +515,6 @@ K45::ADR.vuio[glossary.mbstWarning.A11c_JuncoesSucessivasEsquerda]	Intersezioni 
 K45::ADR.vuio[glossary.mbstWarning.A11d_JuncoesSucessivasDireita]	Intersezioni successive a destra
 K45::ADR.vuio[glossary.mbstWarning.A45_SemSaida]	Fine cieca avanti
 K45::ADR.vuio[glossary.mbstWarning.A42d_FimPistaDividida]	Fine della carreggiata divisa
+K45::ADR.vuio[warningSign.setAllByName]	Imposta tutti per nome
+K45::ADR.vuio[warningSign.setAllByNameApply]	Applica
+K45::ADR.vuio[warningSign.setAllByNameEmpty]	Nessun nome

@@ -52,6 +52,25 @@
     border-top: 1rem solid var(--menuBorderColor2);
 }
 
+.setAllByNameControls {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+}
+
+.setAllByNameDropdown {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 20rem;
+    margin-right: var(--gap2);
+}
+
+.setAllByNameControls button {
+    flex-shrink: 0;
+}
+
 .rowList {
     display: flex;
     flex-direction: row;

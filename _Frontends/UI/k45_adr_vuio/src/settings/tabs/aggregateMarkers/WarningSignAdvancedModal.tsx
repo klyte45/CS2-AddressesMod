@@ -11,9 +11,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { GamePanel, gamePanelTheme } from "../../AdrSettingsPanel";
 import { translate } from "utility/translate";
 import styles from "./warningSignAdvanced.module.scss";
+import { parsePresetStoredName } from "./warningSignPresetName";
 import { compareReferenceLabels } from "./warningSignSort";
 
 const DISABLED_PRESET_ID = "00000000000000000000000000000000";
+/** Dropdown values must be non-empty — empty string does not select in vanilla DropdownField. */
+const NO_PRESET_NAME = "__adr_no_preset_name__";
 
 type Props = {
     host: Entity;
@@ -51,6 +54,23 @@ function rowDropdownValue(row: WarningSignBindingRow): string {
     return row.presetId;
 }
 
+function presetGivenName(displayName: string | undefined): string {
+    return parsePresetStoredName(displayName ?? "").suffix.trim();
+}
+
+function boundPresetId(row: WarningSignBindingRow): string {
+    if (!row.enabled || !row.presetId || row.presetId === DISABLED_PRESET_ID) {
+        return "";
+    }
+    return row.presetId;
+}
+
+/** First catalog preset in this category whose given name matches, or unset. */
+function presetIdForGivenName(row: WarningSignBindingRow, name: string): string {
+    const match = (row.presetOptions ?? []).find((preset) => presetGivenName(preset.displayName) === name);
+    return match?.id && match.id !== DISABLED_PRESET_ID ? match.id : "";
+}
+
 export const WarningSignAdvancedModal = ({ host, open, onClose, onChanged }: Props) => {
     const VR = VanillaComponentResolver.instance;
     const VW = VanillaWidgets.instance;
@@ -59,6 +79,7 @@ export const WarningSignAdvancedModal = ({ host, open, onClose, onChanged }: Pro
 
     const [rows, setRows] = useState<WarningSignBindingRow[]>([]);
     const [busy, setBusy] = useState(false);
+    const [selectedName, setSelectedName] = useState("");
 
     const refresh = useCallback(async () => {
         const list = await SelectInfoPanelService.listWarningSignBindingRows(host);
@@ -87,6 +108,58 @@ export const WarningSignAdvancedModal = ({ host, open, onClose, onChanged }: Pro
         () => [...rows].sort((a, b) => compareReferenceLabels(a.referenceLabel, b.referenceLabel)),
         [rows],
     );
+
+    const distinctNames = useMemo(() => {
+        const seen = new Set<string>();
+        for (const row of rows) {
+            for (const preset of row.presetOptions ?? []) {
+                const name = presetGivenName(preset.displayName);
+                if (name.length > 0) {
+                    seen.add(name);
+                }
+            }
+        }
+        return [...seen].sort(compareReferenceLabels);
+    }, [rows]);
+
+    useEffect(() => {
+        setSelectedName((current) => (
+            current && distinctNames.includes(current) ? current : (distinctNames[0] ?? "")
+        ));
+    }, [distinctNames]);
+
+    const nameItems: DropdownItem<string>[] = distinctNames.length > 0
+        ? distinctNames.map((name) => ({
+            value: name,
+            displayName: { __Type: LocElementType.String, value: name } as LocElement,
+        }))
+        : [{
+            value: NO_PRESET_NAME,
+            displayName: {
+                __Type: LocElementType.String,
+                value: translate("warningSign.setAllByNameEmpty"),
+            } as LocElement,
+        }];
+
+    const onApplyByName = async () => {
+        if (!selectedName || distinctNames.length === 0) {
+            return;
+        }
+        setBusy(true);
+        try {
+            for (const row of rows) {
+                const nextId = presetIdForGivenName(row, selectedName);
+                if (boundPresetId(row) === nextId) {
+                    continue;
+                }
+                await SelectInfoPanelService.setWarningSignBinding(host, row.signCode, nextId);
+            }
+            await refresh();
+            await onChanged?.();
+        } finally {
+            setBusy(false);
+        }
+    };
 
     if (!open || !VR || !StringDD || !PanelTitleBar) {
         return <></>;
@@ -135,7 +208,38 @@ export const WarningSignAdvancedModal = ({ host, open, onClose, onChanged }: Pro
                                         ))}
                                     </div>
                                 </Scrollable>
-                                <div className={styles.footer}>
+                                <div className={styles.footer + " k45_dialogBtns"}>
+                                    <VR.InfoRow
+                                        disableFocus
+                                        left={(
+                                            <span className={styles.rowLabel}>
+                                                {translate("warningSign.setAllByName")}
+                                            </span>
+                                        )}
+                                        right={(
+                                            <div className={styles.setAllByNameControls}>
+                                                <StringDD
+                                                    className={styles.setAllByNameDropdown}
+                                                    disabled={busy || distinctNames.length === 0}
+                                                    items={nameItems}
+                                                    value={selectedName || NO_PRESET_NAME}
+                                                    onChange={(name) => {
+                                                        if (name !== NO_PRESET_NAME) {
+                                                            setSelectedName(name);
+                                                        }
+                                                    }}
+                                                />
+                                                <button
+                                                    type="button"
+                                                    className="positiveBtn"
+                                                    disabled={busy || distinctNames.length === 0 || !selectedName}
+                                                    onClick={() => { void onApplyByName(); }}
+                                                >
+                                                    {translate("warningSign.setAllByNameApply")}
+                                                </button>
+                                            </div>
+                                        )}
+                                    />
                                     <div className="k45_dialogBtns">
                                         <button type="button" className="positiveBtn" onClick={() => onClose()}>
                                             {translate("warningSign.advancedClose")}
