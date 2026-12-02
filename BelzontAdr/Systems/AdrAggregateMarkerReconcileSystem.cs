@@ -39,6 +39,7 @@ namespace BelzontAdr
 
         private bool m_forceKindDefaults;
         private bool m_pendingPostDeserializeReconcile;
+        private byte m_appliedDetectorRevision;
 
         protected override void OnCreate()
         {
@@ -61,6 +62,9 @@ namespace BelzontAdr
             m_allAdrAggregatesQuery = GetEntityQuery(
                 ComponentType.ReadOnly<ADRNameAggregate>(),
                 ComponentType.Exclude<Deleted>());
+
+            // Force a full pass after DLL reload when DetectorRevision bumps.
+            m_appliedDetectorRevision = 0;
         }
 
         public void PostDeserialize(Context context)
@@ -72,12 +76,18 @@ namespace BelzontAdr
         {
             try
             {
+                if (m_appliedDetectorRevision != AdrTrafficSignPlacementTunables.DetectorRevision)
+                {
+                    m_pendingPostDeserializeReconcile = true;
+                }
+
                 m_forceKindDefaults = m_kindSettings.IsDirty;
                 if (m_pendingPostDeserializeReconcile || m_forceKindDefaults)
                 {
                     ReconcileAllAdrAggregates();
 
                     m_pendingPostDeserializeReconcile = false;
+                    m_appliedDetectorRevision = AdrTrafficSignPlacementTunables.DetectorRevision;
                     if (m_forceKindDefaults)
                     {
                         m_kindSettings.ClearDirty();

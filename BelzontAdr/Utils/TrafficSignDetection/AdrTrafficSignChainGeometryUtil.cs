@@ -254,7 +254,10 @@ namespace BelzontAdr
         }
 
         /// <summary>
-        /// Case 0b dead-end approach — marked crosswalk at a <c>3+</c> same-kind junction (aggregate net kind).
+        /// Case 0b dead-end approach anchor: cap-reference junction (3+ legs / roundabout), or
+        /// marked crosswalk at a 3+ same-kind junction (doc 26).
+        /// Cap-reference matches walk advisory-span splits so A-45 is not stuck at walk 0 / chain end
+        /// when intersections lack a painted crosswalk flag.
         /// </summary>
         public static bool QualifiesDeadEndCrossingNode(
             EntityManager entityManager,
@@ -262,14 +265,19 @@ namespace BelzontAdr
             IReadOnlyList<AdrTrafficSignMemberSegment> segments,
             AdrNetKind aggregateKind)
         {
-            if (aggregateKind == AdrNetKind.None
-                || !AnyAggregateMemberHasMarkedCrosswalkAtNode(entityManager, node, segments))
+            if (node == Entity.Null || aggregateKind == AdrNetKind.None)
             {
                 return false;
             }
 
-            return CountSameKindLegs(entityManager, node, aggregateKind)
-                >= AdrTrafficSignDetectorTunables.ComplexJunctionMinLegs;
+            if (AdrTrafficSignChainRunUtil.IsCapReferenceNode(entityManager, node))
+            {
+                return true;
+            }
+
+            return AnyAggregateMemberHasMarkedCrosswalkAtNode(entityManager, node, segments)
+                && CountSameKindLegs(entityManager, node, aggregateKind)
+                    >= AdrTrafficSignDetectorTunables.ComplexJunctionMinLegs;
         }
 
         public static bool MemberSegmentTouchesNode(

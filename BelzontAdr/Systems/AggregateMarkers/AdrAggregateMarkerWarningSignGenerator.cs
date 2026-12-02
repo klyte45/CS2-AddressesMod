@@ -199,6 +199,15 @@ namespace BelzontAdr
                     chainIncreasesWithTravel,
                     placement.Raw.PlacementMinChainMeter,
                     chainLengthMeters);
+                // Case 0b A-45: exact meter after last crossing / oriented approach start.
+                if (placement.Raw.SignCode == MbstWarningSignCode.A45_SemSaida)
+                {
+                    placedChain = math.clamp(
+                        placement.Raw.PlacementMinChainMeter,
+                        0f,
+                        chainLengthMeters);
+                }
+
                 AdrTrafficSignPostProcessUtil.SyncPlacementChainAndDistances(placedChain, ref placement);
                 float distStart = placement.DistanceToConditionMeters;
                 float distEnd = placement.DistanceToConditionEndMeters;

@@ -1,9 +1,6 @@
 using BelzontAdr.Utils.AggregateMarker;
-using Belzont.Utils;
 using Colossal.Entities;
-using Colossal.Mathematics;
 using Game.Net;
-using Game.Prefabs;
 using System.Collections.Generic;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -1267,73 +1264,57 @@ namespace BelzontAdr
             }
 
             const float jointSlack = 0.02f;
-            if (!terminusAtOrientedLow)
+            // Same joints for both travels (ChainEnd of member i = ChainStart of i+1).
+            // Along (high terminus): last crossing = max joint strictly below terminus; place on i+1 start.
+            // Against (low terminus): mirror — last crossing = min joint strictly above terminus; place on i end
+            // (enter that member toward the beco).
+            float lastCrossing = terminusAtOrientedLow ? float.MaxValue : -1f;
+            for (int i = 0; i + 1 < segments.Count; i++)
             {
-                float lastCrossing = -1f;
-                for (int i = 0; i + 1 < segments.Count; i++)
+                if (!AdrTrafficSignChainGeometryUtil.TryGetChainEndNode(
+                        entityManager,
+                        segments[i],
+                        out Entity node))
                 {
-                    if (!AdrTrafficSignChainGeometryUtil.TryGetChainEndNode(
-                            entityManager,
-                            segments[i],
-                            out Entity node))
-                    {
-                        continue;
-                    }
+                    continue;
+                }
 
-                    float crossingChain = segments[i].ChainEndMeters;
-                    if (crossingChain >= terminusChain - jointSlack
-                        || !AdrTrafficSignChainGeometryUtil.QualifiesDeadEndCrossingNode(
-                            entityManager,
-                            node,
-                            segments,
-                            aggregateKind))
-                    {
-                        continue;
-                    }
+                float crossingChain = segments[i].ChainEndMeters;
+                bool onApproach = terminusAtOrientedLow
+                    ? crossingChain > terminusChain + jointSlack
+                    : crossingChain < terminusChain - jointSlack;
+                bool qualifies = AdrTrafficSignChainGeometryUtil.QualifiesDeadEndCrossingNode(
+                    entityManager,
+                    node,
+                    segments,
+                    aggregateKind);
+                if (!onApproach || !qualifies)
+                {
+                    continue;
+                }
 
-                    if (crossingChain > lastCrossing + 0.001f)
-                    {
-                        lastCrossing = crossingChain;
-                        // Enter next member at its chain start (joint = crossing meter).
-                        placementChain = segments[i + 1].ChainStartMeters;
-                        approachEdge = segments[i + 1].Edge;
-                    }
+                bool closerToDeadEnd = terminusAtOrientedLow
+                    ? crossingChain < lastCrossing - 0.001f
+                    : crossingChain > lastCrossing + 0.001f;
+                if (!closerToDeadEnd)
+                {
+                    continue;
+                }
+
+                lastCrossing = crossingChain;
+                if (terminusAtOrientedLow)
+                {
+                    // Against: after joint toward low — stay on member i at its chain end.
+                    placementChain = math.lerp(segments[i].ChainStartMeters, segments[i].ChainEndMeters, .9f);
+                    approachEdge = segments[i].Edge;
+                }
+                else
+                {
+                    // Along: after joint toward high — enter next member at chain start.
+                    placementChain = math.lerp(segments[i + 1].ChainStartMeters, segments[i + 1].ChainEndMeters, .1f);
+                    approachEdge = segments[i + 1].Edge;
                 }
             }
-            else
-            {
-                float lastCrossing = float.MaxValue;
-                for (int i = segments.Count - 1; i >= 1; i--)
-                {
-                    if (!AdrTrafficSignChainGeometryUtil.TryGetChainStartNode(
-                            entityManager,
-                            segments[i],
-                            out Entity node))
-                    {
-                        continue;
-                    }
-
-                    float crossingChain = segments[i].ChainStartMeters;
-                    if (crossingChain <= terminusChain + jointSlack
-                        || !AdrTrafficSignChainGeometryUtil.QualifiesDeadEndCrossingNode(
-                            entityManager,
-                            node,
-                            segments,
-                            aggregateKind))
-                    {
-                        continue;
-                    }
-
-                    if (crossingChain < lastCrossing - 0.001f)
-                    {
-                        lastCrossing = crossingChain;
-                        // AgainstChain: enter previous member at its chain end (joint = crossing meter).
-                        placementChain = segments[i - 1].ChainEndMeters;
-                        approachEdge = segments[i - 1].Edge;
-                    }
-                }
-            }
-
             return approachEdge != Entity.Null;
         }
 
@@ -1348,7 +1329,7 @@ namespace BelzontAdr
         }
 
         private static bool IsDeadEndNode(EntityManager entityManager, Entity node)
-        {           
+        {
             // Map-border / highway exit nodes look like 1-leg stubs but are not cul-de-sacs.
             if (entityManager.HasComponent<Game.Net.OutsideConnection>(node))
             {

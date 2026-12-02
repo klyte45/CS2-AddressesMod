@@ -112,9 +112,10 @@ namespace BelzontAdr
             }
             else
             {
+                // Against: upstream = higher chain meters — PlacementMin is a ceiling (mirror of Along floor).
                 if (placementMinChainMeter > 0.001f)
                 {
-                    placed = math.max(placed, placementMinChainMeter);
+                    placed = math.min(placed, math.max(placementMinChainMeter, capAfterStart));
                 }
 
                 // Never downstream of hazard start (Against: lower chain meter than condition).
