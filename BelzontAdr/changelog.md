@@ -6,10 +6,9 @@
 
 - Opt-in **mileage markers** along ADR name-aggregates that have a highway route: posts at **chain distance 0** and every configured interval along the aggregate chain.
 - Placement respects road layout: shoulder roles **Left / Right**, and on two-way roads with a median up to **MedianLeft / MedianRight** (up to four posts per chain station on medians; one-way roads use shoulders only).
-- Enable and set interval from the **highway aggregate panel** (selection info) and from **Road Grouping** tool options for the selected aggregate. Intervals respect the city’s km/mi setting (half-step choices; stored internally in meters).
+- Enable and set interval from the **highway aggregate panel** (selection info) and from **Road Grouping** tool options for the selected aggregate.
 - Per-city **Addresses → aggregate marker defaults** tab: edit the mileage marker **Write Everywhere CUSTOM_N** layout (two integer fields) and choose between the mod’s default marker prop or a **custom placeable asset** (prefab picker, position/rotation offsets).
 - When **Write Everywhere** is installed, generated posts resolve route and mileage text from the **owning aggregate** (not per-marker authorship). Kind defaults can drive CUSTOM_N for mod markers or custom assets.
-- Markers **reconcile** when membership, highway data, marker rules, geometry, or global kind defaults change. Disabling mileage or clearing highway data removes **generated mileage markers only**; manual markers are untouched.
 - New internal stack: marker rules and buffers on aggregates, reconcile system, mileage generator, spawn via `K45_ADR_HighwayMarker` archetype (Secondary + Owner + Attached). Generated markers keep `Attached` for WE but are **excluded from vanilla AttachPositionSystem** so procedural poses are not re-snapped to placeable rules.
 - Same proposal is planned to be applied to Railways in a future update, when railway register get available.
 
