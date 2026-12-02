@@ -1,4 +1,8 @@
-# v0.5.0r0 (02-DEC-26)
+# v0.5.0r1  (02-DEC-26)
+
+- Performance fixes
+
+## FROM v0.5.0r0 (02-DEC-26)
 
 ## New features
 
