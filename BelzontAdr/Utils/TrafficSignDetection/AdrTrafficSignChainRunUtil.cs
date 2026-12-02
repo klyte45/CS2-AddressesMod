@@ -21,7 +21,7 @@ namespace BelzontAdr
                     item.ContiguousRunIndex = run;
                 }
 
-                if (TryGetAdvisorySpanIndexAtGlobalChain(segments, item.ConditionChainMeter, out int span))
+                if (TryGetAdvisorySpanIndexForPlacement(segments, in item, out int span))
                 {
                     item.AdvisorySpanIndex = span;
                 }
@@ -49,9 +49,31 @@ namespace BelzontAdr
             IReadOnlyList<AdrTrafficSignMemberSegment> segments,
             float globalChainMeter,
             out int spanIndex)
+            => TryGetAdvisorySpanIndexAtGlobalChain(segments, globalChainMeter, preferUpstreamMember: true, out spanIndex);
+
+        public static bool TryGetAdvisorySpanIndexAtGlobalChain(
+            IReadOnlyList<AdrTrafficSignMemberSegment> segments,
+            float globalChainMeter,
+            bool preferUpstreamMember,
+            out int spanIndex)
         {
             spanIndex = 0;
-            if (!TryGetMemberSegmentForChainMeter(segments, globalChainMeter, out int seg))
+            if (!TryGetMemberSegmentForChainMeter(segments, globalChainMeter, preferUpstreamMember, out int seg))
+            {
+                return false;
+            }
+
+            spanIndex = segments[seg].AdvisorySpanIndex;
+            return true;
+        }
+
+        public static bool TryGetAdvisorySpanIndexForPlacement(
+            IReadOnlyList<AdrTrafficSignMemberSegment> segments,
+            in AdrTrafficSignRawCandidate raw,
+            out int spanIndex)
+        {
+            spanIndex = 0;
+            if (!TryGetMemberSegmentForPlacement(segments, in raw, out int seg))
             {
                 return false;
             }
@@ -65,6 +87,17 @@ namespace BelzontAdr
             IReadOnlyList<AdrTrafficSignMemberSegment> segments,
             float globalChainMeter,
             out int segmentIndex)
+            => TryGetMemberSegmentForChainMeter(segments, globalChainMeter, preferUpstreamMember: true, out segmentIndex);
+
+        /// <summary>
+        /// At junction meters, choose upstream or downstream member.
+        /// Along placement uses upstream; Against approach uses downstream.
+        /// </summary>
+        public static bool TryGetMemberSegmentForChainMeter(
+            IReadOnlyList<AdrTrafficSignMemberSegment> segments,
+            float globalChainMeter,
+            bool preferUpstreamMember,
+            out int segmentIndex)
         {
             segmentIndex = -1;
             for (int i = 0; i < segments.Count; i++)
@@ -76,27 +109,84 @@ namespace BelzontAdr
                     continue;
                 }
 
-                segmentIndex = i;
-                if (i + 1 < segments.Count
+                bool atJointWithNext = i + 1 < segments.Count
                     && math.abs(globalChainMeter - seg.ChainEndMeters) <= 0.01f
-                    && math.abs(globalChainMeter - segments[i + 1].ChainStartMeters) <= 0.01f)
+                    && math.abs(globalChainMeter - segments[i + 1].ChainStartMeters) <= 0.01f;
+                if (atJointWithNext)
                 {
+                    segmentIndex = preferUpstreamMember ? i : i + 1;
                     return true;
                 }
 
+                segmentIndex = i;
                 return true;
             }
 
             return false;
         }
 
+        /// <summary>
+        /// Member used for advisory placement: <see cref="AdrTrafficSignRawCandidate.ApproachMemberEdge"/>
+        /// when set, otherwise junction side from travel (Along=upstream, Against=downstream).
+        /// </summary>
+        public static bool TryGetMemberSegmentForPlacement(
+            IReadOnlyList<AdrTrafficSignMemberSegment> segments,
+            in AdrTrafficSignRawCandidate raw,
+            out int segmentIndex)
+        {
+            segmentIndex = -1;
+            if (raw.ApproachMemberEdge != Entity.Null)
+            {
+                float meter = raw.ConditionChainMeter;
+                for (int i = 0; i < segments.Count; i++)
+                {
+                    if (segments[i].Edge != raw.ApproachMemberEdge)
+                    {
+                        continue;
+                    }
+
+                    if (meter < segments[i].ChainStartMeters - 0.01f
+                        || meter > segments[i].ChainEndMeters + 0.01f)
+                    {
+                        continue;
+                    }
+
+                    segmentIndex = i;
+                    return true;
+                }
+
+                for (int i = 0; i < segments.Count; i++)
+                {
+                    if (segments[i].Edge == raw.ApproachMemberEdge)
+                    {
+                        segmentIndex = i;
+                        return true;
+                    }
+                }
+            }
+
+            bool preferUpstream = AdrTrafficSignPlacementFlowUtil.TrafficIncreasesWithChainForRaw(in raw);
+            return TryGetMemberSegmentForChainMeter(
+                segments,
+                raw.ConditionChainMeter,
+                preferUpstream,
+                out segmentIndex);
+        }
+
         public static bool TryGlobalChainToAdvisorySpanLocal(
             IReadOnlyList<AdrTrafficSignMemberSegment> segments,
             float globalChainMeter,
             out float spanLocalMeter)
+            => TryGlobalChainToAdvisorySpanLocal(segments, globalChainMeter, preferUpstreamMember: true, out spanLocalMeter);
+
+        public static bool TryGlobalChainToAdvisorySpanLocal(
+            IReadOnlyList<AdrTrafficSignMemberSegment> segments,
+            float globalChainMeter,
+            bool preferUpstreamMember,
+            out float spanLocalMeter)
         {
             spanLocalMeter = 0f;
-            if (!TryGetMemberSegmentForChainMeter(segments, globalChainMeter, out int seg))
+            if (!TryGetMemberSegmentForChainMeter(segments, globalChainMeter, preferUpstreamMember, out int seg))
             {
                 return false;
             }
@@ -104,6 +194,29 @@ namespace BelzontAdr
             var segment = segments[seg];
             spanLocalMeter = segment.RunLocalChainStartMeters
                 + (globalChainMeter - segment.ChainStartMeters);
+            return true;
+        }
+
+        public static bool TryGlobalChainToAdvisorySpanLocalForPlacement(
+            IReadOnlyList<AdrTrafficSignMemberSegment> segments,
+            in AdrTrafficSignRawCandidate raw,
+            out float spanLocalMeter)
+        {
+            spanLocalMeter = 0f;
+            if (!TryGetMemberSegmentForPlacement(segments, in raw, out int seg))
+            {
+                return false;
+            }
+
+            var segment = segments[seg];
+            spanLocalMeter = segment.RunLocalChainStartMeters
+                + (raw.ConditionChainMeter - segment.ChainStartMeters);
+            // Against at span start: condition may sit slightly before ChainStart on the joint —
+            // clamp into the approach member's local range.
+            spanLocalMeter = math.clamp(
+                spanLocalMeter,
+                segment.RunLocalChainStartMeters,
+                segment.RunLocalChainEndMeters);
             return true;
         }
 
@@ -298,7 +411,10 @@ namespace BelzontAdr
 
         /// <summary>
         /// Valid upstream placement interval inside the advisory span (walk-oriented span-local meters).
-        /// AlongChain: low..high toward rising chain; AgainstChain: low..high toward falling chain.
+        /// AlongChain: below condition, bounded by walk-previous cap.
+        /// AgainstChain: above condition, bounded by walk-next cap (traffic-previous crossing).
+        /// Keeps the plate inside the inter-crossing stretch that contains the hazard.
+        /// Exit clearance degrades toward 0 when the stretch is tight (never abandon the hard interval).
         /// </summary>
         public static bool TryGetAdvisoryPlacementBoundsSpanLocal(
             EntityManager entityManager,
@@ -311,8 +427,10 @@ namespace BelzontAdr
             placementLowSpanLocal = 0f;
             placementHighSpanLocal = 0f;
             const float beforeConditionMargin = 0.01f;
-            if (!TryGlobalChainToAdvisorySpanLocal(segments, raw.ConditionChainMeter, out float condSpanLocal)
-                || !TryGetAdvisorySpanIndexAtGlobalChain(segments, raw.ConditionChainMeter, out int spanIndex))
+            // Against must resolve the approach (downstream) span at junctions — not the upstream
+            // member that TryGetMemberSegmentForChainMeter prefers by default.
+            if (!TryGlobalChainToAdvisorySpanLocalForPlacement(segments, in raw, out float condSpanLocal)
+                || !TryGetAdvisorySpanIndexForPlacement(segments, in raw, out int spanIndex))
             {
                 return false;
             }
@@ -320,6 +438,8 @@ namespace BelzontAdr
             float spanEnd = GetAdvisorySpanLengthMeters(segments, spanIndex);
             float exitClearance = AdrTrafficSignPlacementTunables.MinMetersAfterCapReferenceExit;
 
+            float capSpanLocal;
+            float conditionEdge;
             if (trafficIncreasesWithChain)
             {
                 if (!TryGetPreviousCapReferenceSpanLocal(
@@ -328,14 +448,23 @@ namespace BelzontAdr
                         spanIndex,
                         condSpanLocal,
                         searchBelowCondition: true,
-                        out float prevCap)
+                        out capSpanLocal)
                     && condSpanLocal <= 0.01f)
                 {
                     return false;
                 }
 
-                placementLowSpanLocal = prevCap + exitClearance;
-                placementHighSpanLocal = condSpanLocal - beforeConditionMargin;
+                conditionEdge = condSpanLocal - beforeConditionMargin;
+                // Far bound = previous cap; near bound = just before condition.
+                float available = conditionEdge - capSpanLocal;
+                if (available <= 0.01f)
+                {
+                    return false;
+                }
+
+                float clearance = math.min(exitClearance, math.max(0f, available - 0.02f));
+                placementLowSpanLocal = capSpanLocal + clearance;
+                placementHighSpanLocal = conditionEdge;
             }
             else
             {
@@ -344,21 +473,24 @@ namespace BelzontAdr
                         segments,
                         spanIndex,
                         condSpanLocal,
-                        searchBelowCondition: true,
-                        out float prevCap)
-                    && condSpanLocal <= 0.01f)
+                        searchBelowCondition: false,
+                        out capSpanLocal)
+                    && condSpanLocal >= spanEnd - 0.01f)
                 {
                     return false;
                 }
 
-                // Mirror the along-chain window above the condition using distance to the same walk-previous cap.
-                placementLowSpanLocal = condSpanLocal + beforeConditionMargin;
-                placementHighSpanLocal = (2f * condSpanLocal) - prevCap - exitClearance;
-            }
+                conditionEdge = condSpanLocal + beforeConditionMargin;
+                // Near bound = just after condition; far bound = next cap.
+                float available = capSpanLocal - conditionEdge;
+                if (available <= 0.01f)
+                {
+                    return false;
+                }
 
-            if (placementLowSpanLocal >= placementHighSpanLocal - 0.01f)
-            {
-                return false;
+                float clearance = math.min(exitClearance, math.max(0f, available - 0.02f));
+                placementLowSpanLocal = conditionEdge;
+                placementHighSpanLocal = capSpanLocal - clearance;
             }
 
             placementLowSpanLocal = math.clamp(placementLowSpanLocal, 0f, spanEnd);
@@ -387,7 +519,7 @@ namespace BelzontAdr
                 return false;
             }
 
-            if (!TryGetAdvisorySpanIndexAtGlobalChain(segments, raw.ConditionChainMeter, out int spanIndex))
+            if (!TryGetAdvisorySpanIndexForPlacement(segments, in raw, out int spanIndex))
             {
                 return false;
             }

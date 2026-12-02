@@ -615,9 +615,9 @@ namespace BelzontAdr
             }
             else
             {
-                // Against: upstream is higher oriented chain than spanMax (condition end).
+                // Against: stay inside the approach advisory span (do not open the rest of the chain).
                 orientedLow = spanMin;
-                orientedHigh = chainLengthFallback;
+                orientedHigh = spanMax;
             }
 
             AdrTrafficSignPlacementFlowUtil.OrientedIntervalToFlow(
@@ -668,6 +668,9 @@ namespace BelzontAdr
             float flowCorridorMin,
             float flowCorridorMax)
         {
+            // Corridor first, then per-sign inter-crossing bounds last so spacing cannot push
+            // AgainstChain placements past the next cap-reference node.
+            flowMeter = math.clamp(flowMeter, flowCorridorMin, flowCorridorMax);
             if (TryGetSignFlowBounds(
                     entityManager,
                     segments,
@@ -679,7 +682,6 @@ namespace BelzontAdr
                 flowMeter = math.clamp(flowMeter, signFlowMin, signFlowMax);
             }
 
-            flowMeter = math.clamp(flowMeter, flowCorridorMin, flowCorridorMax);
             placement.PlacedChainMeter = AdrTrafficSignPlacementFlowUtil.FromFlowChainMeter(
                 flowMeter,
                 trafficIncreasesWithChain);
@@ -1002,20 +1004,7 @@ namespace BelzontAdr
         {
             if (segments == null
                 || segments.Count == 0
-                || !AdrTrafficSignChainRunUtil.TryGlobalChainToAdvisorySpanLocal(
-                    segments,
-                    raw.ConditionChainMeter,
-                    out float condSpanLocal)
-                || !AdrTrafficSignChainRunUtil.TryGetAdvisorySpanIndexAtGlobalChain(
-                    segments,
-                    raw.ConditionChainMeter,
-                    out int spanIndex))
-            {
-                return advisoryMeters;
-            }
-
-            bool searchBelow = trafficIncreasesWithChain;
-            if (!AdrTrafficSignChainRunUtil.TryGetAdvisoryPlacementBoundsSpanLocal(
+                || !AdrTrafficSignChainRunUtil.TryGetAdvisoryPlacementBoundsSpanLocal(
                     entityManager,
                     segments,
                     raw,
@@ -1032,6 +1021,7 @@ namespace BelzontAdr
                 return advisoryMeters;
             }
 
+            // Along and Against: shorten to max upstream inside the approach inter-crossing window.
             return math.min(advisoryMeters, windowLength);
         }
 

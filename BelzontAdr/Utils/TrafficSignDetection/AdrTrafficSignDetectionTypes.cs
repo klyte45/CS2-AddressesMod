@@ -159,7 +159,7 @@ namespace BelzontAdr
         public const int BackwardPushMaxIterations = 16;
 
         /// <summary>Bump when tunables / detector tables change (invalidates stamped markers — doc 21).</summary>
-        public const byte DetectorRevision = 70;
+        public const byte DetectorRevision = 71;
     }
 
     /// <summary>Vanilla traffic-sign prop anchor from edge composition (doc 16 spacing windows).</summary>
