@@ -1,8 +1,8 @@
 using BelzontAdr.Utils.AggregateMarker;
 using Colossal.Entities;
-using Colossal.Mathematics;
 using Game.Net;
 using System.Collections.Generic;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -53,10 +53,27 @@ namespace BelzontAdr
             }
 
             var episodes = new List<CurveEpisode>(16);
-            for (int s = 0; s < segments.Count; s++)
+            using (var nativeEpisodes = new NativeList<AdrTrafficSignCurveExtractJobs.CurveEpisodeResult>(
+                       16, Allocator.TempJob))
             {
-                var segment = segments[s];
-                ExtractEpisodesOnEdge(entityManager, in segment, episodes);
+                AdrTrafficSignCurveExtractJobs.ExtractEpisodes(entityManager, segments, nativeEpisodes);
+                for (int i = 0; i < nativeEpisodes.Length; i++)
+                {
+                    var e = nativeEpisodes[i];
+                    episodes.Add(new CurveEpisode
+                    {
+                        Edge = e.Edge,
+                        StartAlongEdge = e.StartAlongEdge,
+                        EndAlongEdge = e.EndAlongEdge,
+                        StartChain = e.StartChain,
+                        EndChain = e.EndChain,
+                        StartCurvePos = e.StartCurvePos,
+                        TurnLeft = e.TurnLeft,
+                        RadiusMeters = e.RadiusMeters,
+                        AlphaDeg = e.AlphaDeg,
+                        Severity = (CurveSeverity)e.Severity,
+                    });
+                }
             }
 
             if (episodes.Count == 0)
@@ -68,6 +85,12 @@ namespace BelzontAdr
             CoalesceSameSideEpisodes(entityManager, segments, episodes);
             ResolveChainsAndEmit(entityManager, segments, episodes, output);
         }
+
+        /// <summary>Used by Burst extract snapshot — one-way traffic opposing aggregate +chain.</summary>
+        public static bool ComputeSignableTrafficAgainstChainNumbering(
+            EntityManager entityManager,
+            in AdrTrafficSignMemberSegment segment)
+            => IsSignableTrafficAgainstChainNumbering(entityManager, in segment);
 
         /// <summary>
         /// Straight tangent between curve episodes; excludes connector member spans at lane-count splits when
@@ -129,201 +152,6 @@ namespace BelzontAdr
             float head = math.max(0f, next.StartChain - segments[jSeg].ChainStartMeters);
             gap = math.max(0f, gap - tail - head - connector);
             return true;
-        }
-
-        private static void ExtractEpisodesOnEdge(
-            EntityManager entityManager,
-            in AdrTrafficSignMemberSegment segment,
-            List<CurveEpisode> output)
-        {
-            if (segment.LengthMeters < AdrTrafficSignDetectorTunables.MinCurveLengthMeters
-                || !entityManager.TryGetComponent(segment.Edge, out Curve curve))
-            {
-                return;
-            }
-
-            float step = math.clamp(
-                AdrTrafficSignDetectorTunables.SampleStepMeters,
-                5f,
-                segment.LengthMeters * 0.25f);
-            int sampleCount = math.max(2, (int)math.ceil(segment.LengthMeters / step) + 1);
-            var headings = new float[sampleCount];
-            var distances = new float[sampleCount];
-            for (int i = 0; i < sampleCount; i++)
-            {
-                float s = i == sampleCount - 1 ? segment.LengthMeters : i * step;
-                distances[i] = s;
-                float t = segment.LengthMeters > 0.001f ? s / segment.LengthMeters : 0f;
-                if (segment.IsReversedOnChain)
-                {
-                    t = 1f - t;
-                }
-
-                float2 tan = MathUtils.Tangent(curve.m_Bezier, t).xz;
-                headings[i] = math.atan2(tan.y, tan.x);
-            }
-
-            UnwrapHeadings(headings);
-            TryExtractEpisodesFromSamples(entityManager, segment, headings, distances, step, output);
-        }
-
-        private static void TryExtractEpisodesFromSamples(
-            EntityManager entityManager,
-            in AdrTrafficSignMemberSegment segment,
-            float[] headings,
-            float[] distances,
-            float step,
-            List<CurveEpisode> output)
-        {
-            if (headings.Length < 3)
-            {
-                return;
-            }
-
-            bool inCurve = false;
-            int curveStartIndex = 0;
-            int lastHighKappaIndex = 0;
-            int lowKappaRun = 0;
-            const int exitLowKappaSamples = 2;
-
-            for (int i = 0; i < headings.Length - 1; i++)
-            {
-                float kappa = (headings[i + 1] - headings[i]) / math.max(step, 0.001f);
-                float absK = math.abs(kappa);
-                bool high = absK >= AdrTrafficSignDetectorTunables.KappaCurveEnterRadPerMeter;
-
-                if (!inCurve)
-                {
-                    if (high)
-                    {
-                        inCurve = true;
-                        curveStartIndex = i;
-                        lastHighKappaIndex = i;
-                        lowKappaRun = 0;
-                    }
-
-                    continue;
-                }
-
-                if (high)
-                {
-                    lastHighKappaIndex = i;
-                    lowKappaRun = 0;
-                    continue;
-                }
-
-                if (absK < AdrTrafficSignDetectorTunables.KappaCurveExitRadPerMeter)
-                {
-                    lowKappaRun++;
-                    if (lowKappaRun >= exitLowKappaSamples)
-                    {
-                        // EndChain = last in-curve sample (tangent for chaining starts after this point).
-                        TryFinalizeEpisode(
-                            entityManager,
-                            segment,
-                            headings,
-                            distances,
-                            curveStartIndex,
-                            lastHighKappaIndex,
-                            output);
-                        inCurve = false;
-                        lowKappaRun = 0;
-                    }
-                }
-                else
-                {
-                    lowKappaRun = 0;
-                }
-            }
-
-            if (inCurve)
-            {
-                int curveEndIndex = lastHighKappaIndex > curveStartIndex
-                    ? lastHighKappaIndex
-                    : headings.Length - 1;
-                TryFinalizeEpisode(
-                    entityManager,
-                    segment,
-                    headings,
-                    distances,
-                    curveStartIndex,
-                    curveEndIndex,
-                    output);
-            }
-        }
-
-        private static void TryFinalizeEpisode(
-            EntityManager entityManager,
-            in AdrTrafficSignMemberSegment segment,
-            float[] headings,
-            float[] distances,
-            int startIndex,
-            int endIndex,
-            List<CurveEpisode> output)
-        {
-            if (endIndex <= startIndex || segment.EndingIsCrossing || segment.StartIsCrossing)
-            {
-                return;
-            }
-
-            float hazardStart = distances[startIndex];
-            float hazardEnd = distances[endIndex];
-            if (hazardEnd - hazardStart < 5f)
-            {
-                return;
-            }
-
-            float maxKappa = 0f;
-            float netDelta = headings[endIndex] - headings[startIndex];
-            for (int i = startIndex; i < endIndex; i++)
-            {
-                float step = distances[i + 1] - distances[i];
-                if (step < 0.001f)
-                {
-                    continue;
-                }
-
-                float kappa = math.abs((headings[i + 1] - headings[i]) / step);
-                if (kappa > maxKappa)
-                {
-                    maxKappa = kappa;
-                }
-            }
-
-            float alphaDeg = math.degrees(math.abs(netDelta));
-            float radius = maxKappa > 0.0001f ? 1f / maxKappa : float.PositiveInfinity;
-            CurveSeverity severity = ClassifySingleCurve(radius, alphaDeg);
-            if (severity == CurveSeverity.None)
-            {
-                return;
-            }
-
-            // atan2 on tangent.xz: increasing θ along +chain = counter-clockwise (Y-up) = left; flip when signable flow opposes +chain.
-            bool turnLeft = netDelta > 0f;
-            if (IsSignableTrafficAgainstChainNumbering(entityManager, in segment))
-            {
-                turnLeft = !turnLeft;
-            }
-
-            float startT = segment.LengthMeters > 0.001f ? hazardStart / segment.LengthMeters : 0f;
-            if (segment.IsReversedOnChain)
-            {
-                startT = 1f - startT;
-            }
-
-            output.Add(new CurveEpisode
-            {
-                Edge = segment.Edge,
-                StartAlongEdge = hazardStart,
-                EndAlongEdge = hazardEnd,
-                StartChain = segment.ChainStartMeters + hazardStart,
-                EndChain = segment.ChainStartMeters + hazardEnd,
-                StartCurvePos = startT,
-                TurnLeft = turnLeft,
-                RadiusMeters = radius,
-                AlphaDeg = alphaDeg,
-                Severity = severity,
-            });
         }
 
         /// <summary>
@@ -1065,22 +893,6 @@ namespace BelzontAdr
             }
 
             curvePos = t;
-        }
-
-        private static void UnwrapHeadings(float[] headings)
-        {
-            for (int i = 1; i < headings.Length; i++)
-            {
-                float delta = headings[i] - headings[i - 1];
-                if (delta > math.PI)
-                {
-                    headings[i] -= math.PI * 2f;
-                }
-                else if (delta < -math.PI)
-                {
-                    headings[i] += math.PI * 2f;
-                }
-            }
         }
     }
 }

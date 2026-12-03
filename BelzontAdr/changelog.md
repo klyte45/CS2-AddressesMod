@@ -1,4 +1,4 @@
-# v0.5.0r1  (02-DEC-26)
+# v0.5.0r2  (03-DEC-26)
 
 - Performance fixes
 
