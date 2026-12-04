@@ -1,5 +1,6 @@
 using Belzont.Utils;
 using Colossal.Entities;
+using Colossal.UI.Binding;
 using Game.Common;
 using Game.Net;
 using Game.Prefabs;
@@ -62,6 +63,7 @@ namespace BelzontAdr
             AddRedirect(
                 typeof(TitleSection).GetMethod(nameof(TitleSection.GetVirtualKeyboardLocaleKey), RedirectorUtils.allFlags),
                 GetType().GetMethod(nameof(GetVirtualKeyboardLocaleKey_Prefix), RedirectorUtils.allFlags));
+            PatchRoadTitle();
 
             AddRedirect(
                 typeof(ImageSystem).GetMethod(nameof(ImageSystem.GetInstanceIcon), RedirectorUtils.allFlags, null,
@@ -84,6 +86,99 @@ namespace BelzontAdr
                 GetType().GetMethod(nameof(TrafficRoutes_OnUpdate_Prefix), RedirectorUtils.allFlags),
                 GetType().GetMethod(nameof(TrafficRoutes_OnUpdate_Postfix), RedirectorUtils.allFlags));
         }
+
+        private void PatchRoadTitle()
+        {
+            var writeProperties = AccessTools.DeclaredMethod(typeof(TitleSection),
+                nameof(TitleSection.OnWriteProperties), new[] { typeof(IJsonWriter) });
+            if (writeProperties == null)
+            {
+                LogUtils.DoWarnLog("[ADR] Road title patch skipped: TitleSection.OnWriteProperties was not found.");
+                return;
+            }
+
+            AddRedirect(writeProperties, null, null,
+                GetType().GetMethod(nameof(TitleSection_OnWriteProperties_Transpiler), RedirectorUtils.allFlags));
+        }
+
+        private static IEnumerable<CodeInstruction> TitleSection_OnWriteProperties_Transpiler(
+            IEnumerable<CodeInstruction> instructions)
+        {
+            var bindName = AccessTools.DeclaredMethod(typeof(NameSystem), nameof(NameSystem.BindName),
+                new[] { typeof(IJsonWriter), typeof(Entity) });
+            var bindTitle = AccessTools.DeclaredMethod(typeof(AdrRoadNameLabelPickOverrides), nameof(BindRoadTitle));
+            bool replaced = false;
+            foreach (var instruction in instructions)
+            {
+                if (instruction.Calls(bindName))
+                {
+                    instruction.opcode = OpCodes.Call;
+                    instruction.operand = bindTitle;
+                    replaced = true;
+                }
+                yield return instruction;
+            }
+
+            if (!replaced)
+            {
+                LogUtils.DoWarnLog("[ADR] Road title patch skipped: NameSystem.BindName call was not found.");
+            }
+        }
+
+        private static void BindRoadTitle(NameSystem nameSystem, IJsonWriter writer, Entity selected)
+        {
+            Entity aggregate = ResolveVanillaRoadTitleOwner(nameSystem.EntityManager, selected);
+            if (aggregate != Entity.Null
+                && (aggregate == selected || !nameSystem.TryGetCustomName(selected, out _)))
+            {
+                string labelName = nameSystem.GetRenderedLabelName(aggregate);
+                if (!string.IsNullOrWhiteSpace(labelName))
+                {
+                    NameSystem.Name.CustomName(labelName).Write(writer);
+                    return;
+                }
+            }
+
+            nameSystem.BindName(writer, selected);
+        }
+
+        private static Entity ResolveVanillaRoadTitleOwner(EntityManager em, Entity selected)
+        {
+            if (selected != Entity.Null && em.TryGetComponent(selected, out Temp temp))
+            {
+                selected = temp.m_Original;
+            }
+
+            if (selected != Entity.Null && em.HasComponent<Edge>(selected))
+            {
+                if (!IsVanillaRoadEdge(em, selected) || !em.TryGetComponent(selected, out Aggregated link))
+                {
+                    return Entity.Null;
+                }
+                selected = link.m_Aggregate;
+            }
+
+            if (!AdrNameAggregateMembershipHelper.IsS1Owner(em, selected) || em.HasComponent<Deleted>(selected))
+            {
+                return Entity.Null;
+            }
+
+            var edges = em.GetBuffer<AggregateElement>(selected, true);
+            for (int i = 0; i < edges.Length; i++)
+            {
+                if (IsVanillaRoadEdge(em, edges[i].m_Edge))
+                {
+                    return selected;
+                }
+            }
+
+            return Entity.Null;
+        }
+
+        private static bool IsVanillaRoadEdge(EntityManager em, Entity edge)
+            => AdrNetKindUtil.IsRoadEdge(em, edge)
+                && !em.HasComponent<Deleted>(edge)
+                && !AdrNameAggregateMembershipHelper.IsAdrAssociated(em, edge);
 
         private static Entity s_tempAggregateTag;
 
