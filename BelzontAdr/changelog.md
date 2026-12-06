@@ -1,8 +1,13 @@
-# v0.5.0r2  (03-DEC-26)
+# v0.5.0r3  (06-DEC-26)
+
+- Added more formulas to help when creating reassurance signs and mileage markers layouts on WE
+- Making labels of highways do not show the direction if the segment is two-way
+
+## FROM v0.5.0r2  (03-DEC-26)
 
 - Performance fixes
 
-## FROM v0.5.0r0 (02-DEC-26)
+# v0.5.0r0 (02-DEC-26)
 
 ## New features
 

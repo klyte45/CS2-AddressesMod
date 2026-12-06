@@ -43,10 +43,12 @@ namespace BelzontAdr
         public struct FillNameDataJob : IJob
         {
             [ReadOnly] public ComponentTypeHandle<LabelExtents> m_LabelExtentsType;
+            [ReadOnly] public ComponentTypeHandle<ADRHighwayLabelBakeMeta> m_BakeMetaType;
             [ReadOnly] public ComponentTypeHandle<PrefabRef> m_PrefabRefType;
             [ReadOnly] public ComponentTypeHandle<Temp> m_TempType;
             [ReadOnly] public ComponentTypeHandle<Hidden> m_HiddenType;
             [ReadOnly] public BufferTypeHandle<LabelPosition> m_LabelPositionType;
+            [ReadOnly] public BufferTypeHandle<ADRLabelOmitDirection> m_OmitDirectionType;
             [ReadOnly] public BufferTypeHandle<LabelVertex> m_LabelVertexType;
             [ReadOnly] public ComponentLookup<NetNameData> m_NetNameData;
             [ReadOnly] public NativeList<ArchetypeChunk> m_Chunks;
@@ -69,14 +71,30 @@ namespace BelzontAdr
 
                     BufferAccessor<LabelPosition> bufferAccessor = archetypeChunk.GetBufferAccessor(ref m_LabelPositionType);
                     BufferAccessor<LabelVertex> bufferAccessor2 = archetypeChunk.GetBufferAccessor(ref m_LabelVertexType);
+                    bool hasOmit = archetypeChunk.Has(ref m_OmitDirectionType);
+                    BufferAccessor<ADRLabelOmitDirection> omitAccessor = hasOmit
+                        ? archetypeChunk.GetBufferAccessor(ref m_OmitDirectionType)
+                        : default;
+                    bool hasBakeMeta = archetypeChunk.Has(ref m_BakeMetaType);
+                    NativeArray<ADRHighwayLabelBakeMeta> bakeMetas = hasBakeMeta
+                        ? archetypeChunk.GetNativeArray(ref m_BakeMetaType)
+                        : default;
+
                     for (int j = 0; j < bufferAccessor2.Length; j++)
                     {
                         DynamicBuffer<LabelPosition> dynamicBuffer = bufferAccessor[j];
                         DynamicBuffer<LabelVertex> dynamicBuffer2 = bufferAccessor2[j];
+                        ADRHighwayLabelBakeMeta bakeMeta = hasBakeMeta ? bakeMetas[j] : default;
+                        DynamicBuffer<ADRLabelOmitDirection> omitFlags = hasOmit ? omitAccessor[j] : default;
                         for (int k = 0; k < dynamicBuffer.Length; k++)
                         {
                             LabelPosition labelPosition = dynamicBuffer[k];
-                            for (int l = 0; l < dynamicBuffer2.Length; l += 4)
+                            bool omitDirection = bakeMeta.HasDirectionlessVariant
+                                && omitFlags.IsCreated
+                                && k < omitFlags.Length
+                                && omitFlags[k].Omit;
+                            GetVertexRange(dynamicBuffer2.Length, bakeMeta, omitDirection, out int vertexStart, out int vertexEnd);
+                            for (int l = vertexStart; l < vertexEnd; l += 4)
                             {
                                 int2 material = dynamicBuffer2[l].m_Material;
                                 int index = math.select(material.x, material.y, labelPosition.m_IsUnderground);
@@ -135,14 +153,24 @@ namespace BelzontAdr
                     }
 
                     NativeArray<LabelExtents> nativeArray = archetypeChunk2.GetNativeArray(ref m_LabelExtentsType);
+                    bool hasBakeMeta2 = archetypeChunk2.Has(ref m_BakeMetaType);
+                    NativeArray<ADRHighwayLabelBakeMeta> bakeMetas2 = hasBakeMeta2
+                        ? archetypeChunk2.GetNativeArray(ref m_BakeMetaType)
+                        : default;
                     NativeArray<PrefabRef> nativeArray2 = archetypeChunk2.GetNativeArray(ref m_PrefabRefType);
                     NativeArray<Temp> nativeArray3 = archetypeChunk2.GetNativeArray(ref m_TempType);
                     BufferAccessor<LabelPosition> bufferAccessor3 = archetypeChunk2.GetBufferAccessor(ref m_LabelPositionType);
+                    bool hasOmit2 = archetypeChunk2.Has(ref m_OmitDirectionType);
+                    BufferAccessor<ADRLabelOmitDirection> omitAccessor2 = hasOmit2
+                        ? archetypeChunk2.GetBufferAccessor(ref m_OmitDirectionType)
+                        : default;
                     BufferAccessor<LabelVertex> bufferAccessor4 = archetypeChunk2.GetBufferAccessor(ref m_LabelVertexType);
                     for (int num3 = 0; num3 < bufferAccessor4.Length; num3++)
                     {
                         LabelExtents labelExtents = nativeArray[num3];
+                        ADRHighwayLabelBakeMeta bakeMeta = hasBakeMeta2 ? bakeMetas2[num3] : default;
                         DynamicBuffer<LabelPosition> dynamicBuffer3 = bufferAccessor3[num3];
+                        DynamicBuffer<ADRLabelOmitDirection> omitFlags = hasOmit2 ? omitAccessor2[num3] : default;
                         DynamicBuffer<LabelVertex> dynamicBuffer4 = bufferAccessor4[num3];
                         Color32 color = m_FallbackColor;
                         Color32 selectedColor = m_FallbackSelectedColor;
@@ -162,10 +190,15 @@ namespace BelzontAdr
                             color = selectedColor;
                         }
 
-                        float num4 = math.length(math.max(-labelExtents.m_Bounds.min, labelExtents.m_Bounds.max));
                         for (int num5 = 0; num5 < dynamicBuffer3.Length; num5++)
                         {
                             LabelPosition labelPosition2 = dynamicBuffer3[num5];
+                            bool omitDirection = bakeMeta.HasDirectionlessVariant
+                                && omitFlags.IsCreated
+                                && num5 < omitFlags.Length
+                                && omitFlags[num5].Omit;
+                            Bounds2 activeExtents = omitDirection ? bakeMeta.DirectionlessExtents : labelExtents.m_Bounds;
+                            float num4 = math.length(math.max(-activeExtents.min, activeExtents.max));
                             float3 float5 = new float3(labelPosition2.m_HalfLength, 0f, 0f);
                             float2 xy = labelPosition2.m_Curve.a.xy;
                             float2 xy2 = labelPosition2.m_Curve.b.xy;
@@ -176,7 +209,8 @@ namespace BelzontAdr
                             Bounds3 bounds = new Bounds3(float8 - num6, float8 + num6);
                             SubMeshDescriptor subMeshDescriptor = default;
                             int num7 = -1;
-                            for (int num8 = 0; num8 < dynamicBuffer4.Length; num8 += 4)
+                            GetVertexRange(dynamicBuffer4.Length, bakeMeta, omitDirection, out int vertexStart, out int vertexEnd);
+                            for (int num8 = vertexStart; num8 < vertexEnd; num8 += 4)
                             {
                                 int2 material2 = dynamicBuffer4[num8].m_Material;
                                 int num9 = math.select(material2.x, material2.y, labelPosition2.m_IsUnderground);
@@ -226,6 +260,34 @@ namespace BelzontAdr
                 }
 
                 array.Dispose();
+            }
+
+            private static void GetVertexRange(
+                int totalVertices,
+                in ADRHighwayLabelBakeMeta bakeMeta,
+                bool omitDirection,
+                out int vertexStart,
+                out int vertexEnd)
+            {
+                if (!bakeMeta.HasDirectionlessVariant
+                    || bakeMeta.DirectionlessVertexStart <= 0
+                    || bakeMeta.DirectionlessVertexStart >= totalVertices)
+                {
+                    vertexStart = 0;
+                    vertexEnd = totalVertices;
+                    return;
+                }
+
+                if (omitDirection)
+                {
+                    vertexStart = bakeMeta.DirectionlessVertexStart;
+                    vertexEnd = totalVertices;
+                }
+                else
+                {
+                    vertexStart = 0;
+                    vertexEnd = bakeMeta.DirectionlessVertexStart;
+                }
             }
         }
     }

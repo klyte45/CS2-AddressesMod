@@ -518,3 +518,5 @@ K45::ADR.vuio[glossary.mbstWarning.A42d_FimPistaDividida]	Конец разде�
 K45::ADR.vuio[warningSign.setAllByName]	Установить все по имени
 K45::ADR.vuio[warningSign.setAllByNameApply]	Применить
 K45::ADR.vuio[warningSign.setAllByNameEmpty]	Без имён
+K45::ADR.vuio[MileageUnit.Kilometer]	километр
+K45::ADR.vuio[MileageUnit.Mile]	миля

@@ -20,6 +20,12 @@ namespace BelzontAdr
         public const float HalfKilometerMeters = 500f;
         public const float HalfMileMeters = 804.672f; // 0.5 * 1609.344
         public const float MetersPerMile = 1609.344f;
+        public const float MetersPerKilometer = 1000f;
+        /// <summary>UI mileage-interval presets (must match HighwayAggregateSettings dropdown meters).</summary>
+        public const int MileageIntervalPresetHalfKmMeters = 500;
+        public const int MileageIntervalPresetOneKmMeters = 1000;
+        public const int MileageIntervalPresetHalfMiMeters = 805;
+        public const int MileageIntervalPresetOneMiMeters = 1609;
         /// <summary>Freedom address counting unit: 1 milli-mile = mi÷1000.</summary>
         public const float MetersPerMilliMile = MetersPerMile / 1000f;
         /// <summary>Meters → milli-miles (Freedom house numbers); Metric stays 1 (meters).</summary>
@@ -240,6 +246,100 @@ namespace BelzontAdr
 
             // Negative mileage zone: absolute value + "-N" (never show a leading minus).
             return negative ? $"{prefix} {body}-N" : $"{prefix} {body}";
+        }
+
+        /// <summary>
+        /// Infer highway mileage display unit from authored interval meters vs UI presets
+        /// (500/1000 → km, 805/1609 → mi). Never reads game Freedom settings.
+        /// </summary>
+        public static bool InferMileageUsesMiles(int intervalMeters)
+        {
+            int meters = math.max(1, intervalMeters);
+            int distKm = math.min(
+                math.abs(meters - MileageIntervalPresetHalfKmMeters),
+                math.abs(meters - MileageIntervalPresetOneKmMeters));
+            int distMi = math.min(
+                math.abs(meters - MileageIntervalPresetHalfMiMeters),
+                math.abs(meters - MileageIntervalPresetOneMiMeters));
+            return distMi < distKm;
+        }
+
+        public static float GetMileageMetersPerMajor(bool useMiles)
+            => useMiles ? MetersPerMile : MetersPerKilometer;
+
+        public static string GetMileageUnitShort(bool useMiles) => useMiles ? "mi" : "km";
+
+        /// <summary>
+        /// Fractional digits for mileage display from interval size relative to major unit
+        /// (whole km/mi → 0; half-unit intervals → 1).
+        /// </summary>
+        public static int GetMileageDecimalDigits(int intervalMeters, bool useMiles)
+        {
+            float metersPerMajor = GetMileageMetersPerMajor(useMiles);
+            float steps = math.max(1, intervalMeters) / math.max(1f, metersPerMajor);
+            return math.abs(steps - math.round(steps)) < 0.05f ? 0 : 1;
+        }
+
+        /// <summary>
+        /// Round major-units for display: integer steps when <paramref name="decimalDigits"/> is 0,
+        /// else nearest half-unit (one decimal place).
+        /// </summary>
+        public static float RoundMileageMajorUnits(float majorUnits, int decimalDigits)
+        {
+            float absUnits = math.abs(majorUnits);
+            float rounded = decimalDigits <= 0
+                ? math.round(absUnits)
+                : math.round(absUnits * 2f) / 2f;
+            return majorUnits < 0f ? -rounded : rounded;
+        }
+
+        /// <summary>
+        /// Formatted mileage number only (locale decimal / <c>-N</c> for negatives). No unit prefix.
+        /// </summary>
+        public static string FormatMileageNumber(float majorUnits, int decimalDigits, CultureInfo culture = null)
+        {
+            culture ??= GetUiCulture();
+            float rounded = RoundMileageMajorUnits(majorUnits, decimalDigits);
+            bool negative = rounded < 0f;
+            float absUnits = math.abs(rounded);
+            string body = decimalDigits <= 0
+                || math.abs(absUnits - math.round(absUnits)) < 0.01f
+                ? ((int)math.round(absUnits)).ToString(culture)
+                : absUnits.ToString("0.0", culture);
+            return negative ? $"{body}-N" : body;
+        }
+
+        /// <summary>Digit count of the absolute whole part after rounding (minimum 1 for zero).</summary>
+        public static int GetMileageWholeDigits(float majorUnits, int decimalDigits)
+        {
+            float rounded = RoundMileageMajorUnits(majorUnits, decimalDigits);
+            int whole = (int)math.round(math.abs(rounded));
+            if (whole == 0)
+            {
+                return 1;
+            }
+
+            int digits = 0;
+            while (whole > 0)
+            {
+                digits++;
+                whole /= 10;
+            }
+
+            return digits;
+        }
+
+        /// <summary>Highway-interval unit label: short unit + formatted number.</summary>
+        public static string FormatHighwayMileageLabel(
+            bool useMiles,
+            float majorUnits,
+            int decimalDigits,
+            CultureInfo culture = null)
+        {
+            culture ??= GetUiCulture();
+            string prefix = GetMileageUnitShort(useMiles);
+            string body = FormatMileageNumber(majorUnits, decimalDigits, culture);
+            return $"{prefix} {body}";
         }
 
         /// <summary>

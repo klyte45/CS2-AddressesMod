@@ -27,6 +27,7 @@ namespace BelzontAdr
             [ReadOnly] public ComponentTypeHandle<LabelExtents> m_LabelExtentsType;
             [ReadOnly] public BufferTypeHandle<AggregateElement> m_AggregateElementType;
             public BufferTypeHandle<LabelPosition> m_LabelPositionType;
+            public BufferTypeHandle<ADRLabelOmitDirection> m_OmitDirectionType;
             [ReadOnly] public ComponentLookup<Edge> m_EdgeData;
             [ReadOnly] public ComponentLookup<Curve> m_CurveData;
             [ReadOnly] public ComponentLookup<Composition> m_CompositionData;
@@ -42,6 +43,10 @@ namespace BelzontAdr
                 NativeArray<LabelExtents> extents = chunk.GetNativeArray(ref m_LabelExtentsType);
                 BufferAccessor<AggregateElement> elements = chunk.GetBufferAccessor(ref m_AggregateElementType);
                 BufferAccessor<LabelPosition> positions = chunk.GetBufferAccessor(ref m_LabelPositionType);
+                bool hasOmit = chunk.Has(ref m_OmitDirectionType);
+                BufferAccessor<ADRLabelOmitDirection> omitFlags = hasOmit
+                    ? chunk.GetBufferAccessor(ref m_OmitDirectionType)
+                    : default;
                 NativeArray<Temp> temps = chunk.GetNativeArray(ref m_TempType);
                 // Selection Temp Aggregate (GenerateAggregates) must place along its full membership,
                 // including ADR-associated edges — otherwise S2 select hides original (Hidden) and Temp
@@ -56,6 +61,11 @@ namespace BelzontAdr
                     DynamicBuffer<AggregateElement> aggregateElements = elements[i];
                     DynamicBuffer<LabelPosition> labelPositions = positions[i];
                     labelPositions.Clear();
+                    if (hasOmit)
+                    {
+                        omitFlags[i].Clear();
+                    }
+
                     if (aggregateElements.Length <= 0)
                     {
                         continue;
@@ -89,7 +99,8 @@ namespace BelzontAdr
                         redundancyBuffer = new NativeList<float>(32, Allocator.Temp);
                     }
 
-                    PlaceAlongEdges(extents[i], edgeList, labelPositions, ref redundancyBuffer);
+                    DynamicBuffer<ADRLabelOmitDirection> omit = hasOmit ? omitFlags[i] : default;
+                    PlaceAlongEdges(extents[i], edgeList, labelPositions, omit, ref redundancyBuffer);
                 }
 
                 if (edgeList.IsCreated)
@@ -106,6 +117,7 @@ namespace BelzontAdr
                 LabelExtents labelExtents,
                 NativeList<Entity> edges,
                 DynamicBuffer<LabelPosition> labelPositions,
+                DynamicBuffer<ADRLabelOmitDirection> omitFlags,
                 ref NativeList<float> redundancyBuffer)
             {
                 int startIndex = 0;
@@ -118,7 +130,10 @@ namespace BelzontAdr
                     {
                         if (m_ConnectedEdges[edge2.m_Start].Length > 2)
                         {
-                            AddLabels(startIndex, j, labelExtents, redundancyBuffer, edges, labelPositions);
+                            AdrLabelPlacementMath.AddLabels(
+                                startIndex, j, labelExtents, default, false, false, redundancyBuffer, edges, labelPositions, omitFlags,
+                                m_UseExtentsHalfHeight, m_RefHalfHeight,
+                                ref m_CurveData, ref m_CompositionData, ref m_NetCompositionData, default);
                             startIndex = j;
                         }
                     }
@@ -126,40 +141,30 @@ namespace BelzontAdr
                     {
                         if (m_ConnectedEdges[edge2.m_End].Length > 2)
                         {
-                            AddLabels(startIndex, j, labelExtents, redundancyBuffer, edges, labelPositions);
+                            AdrLabelPlacementMath.AddLabels(
+                                startIndex, j, labelExtents, default, false, false, redundancyBuffer, edges, labelPositions, omitFlags,
+                                m_UseExtentsHalfHeight, m_RefHalfHeight,
+                                ref m_CurveData, ref m_CompositionData, ref m_NetCompositionData, default);
                             startIndex = j;
                         }
                     }
                     else
                     {
-                        AddLabels(startIndex, j, labelExtents, redundancyBuffer, edges, labelPositions);
+                        AdrLabelPlacementMath.AddLabels(
+                            startIndex, j, labelExtents, default, false, false, redundancyBuffer, edges, labelPositions, omitFlags,
+                            m_UseExtentsHalfHeight, m_RefHalfHeight,
+                            ref m_CurveData, ref m_CompositionData, ref m_NetCompositionData, default);
                         startIndex = j;
                     }
                     edge = edge2;
                 }
 
-                AddLabels(startIndex, j, labelExtents, redundancyBuffer, edges, labelPositions);
-                ApplyRedundancy(labelPositions, redundancyBuffer);
-                redundancyBuffer.Clear();
-            }
-
-            private void AddLabels(
-                int startIndex,
-                int endIndex,
-                LabelExtents labelExtents,
-                NativeList<float> redundancyBuffer,
-                NativeList<Entity> edges,
-                DynamicBuffer<LabelPosition> labelPositions)
-            {
                 AdrLabelPlacementMath.AddLabels(
-                    startIndex, endIndex, labelExtents, redundancyBuffer, edges, labelPositions,
+                    startIndex, j, labelExtents, default, false, false, redundancyBuffer, edges, labelPositions, omitFlags,
                     m_UseExtentsHalfHeight, m_RefHalfHeight,
-                    ref m_CurveData, ref m_CompositionData, ref m_NetCompositionData);
-            }
-
-            private static void ApplyRedundancy(DynamicBuffer<LabelPosition> labelPositions, NativeList<float> redundancyBuffer)
-            {
+                    ref m_CurveData, ref m_CompositionData, ref m_NetCompositionData, default);
                 AdrLabelPlacementMath.ApplyRedundancy(labelPositions, redundancyBuffer);
+                redundancyBuffer.Clear();
             }
         }
 
@@ -169,21 +174,32 @@ namespace BelzontAdr
         public struct UpdateS2LabelPositionsJob : IJobChunk
         {
             [ReadOnly] public ComponentTypeHandle<LabelExtents> m_LabelExtentsType;
+            [ReadOnly] public ComponentTypeHandle<ADRHighwayLabelBakeMeta> m_BakeMetaType;
             [ReadOnly] public BufferTypeHandle<ADRNameAggregateElement> m_AdrElementType;
             public BufferTypeHandle<LabelPosition> m_LabelPositionType;
+            public BufferTypeHandle<ADRLabelOmitDirection> m_OmitDirectionType;
             [ReadOnly] public ComponentLookup<Edge> m_EdgeData;
             [ReadOnly] public ComponentLookup<Curve> m_CurveData;
             [ReadOnly] public ComponentLookup<Composition> m_CompositionData;
             [ReadOnly] public ComponentLookup<NetCompositionData> m_NetCompositionData;
             [ReadOnly] public BufferLookup<ConnectedEdge> m_ConnectedEdges;
+            [ReadOnly] public BufferLookup<NetCompositionLane> m_NetCompositionLanes;
             public bool m_UseExtentsHalfHeight;
             public float m_RefHalfHeight;
 
             public void Execute(in ArchetypeChunk chunk, int unfilteredChunkIndex, bool useEnabledMask, in v128 chunkEnabledMask)
             {
                 NativeArray<LabelExtents> extents = chunk.GetNativeArray(ref m_LabelExtentsType);
+                bool hasBakeMeta = chunk.Has(ref m_BakeMetaType);
+                NativeArray<ADRHighwayLabelBakeMeta> bakeMetas = hasBakeMeta
+                    ? chunk.GetNativeArray(ref m_BakeMetaType)
+                    : default;
                 BufferAccessor<ADRNameAggregateElement> elements = chunk.GetBufferAccessor(ref m_AdrElementType);
                 BufferAccessor<LabelPosition> positions = chunk.GetBufferAccessor(ref m_LabelPositionType);
+                bool hasOmit = chunk.Has(ref m_OmitDirectionType);
+                BufferAccessor<ADRLabelOmitDirection> omitFlags = hasOmit
+                    ? chunk.GetBufferAccessor(ref m_OmitDirectionType)
+                    : default;
                 NativeList<Entity> edgeList = default;
                 NativeList<float> redundancyBuffer = default;
 
@@ -192,6 +208,11 @@ namespace BelzontAdr
                     DynamicBuffer<ADRNameAggregateElement> adrElements = elements[i];
                     DynamicBuffer<LabelPosition> labelPositions = positions[i];
                     labelPositions.Clear();
+                    if (hasOmit)
+                    {
+                        omitFlags[i].Clear();
+                    }
+
                     if (adrElements.Length <= 0)
                     {
                         continue;
@@ -216,7 +237,9 @@ namespace BelzontAdr
                         redundancyBuffer = new NativeList<float>(32, Allocator.Temp);
                     }
 
-                    PlaceAlongEdges(extents[i], edgeList, labelPositions, ref redundancyBuffer);
+                    ADRHighwayLabelBakeMeta bakeMeta = hasBakeMeta ? bakeMetas[i] : default;
+                    DynamicBuffer<ADRLabelOmitDirection> omit = hasOmit ? omitFlags[i] : default;
+                    PlaceAlongEdges(extents[i], bakeMeta, edgeList, labelPositions, omit, ref redundancyBuffer);
                 }
 
                 if (edgeList.IsCreated)
@@ -231,10 +254,14 @@ namespace BelzontAdr
 
             private void PlaceAlongEdges(
                 LabelExtents labelExtents,
+                ADRHighwayLabelBakeMeta bakeMeta,
                 NativeList<Entity> edges,
                 DynamicBuffer<LabelPosition> labelPositions,
+                DynamicBuffer<ADRLabelOmitDirection> omitFlags,
                 ref NativeList<float> redundancyBuffer)
             {
+                Bounds2 directionlessExtents = bakeMeta.DirectionlessExtents;
+                bool hasDirectionless = bakeMeta.HasDirectionlessVariant;
                 int startIndex = 0;
                 int j = 1;
                 Edge edge = m_EdgeData[edges[0]];
@@ -246,9 +273,10 @@ namespace BelzontAdr
                         if (m_ConnectedEdges[edge2.m_Start].Length > 2)
                         {
                             AdrLabelPlacementMath.AddLabels(
-                                startIndex, j, labelExtents, redundancyBuffer, edges, labelPositions,
+                                startIndex, j, labelExtents, directionlessExtents, hasDirectionless, true,
+                                redundancyBuffer, edges, labelPositions, omitFlags,
                                 m_UseExtentsHalfHeight, m_RefHalfHeight,
-                                ref m_CurveData, ref m_CompositionData, ref m_NetCompositionData);
+                                ref m_CurveData, ref m_CompositionData, ref m_NetCompositionData, m_NetCompositionLanes);
                             startIndex = j;
                         }
                     }
@@ -257,27 +285,30 @@ namespace BelzontAdr
                         if (m_ConnectedEdges[edge2.m_End].Length > 2)
                         {
                             AdrLabelPlacementMath.AddLabels(
-                                startIndex, j, labelExtents, redundancyBuffer, edges, labelPositions,
+                                startIndex, j, labelExtents, directionlessExtents, hasDirectionless, true,
+                                redundancyBuffer, edges, labelPositions, omitFlags,
                                 m_UseExtentsHalfHeight, m_RefHalfHeight,
-                                ref m_CurveData, ref m_CompositionData, ref m_NetCompositionData);
+                                ref m_CurveData, ref m_CompositionData, ref m_NetCompositionData, m_NetCompositionLanes);
                             startIndex = j;
                         }
                     }
                     else
                     {
                         AdrLabelPlacementMath.AddLabels(
-                            startIndex, j, labelExtents, redundancyBuffer, edges, labelPositions,
+                            startIndex, j, labelExtents, directionlessExtents, hasDirectionless, true,
+                            redundancyBuffer, edges, labelPositions, omitFlags,
                             m_UseExtentsHalfHeight, m_RefHalfHeight,
-                            ref m_CurveData, ref m_CompositionData, ref m_NetCompositionData);
+                            ref m_CurveData, ref m_CompositionData, ref m_NetCompositionData, m_NetCompositionLanes);
                         startIndex = j;
                     }
                     edge = edge2;
                 }
 
                 AdrLabelPlacementMath.AddLabels(
-                    startIndex, j, labelExtents, redundancyBuffer, edges, labelPositions,
+                    startIndex, j, labelExtents, directionlessExtents, hasDirectionless, true,
+                    redundancyBuffer, edges, labelPositions, omitFlags,
                     m_UseExtentsHalfHeight, m_RefHalfHeight,
-                    ref m_CurveData, ref m_CompositionData, ref m_NetCompositionData);
+                    ref m_CurveData, ref m_CompositionData, ref m_NetCompositionData, m_NetCompositionLanes);
                 AdrLabelPlacementMath.ApplyRedundancy(labelPositions, redundancyBuffer);
                 redundancyBuffer.Clear();
             }
@@ -290,23 +321,32 @@ namespace BelzontAdr
                 int startIndex,
                 int endIndex,
                 LabelExtents labelExtents,
+                Bounds2 directionlessExtents,
+                bool hasDirectionlessVariant,
+                bool classifyTwoWayEdges,
                 NativeList<float> redundancyBuffer,
                 NativeList<Entity> edges,
                 DynamicBuffer<LabelPosition> labelPositions,
+                DynamicBuffer<ADRLabelOmitDirection> omitFlags,
                 bool useExtentsHalfHeight,
                 float refHalfHeight,
                 ref ComponentLookup<Curve> curveData,
                 ref ComponentLookup<Composition> compositionData,
-                ref ComponentLookup<NetCompositionData> netCompositionData)
+                ref ComponentLookup<NetCompositionData> netCompositionData,
+                BufferLookup<NetCompositionLane> netCompositionLanes)
             {
                 if (endIndex <= startIndex)
                 {
                     return;
                 }
 
-                float halfHeight = useExtentsHalfHeight
+                bool writeOmitFlags = omitFlags.IsCreated;
+                float directedHalfHeight = useExtentsHalfHeight
                     ? math.max(1f, math.max(0f - labelExtents.m_Bounds.min.y, labelExtents.m_Bounds.max.y))
                     : refHalfHeight;
+                float directionlessHalfHeight = useExtentsHalfHeight && hasDirectionlessVariant
+                    ? math.max(1f, math.max(0f - directionlessExtents.min.y, directionlessExtents.max.y))
+                    : directedHalfHeight;
 
                 float num = 0f;
                 for (int i = startIndex; i < endIndex; i++)
@@ -337,15 +377,9 @@ namespace BelzontAdr
                     if (num7 != -1 && num9 - num3 > num3 - num5)
                     {
                         Entity edge3 = edges[num7];
-                        Curve curve3 = curveData[edge3];
-                        Composition composition3 = compositionData[edge3];
-                        NetCompositionData netCompositionData1 = netCompositionData[composition3.m_Edge];
-                        elem.m_Curve = curve3.m_Bezier;
-                        elem.m_ElementIndex = j;
-                        elem.m_HalfLength = curve3.m_Length * 0.5f;
-                        elem.m_MaxScale = netCompositionData1.m_Width * 0.5f / halfHeight;
-                        elem.m_IsUnderground = (netCompositionData1.m_Flags.m_General & CompositionFlags.General.Tunnel) != 0;
-                        labelPositions.Add(elem);
+                        AppendLabel(edge3, num7, directedHalfHeight, directionlessHalfHeight, hasDirectionlessVariant,
+                            classifyTwoWayEdges, writeOmitFlags,
+                            labelPositions, omitFlags, ref curveData, ref compositionData, ref netCompositionData, netCompositionLanes, ref elem);
                         redundancyBuffer.Add(in value);
                         num5 -= num3;
                         num9 -= num3;
@@ -366,18 +400,92 @@ namespace BelzontAdr
                 if (num7 != -1)
                 {
                     Entity edge4 = edges[num7];
-                    Curve curve4 = curveData[edge4];
-                    Composition composition4 = compositionData[edge4];
-                    NetCompositionData netCompositionData2 = netCompositionData[composition4.m_Edge];
-                    LabelPosition elem2 = default;
-                    elem2.m_Curve = curve4.m_Bezier;
-                    elem2.m_ElementIndex = num7;
-                    elem2.m_HalfLength = curve4.m_Length * 0.5f;
-                    elem2.m_MaxScale = netCompositionData2.m_Width * 0.5f / halfHeight;
-                    elem2.m_IsUnderground = (netCompositionData2.m_Flags.m_General & CompositionFlags.General.Tunnel) != 0;
-                    labelPositions.Add(elem2);
+                    AppendLabel(edge4, num7, directedHalfHeight, directionlessHalfHeight, hasDirectionlessVariant,
+                        classifyTwoWayEdges, writeOmitFlags,
+                        labelPositions, omitFlags, ref curveData, ref compositionData, ref netCompositionData, netCompositionLanes, ref elem);
                     redundancyBuffer.Add(in value);
                 }
+            }
+
+            private static void AppendLabel(
+                Entity edge,
+                int elementIndex,
+                float directedHalfHeight,
+                float directionlessHalfHeight,
+                bool hasDirectionlessVariant,
+                bool classifyTwoWayEdges,
+                bool writeOmitFlags,
+                DynamicBuffer<LabelPosition> labelPositions,
+                DynamicBuffer<ADRLabelOmitDirection> omitFlags,
+                ref ComponentLookup<Curve> curveData,
+                ref ComponentLookup<Composition> compositionData,
+                ref ComponentLookup<NetCompositionData> netCompositionData,
+                BufferLookup<NetCompositionLane> netCompositionLanes,
+                ref LabelPosition elem)
+            {
+                Curve curve = curveData[edge];
+                Composition composition = compositionData[edge];
+                NetCompositionData netComposition = netCompositionData[composition.m_Edge];
+                bool omitDirection = hasDirectionlessVariant
+                    && classifyTwoWayEdges
+                    && !EdgeIsOneWay(edge, ref compositionData, ref netCompositionLanes);
+                float halfHeight = omitDirection ? directionlessHalfHeight : directedHalfHeight;
+
+                elem = default;
+                elem.m_Curve = curve.m_Bezier;
+                elem.m_ElementIndex = elementIndex;
+                elem.m_HalfLength = curve.m_Length * 0.5f;
+                elem.m_MaxScale = netComposition.m_Width * 0.5f / halfHeight;
+                elem.m_IsUnderground = (netComposition.m_Flags.m_General & CompositionFlags.General.Tunnel) != 0;
+                labelPositions.Add(elem);
+                if (writeOmitFlags)
+                {
+                    omitFlags.Add(new ADRLabelOmitDirection(omitDirection));
+                }
+            }
+
+            /// <summary>
+            /// Job-safe port of <see cref="AdrAggregateMarkerPoseUtil.AnalyzeCrossSection"/> one-way bit.
+            /// Missing lane data defaults to one-way (keep direction).
+            /// </summary>
+            public static bool EdgeIsOneWay(
+                Entity edge,
+                ref ComponentLookup<Composition> compositionData,
+                ref BufferLookup<NetCompositionLane> netCompositionLanes)
+            {
+                if (!compositionData.TryGetComponent(edge, out Composition composition)
+                    || !netCompositionLanes.TryGetBuffer(composition.m_Edge, out DynamicBuffer<NetCompositionLane> lanes))
+                {
+                    return true;
+                }
+
+                int forwardRoad = 0;
+                int backwardRoad = 0;
+                bool sawTwoway = false;
+                for (int i = 0; i < lanes.Length; i++)
+                {
+                    var lane = lanes[i];
+                    if ((lane.m_Flags & LaneFlags.Road) == 0)
+                    {
+                        continue;
+                    }
+
+                    if ((lane.m_Flags & LaneFlags.Twoway) != 0)
+                    {
+                        sawTwoway = true;
+                    }
+
+                    if ((lane.m_Flags & LaneFlags.Invert) != 0)
+                    {
+                        backwardRoad++;
+                    }
+                    else
+                    {
+                        forwardRoad++;
+                    }
+                }
+
+                return !sawTwoway && (forwardRoad == 0 || backwardRoad == 0);
             }
 
             public static void ApplyRedundancy(DynamicBuffer<LabelPosition> labelPositions, NativeList<float> redundancyBuffer)

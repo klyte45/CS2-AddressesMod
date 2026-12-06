@@ -518,3 +518,5 @@ K45::ADR.vuio[glossary.mbstWarning.A42d_FimPistaDividida]	分割された道路�
 K45::ADR.vuio[warningSign.setAllByName]	名前ですべて設定
 K45::ADR.vuio[warningSign.setAllByNameApply]	適用
 K45::ADR.vuio[warningSign.setAllByNameEmpty]	名前なし
+K45::ADR.vuio[MileageUnit.Kilometer]	キロメートル
+K45::ADR.vuio[MileageUnit.Mile]	マイル

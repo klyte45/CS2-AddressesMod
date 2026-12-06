@@ -518,3 +518,5 @@ K45::ADR.vuio[glossary.mbstWarning.A42d_FimPistaDividida]	Fin de la calzada divi
 K45::ADR.vuio[warningSign.setAllByName]	Establecer todos por nombre
 K45::ADR.vuio[warningSign.setAllByNameApply]	Aplicar
 K45::ADR.vuio[warningSign.setAllByNameEmpty]	Sin nombres
+K45::ADR.vuio[MileageUnit.Kilometer]	kilómetro
+K45::ADR.vuio[MileageUnit.Mile]	milla

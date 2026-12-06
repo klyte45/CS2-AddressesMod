@@ -78,26 +78,8 @@ namespace BelzontAdr
 
         public static bool GetRenderedLabelName(ref string __result, ref NameSystem __instance, ref Entity entity)
         {
-            // ADR highway labels only (never vanilla Aggregate). Prefix-suffix shield always
-            // shown when highwayDataId is set; custom name wins the name line when present.
-            if (TryGetAdrHighwayRegistryName(entity, out var hwData, out var aggData))
+            if (TryFormatAdrHighwayLabel(entity, includeDirection: true, out __result))
             {
-                var hwDirectionSuffix = "";
-                var hwDirectionPrefix = "";
-                if (aggData.routeDirection != ADRNameAggregateHighwayData.RouteDirection.NONE)
-                {
-                    if (AdrModData.Instance.DisplayDirectionBeforeNameLabel)
-                    {
-                        hwDirectionPrefix = Name.LocalizedName($"K45::ADR.vuio[RouteDirectionShort.{aggData.routeDirection}]").Translate() + " ";
-                    }
-                    else
-                    {
-                        hwDirectionSuffix = " " + Name.LocalizedName($"K45::ADR.vuio[RouteDirectionShort.{aggData.routeDirection}]").Translate();
-                    }
-                }
-                __result = m_nameSystem.TryGetCustomName(entity, out var customName)
-                    ? $"<color=\"yellow\">{hwDirectionPrefix}{hwData.prefix}-{hwData.suffix}{hwDirectionSuffix}</color>\n{customName}"
-                    : $"<color=\"yellow\">{hwDirectionPrefix}{hwData.prefix}-{hwData.suffix}{hwDirectionSuffix}</color>\n{hwData.name}";
                 return false;
             }
 
@@ -108,6 +90,39 @@ namespace BelzontAdr
             }
             __result = n.Translate();
             return false;
+        }
+
+        /// <summary>
+        /// ADR highway world-label markup. When <paramref name="includeDirection"/> is false,
+        /// the yellow route-code line is only <c>prefix-suffix</c> (used for two-way segment placements).
+        /// </summary>
+        public static bool TryFormatAdrHighwayLabel(Entity entity, bool includeDirection, out string result)
+        {
+            result = null;
+            if (!TryGetAdrHighwayRegistryName(entity, out var hwData, out var aggData))
+            {
+                return false;
+            }
+
+            var hwDirectionSuffix = "";
+            var hwDirectionPrefix = "";
+            if (includeDirection
+                && aggData.routeDirection != ADRNameAggregateHighwayData.RouteDirection.NONE)
+            {
+                if (AdrModData.Instance.DisplayDirectionBeforeNameLabel)
+                {
+                    hwDirectionPrefix = Name.LocalizedName($"K45::ADR.vuio[RouteDirectionShort.{aggData.routeDirection}]").Translate() + " ";
+                }
+                else
+                {
+                    hwDirectionSuffix = " " + Name.LocalizedName($"K45::ADR.vuio[RouteDirectionShort.{aggData.routeDirection}]").Translate();
+                }
+            }
+
+            result = m_nameSystem.TryGetCustomName(entity, out var customName)
+                ? $"<color=\"yellow\">{hwDirectionPrefix}{hwData.prefix}-{hwData.suffix}{hwDirectionSuffix}</color>\n{customName}"
+                : $"<color=\"yellow\">{hwDirectionPrefix}{hwData.prefix}-{hwData.suffix}{hwDirectionSuffix}</color>\n{hwData.name}";
+            return true;
         }
         private static bool GetMarkerTransportStopName(ref Name __result, ref NameSystem __instance, ref Entity stop)
         {

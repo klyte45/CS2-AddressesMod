@@ -518,3 +518,5 @@ K45::ADR.vuio[glossary.mbstWarning.A42d_FimPistaDividida]	Endeinte der geteilten
 K45::ADR.vuio[warningSign.setAllByName]	Alle nach Namen festlegen
 K45::ADR.vuio[warningSign.setAllByNameApply]	Anwenden
 K45::ADR.vuio[warningSign.setAllByNameEmpty]	Keine Namen
+K45::ADR.vuio[MileageUnit.Kilometer]	Kilometer
+K45::ADR.vuio[MileageUnit.Mile]	Meile

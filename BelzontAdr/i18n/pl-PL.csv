@@ -518,3 +518,5 @@ K45::ADR.vuio[glossary.mbstWarning.A42d_FimPistaDividida]	Koniec podziału drogi
 K45::ADR.vuio[warningSign.setAllByName]	Ustaw wszystkie po nazwie
 K45::ADR.vuio[warningSign.setAllByNameApply]	Zastosuj
 K45::ADR.vuio[warningSign.setAllByNameEmpty]	Brak nazw
+K45::ADR.vuio[MileageUnit.Kilometer]	kilometr
+K45::ADR.vuio[MileageUnit.Mile]	mil

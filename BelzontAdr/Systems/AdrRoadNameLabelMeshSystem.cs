@@ -525,10 +525,12 @@ namespace BelzontAdr
                 JobHandle jobHandle2 = new AdrRoadNameLabelMeshFillJobs.FillNameDataJob
                 {
                     m_LabelExtentsType = GetComponentTypeHandle<LabelExtents>(true),
+                    m_BakeMetaType = GetComponentTypeHandle<ADRHighwayLabelBakeMeta>(true),
                     m_PrefabRefType = GetComponentTypeHandle<PrefabRef>(true),
                     m_TempType = GetComponentTypeHandle<Temp>(true),
                     m_HiddenType = GetComponentTypeHandle<Hidden>(true),
                     m_LabelPositionType = GetBufferTypeHandle<LabelPosition>(true),
+                    m_OmitDirectionType = GetBufferTypeHandle<ADRLabelOmitDirection>(true),
                     m_LabelVertexType = GetBufferTypeHandle<LabelVertex>(true),
                     m_NetNameData = GetComponentLookup<NetNameData>(true),
                     m_Chunks = chunks,
@@ -561,6 +563,7 @@ namespace BelzontAdr
                     m_LabelExtentsType = GetComponentTypeHandle<LabelExtents>(true),
                     m_AggregateElementType = GetBufferTypeHandle<AggregateElement>(true),
                     m_LabelPositionType = GetBufferTypeHandle<LabelPosition>(false),
+                    m_OmitDirectionType = GetBufferTypeHandle<ADRLabelOmitDirection>(false),
                     m_EdgeData = GetComponentLookup<Edge>(true),
                     m_CurveData = GetComponentLookup<Curve>(true),
                     m_CompositionData = GetComponentLookup<Composition>(true),
@@ -578,13 +581,16 @@ namespace BelzontAdr
                 handle = new AdrRoadNameLabelPlacementJobs.UpdateS2LabelPositionsJob
                 {
                     m_LabelExtentsType = GetComponentTypeHandle<LabelExtents>(true),
+                    m_BakeMetaType = GetComponentTypeHandle<ADRHighwayLabelBakeMeta>(true),
                     m_AdrElementType = GetBufferTypeHandle<ADRNameAggregateElement>(true),
                     m_LabelPositionType = GetBufferTypeHandle<LabelPosition>(false),
+                    m_OmitDirectionType = GetBufferTypeHandle<ADRLabelOmitDirection>(false),
                     m_EdgeData = GetComponentLookup<Edge>(true),
                     m_CurveData = GetComponentLookup<Curve>(true),
                     m_CompositionData = GetComponentLookup<Composition>(true),
                     m_NetCompositionData = GetComponentLookup<NetCompositionData>(true),
                     m_ConnectedEdges = GetBufferLookup<ConnectedEdge>(true),
+                    m_NetCompositionLanes = GetBufferLookup<NetCompositionLane>(true),
                     m_UseExtentsHalfHeight = useExtentsHalfHeight,
                     m_RefHalfHeight = refHalfHeight
                 }.ScheduleParallel(s2Query, handle);
@@ -700,9 +706,17 @@ namespace BelzontAdr
             {
                 EntityManager.AddBuffer<LabelPosition>(owner);
             }
+            if (!EntityManager.HasBuffer<ADRLabelOmitDirection>(owner))
+            {
+                EntityManager.AddBuffer<ADRLabelOmitDirection>(owner);
+            }
             if (!EntityManager.HasComponent<LabelExtents>(owner))
             {
                 EntityManager.AddComponentData(owner, default(LabelExtents));
+            }
+            if (!EntityManager.HasComponent<ADRHighwayLabelBakeMeta>(owner))
+            {
+                EntityManager.AddComponentData(owner, default(ADRHighwayLabelBakeMeta));
             }
 
             EnsureAdrKindNamePrefabs();
@@ -1172,7 +1186,7 @@ namespace BelzontAdr
                         });
                     }
 
-                    string renderedLabelName;
+                    Entity nameSource = entity;
                     AdrNetKind outlineKind = AdrNetKind.None;
                     if (temps.Length != 0)
                     {
@@ -1181,16 +1195,14 @@ namespace BelzontAdr
                         {
                             m_CachedLabels?.Remove(entity);
                             buffer.Clear();
+                            ClearHighwayLabelBakeMeta(entity);
                             continue;
                         }
-                        renderedLabelName = m_NameSystem.GetRenderedLabelName(temp.m_Original);
-                        outlineKind = ResolveAdrOutlineKind(temp.m_Original);
+                        nameSource = temp.m_Original;
                     }
-                    else
-                    {
-                        renderedLabelName = m_NameSystem.GetRenderedLabelName(entity);
-                        outlineKind = ResolveAdrOutlineKind(entity);
-                    }
+
+                    string renderedLabelName = m_NameSystem.GetRenderedLabelName(nameSource);
+                    outlineKind = ResolveAdrOutlineKind(nameSource);
 
                     if (m_CachedLabels != null)
                     {
@@ -1209,110 +1221,38 @@ namespace BelzontAdr
                     {
                         buffer.Clear();
                         extents[j] = default;
+                        ClearHighwayLabelBakeMeta(entity);
                         continue;
                     }
 
-                    TMP_TextInfo textInfo = textMesh.GetTextInfo(renderedLabelName);
-                    int vertexCount = 0;
-                    for (int k = 0; k < textInfo.meshInfo.Length; k++)
+                    if (!EntityManager.HasBuffer<ADRLabelOmitDirection>(entity))
                     {
-                        vertexCount += textInfo.meshInfo[k].vertexCount;
+                        EntityManager.AddBuffer<ADRLabelOmitDirection>(entity);
                     }
 
-                    buffer.ResizeUninitialized(vertexCount);
-                    vertexCount = 0;
-                    for (int l = 0; l < textInfo.meshInfo.Length; l++)
-                    {
-                        TMP_MeshInfo meshInfo = textInfo.meshInfo[l];
-                        if (meshInfo.vertexCount == 0 || meshInfo.material == null)
-                        {
-                            continue;
-                        }
-
-                        Texture mainTexture = meshInfo.material.mainTexture;
-                        int2 material = -1;
-                        for (int m = 0; m < meshData.m_Materials.Count; m++)
-                        {
-                            MaterialData existing = meshData.m_Materials[m];
-                            if (existing.m_Material == null
-                                || existing.m_Material.mainTexture != mainTexture
-                                || existing.m_AdrOutlineKind != outlineKind)
-                            {
-                                continue;
-                            }
-
-                            if (existing.m_IsUnderground)
-                            {
-                                material.y = m;
-                            }
-                            else
-                            {
-                                material.x = m;
-                            }
-                        }
-
-                        if (material.x == -1)
-                        {
-                            var surface = new MaterialData
-                            {
-                                m_Material = new Material(meshData.m_OriginalMaterial),
-                                m_AdrOutlineKind = outlineKind
-                            };
-                            ApplyAdrFaceColor(surface.m_Material, outlineKind, undergroundOn ? 0.25f : 1f);
-                            if (outlineKind != AdrNetKind.None)
-                            {
-                                ApplyAdrOutline(surface.m_Material, outlineKind);
-                            }
-                            m_OverlayRenderSystem.CopyFontAtlasParameters(meshInfo.material, surface.m_Material);
-                            material.x = meshData.m_Materials.Count;
-                            meshData.m_Materials.Add(surface);
-                            string styleTag = outlineKind != AdrNetKind.None ? $"ADR-{outlineKind}" : "Vanilla";
-                            surface.m_Material.name = $"{styleTag} Aggregate names {material.x} ({meshData.m_OriginalMaterial.name})";
-                        }
-
-                        if (material.y == -1)
-                        {
-                            var underground = new MaterialData
-                            {
-                                m_Material = new Material(meshData.m_OriginalMaterial),
-                                m_IsUnderground = true,
-                                m_AdrOutlineKind = outlineKind
-                            };
-                            ApplyAdrFaceColor(underground.m_Material, outlineKind, 1f);
-                            if (outlineKind != AdrNetKind.None)
-                            {
-                                ApplyAdrOutline(underground.m_Material, outlineKind);
-                            }
-                            m_OverlayRenderSystem.CopyFontAtlasParameters(meshInfo.material, underground.m_Material);
-                            material.y = meshData.m_Materials.Count;
-                            meshData.m_Materials.Add(underground);
-                            string styleTag = outlineKind != AdrNetKind.None ? $"ADR-{outlineKind}" : "Vanilla";
-                            underground.m_Material.name = $"{styleTag} Aggregate underground names {material.y} ({meshData.m_OriginalMaterial.name})";
-                        }
-
-                        Vector3[] positions = meshInfo.vertices;
-                        Vector2[] uv0 = meshInfo.uvs0;
-                        Vector2[] uv1 = meshInfo.uvs2;
-                        Color32[] colors = meshInfo.colors32;
-                        for (int n = 0; n < meshInfo.vertexCount; n++)
-                        {
-                            vertex.m_Position = positions[n];
-                            vertex.m_Color = colors[n];
-                            vertex.m_UV0 = uv0[n];
-                            vertex.m_UV1 = uv1[n];
-                            vertex.m_Material = material;
-                            buffer[vertexCount + n] = vertex;
-                        }
-                        vertexCount += meshInfo.vertexCount;
-                    }
-
-                    LabelExtents labelExtents = default;
-                    for (int line = 0; line < textInfo.lineCount; line++)
-                    {
-                        Extents lineExtents = textInfo.lineInfo[line].lineExtents;
-                        labelExtents.m_Bounds |= new Bounds2(lineExtents.min, lineExtents.max);
-                    }
+                    buffer.Clear();
+                    LabelExtents labelExtents = AppendLabelTextVertices(
+                        textMesh.GetTextInfo(renderedLabelName), meshData, outlineKind, undergroundOn, ref vertex, buffer);
                     extents[j] = labelExtents;
+
+                    var bakeMeta = new ADRHighwayLabelBakeMeta
+                    {
+                        DirectionlessVertexStart = buffer.Length,
+                        HasDirectionlessVariant = false,
+                        DirectionlessExtents = default
+                    };
+
+                    // Dual bake: directionless glyphs for two-way segment placements.
+                    if (AdrNameSystemOverrides.TryFormatAdrHighwayLabel(nameSource, includeDirection: false, out string directionlessName)
+                        && !string.IsNullOrEmpty(directionlessName)
+                        && directionlessName != renderedLabelName)
+                    {
+                        bakeMeta.DirectionlessExtents = AppendLabelTextVertices(
+                            textMesh.GetTextInfo(directionlessName), meshData, outlineKind, undergroundOn, ref vertex, buffer).m_Bounds;
+                        bakeMeta.HasDirectionlessVariant = true;
+                    }
+
+                    SetHighwayLabelBakeMeta(entity, bakeMeta);
                 }
             }
 
@@ -1329,6 +1269,146 @@ namespace BelzontAdr
                     m_Index = update.m_Material
                 });
             }
+        }
+
+        private void ClearHighwayLabelBakeMeta(Entity entity)
+        {
+            if (EntityManager.HasComponent<ADRHighwayLabelBakeMeta>(entity))
+            {
+                EntityManager.SetComponentData(entity, default(ADRHighwayLabelBakeMeta));
+            }
+        }
+
+        private void SetHighwayLabelBakeMeta(Entity entity, ADRHighwayLabelBakeMeta meta)
+        {
+            if (!EntityManager.HasComponent<ADRHighwayLabelBakeMeta>(entity))
+            {
+                EntityManager.AddComponentData(entity, meta);
+            }
+            else
+            {
+                EntityManager.SetComponentData(entity, meta);
+            }
+        }
+
+        /// <summary>
+        /// Appends TMP mesh vertices for one label string onto <paramref name="buffer"/>; returns line extents.
+        /// </summary>
+        private LabelExtents AppendLabelTextVertices(
+            TMP_TextInfo textInfo,
+            MeshData meshData,
+            AdrNetKind outlineKind,
+            bool undergroundOn,
+            ref LabelVertex vertex,
+            DynamicBuffer<LabelVertex> buffer)
+        {
+            int start = buffer.Length;
+            int added = 0;
+            for (int k = 0; k < textInfo.meshInfo.Length; k++)
+            {
+                added += textInfo.meshInfo[k].vertexCount;
+            }
+
+            buffer.ResizeUninitialized(start + added);
+            int vertexCount = start;
+            for (int l = 0; l < textInfo.meshInfo.Length; l++)
+            {
+                TMP_MeshInfo meshInfo = textInfo.meshInfo[l];
+                if (meshInfo.vertexCount == 0 || meshInfo.material == null)
+                {
+                    continue;
+                }
+
+                Texture mainTexture = meshInfo.material.mainTexture;
+                int2 material = -1;
+                for (int m = 0; m < meshData.m_Materials.Count; m++)
+                {
+                    MaterialData existing = meshData.m_Materials[m];
+                    if (existing.m_Material == null
+                        || existing.m_Material.mainTexture != mainTexture
+                        || existing.m_AdrOutlineKind != outlineKind)
+                    {
+                        continue;
+                    }
+
+                    if (existing.m_IsUnderground)
+                    {
+                        material.y = m;
+                    }
+                    else
+                    {
+                        material.x = m;
+                    }
+                }
+
+                if (material.x == -1)
+                {
+                    var surface = new MaterialData
+                    {
+                        m_Material = new Material(meshData.m_OriginalMaterial),
+                        m_AdrOutlineKind = outlineKind
+                    };
+                    ApplyAdrFaceColor(surface.m_Material, outlineKind, undergroundOn ? 0.25f : 1f);
+                    if (outlineKind != AdrNetKind.None)
+                    {
+                        ApplyAdrOutline(surface.m_Material, outlineKind);
+                    }
+                    m_OverlayRenderSystem.CopyFontAtlasParameters(meshInfo.material, surface.m_Material);
+                    material.x = meshData.m_Materials.Count;
+                    meshData.m_Materials.Add(surface);
+                    string styleTag = outlineKind != AdrNetKind.None ? $"ADR-{outlineKind}" : "Vanilla";
+                    surface.m_Material.name = $"{styleTag} Aggregate names {material.x} ({meshData.m_OriginalMaterial.name})";
+                }
+
+                if (material.y == -1)
+                {
+                    var underground = new MaterialData
+                    {
+                        m_Material = new Material(meshData.m_OriginalMaterial),
+                        m_IsUnderground = true,
+                        m_AdrOutlineKind = outlineKind
+                    };
+                    ApplyAdrFaceColor(underground.m_Material, outlineKind, 1f);
+                    if (outlineKind != AdrNetKind.None)
+                    {
+                        ApplyAdrOutline(underground.m_Material, outlineKind);
+                    }
+                    m_OverlayRenderSystem.CopyFontAtlasParameters(meshInfo.material, underground.m_Material);
+                    material.y = meshData.m_Materials.Count;
+                    meshData.m_Materials.Add(underground);
+                    string styleTag = outlineKind != AdrNetKind.None ? $"ADR-{outlineKind}" : "Vanilla";
+                    underground.m_Material.name = $"{styleTag} Aggregate underground names {material.y} ({meshData.m_OriginalMaterial.name})";
+                }
+
+                Vector3[] positions = meshInfo.vertices;
+                Vector2[] uv0 = meshInfo.uvs0;
+                Vector2[] uv1 = meshInfo.uvs2;
+                Color32[] colors = meshInfo.colors32;
+                for (int n = 0; n < meshInfo.vertexCount; n++)
+                {
+                    vertex.m_Position = positions[n];
+                    vertex.m_Color = colors[n];
+                    vertex.m_UV0 = uv0[n];
+                    vertex.m_UV1 = uv1[n];
+                    vertex.m_Material = material;
+                    buffer[vertexCount + n] = vertex;
+                }
+                vertexCount += meshInfo.vertexCount;
+            }
+
+            if (vertexCount < buffer.Length)
+            {
+                buffer.ResizeUninitialized(vertexCount);
+            }
+
+            LabelExtents labelExtents = default;
+            for (int line = 0; line < textInfo.lineCount; line++)
+            {
+                Extents lineExtents = textInfo.lineInfo[line].lineExtents;
+                labelExtents.m_Bounds |= new Bounds2(lineExtents.min, lineExtents.max);
+            }
+
+            return labelExtents;
         }
 
         private void ClearLabelMeshes()

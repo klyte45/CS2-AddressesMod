@@ -518,3 +518,5 @@ K45::ADR.vuio[glossary.mbstWarning.A42d_FimPistaDividida]	分道尽头
 K45::ADR.vuio[warningSign.setAllByName]	按名称设置全部
 K45::ADR.vuio[warningSign.setAllByNameApply]	应用
 K45::ADR.vuio[warningSign.setAllByNameEmpty]	无名称
+K45::ADR.vuio[MileageUnit.Kilometer]	公里
+K45::ADR.vuio[MileageUnit.Mile]	英里

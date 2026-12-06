@@ -518,3 +518,5 @@ K45::ADR.vuio[glossary.mbstWarning.A42d_FimPistaDividida]	End divided roadway	Fi
 K45::ADR.vuio[warningSign.setAllByName]	Set all by name	Definir todos pelo nome
 K45::ADR.vuio[warningSign.setAllByNameApply]	Apply	Aplicar
 K45::ADR.vuio[warningSign.setAllByNameEmpty]	No names	Sem nomes
+K45::ADR.vuio[MileageUnit.Kilometer]	kilometer	quilômetro
+K45::ADR.vuio[MileageUnit.Mile]	mile	milha
