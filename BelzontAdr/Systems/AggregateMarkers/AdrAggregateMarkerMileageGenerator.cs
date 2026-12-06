@@ -51,8 +51,14 @@ namespace BelzontAdr
                 return;
             }
 
+            // Place only where displayed mileage (baseline ± chain distance) is a multiple of the
+            // interval — not at raw geometric 0/interval/… ignoring mileage override / reverse.
             int maxChainMeters = (int)math.floor(chainLength + 0.001f);
-            for (int chainMeters = 0; chainMeters <= maxChainMeters; chainMeters += interval)
+            int firstChainMeters = FirstChainMetersForDisplayMultiple(
+                (int)math.round(hwCtx.ChainStartBaselineMeters),
+                interval,
+                hwCtx.ReverseCounting);
+            for (int chainMeters = firstChainMeters; chainMeters <= maxChainMeters; chainMeters += interval)
             {
                 if (!AdrAggregateMarkerChainUtil.TryMapChainDistanceToEdge(
                         entityManager,
@@ -118,6 +124,29 @@ namespace BelzontAdr
             }
 
             return -1;
+        }
+
+        /// <summary>
+        /// Smallest geometric chain meter <c>d ∈ [0, ∞)</c> where displayed mileage
+        /// <c>baseline ± d</c> is a multiple of <paramref name="intervalMeters"/>.
+        /// Forward: <c>baseline + d ≡ 0</c>; reverse: <c>baseline − d ≡ 0</c>.
+        /// </summary>
+        private static int FirstChainMetersForDisplayMultiple(int baselineMeters, int intervalMeters, bool reverseCounting)
+        {
+            int interval = math.max(1, intervalMeters);
+            int baselineMod = PositiveMod(baselineMeters, interval);
+            if (reverseCounting)
+            {
+                return baselineMod;
+            }
+
+            return baselineMod == 0 ? 0 : interval - baselineMod;
+        }
+
+        private static int PositiveMod(int value, int modulus)
+        {
+            int r = value % modulus;
+            return r < 0 ? r + modulus : r;
         }
     }
 }
