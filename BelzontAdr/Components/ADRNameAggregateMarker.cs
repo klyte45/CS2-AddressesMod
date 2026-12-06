@@ -53,7 +53,7 @@ namespace BelzontAdr
     /// </summary>
     public struct AdrAggregateMarkerSlot : IEquatable<AdrAggregateMarkerSlot>, ISerializable
     {
-        private const uint CURRENT_VERSION = 2;
+        private const uint CURRENT_VERSION = 3;
 
         /// <summary>When equal to <see cref="targetChainMeters"/>, condition extent is a point.</summary>
         public const int NoConditionEndSentinel = int.MinValue;
@@ -67,6 +67,11 @@ namespace BelzontAdr
         public int signCode;
         /// <summary>Warning sign: chain meter at condition end; <see cref="NoConditionEndSentinel"/> = same as start.</summary>
         public int conditionEndChainMeter;
+        /// <summary>
+        /// Mileage: oriented chain start edge (disambiguates identical meters across disconnected chains).
+        /// Other kinds: <see cref="Entity.Null"/>.
+        /// </summary>
+        public Entity chainAnchor;
 
         public AdrAggregateMarkerSlot(
             AdrAggregateMarkerKind kind,
@@ -74,7 +79,8 @@ namespace BelzontAdr
             AdrAggregateMarkerLateralRole lateralRole,
             Entity junctionNode = default,
             int signCode = 0,
-            int conditionEndChainMeter = NoConditionEndSentinel)
+            int conditionEndChainMeter = NoConditionEndSentinel,
+            Entity chainAnchor = default)
         {
             this.kind = kind;
             this.targetChainMeters = targetChainMeters;
@@ -82,6 +88,7 @@ namespace BelzontAdr
             this.junctionNode = junctionNode;
             this.signCode = signCode;
             this.conditionEndChainMeter = conditionEndChainMeter;
+            this.chainAnchor = chainAnchor;
         }
 
         public void Serialize<TWriter>(TWriter writer) where TWriter : IWriter
@@ -93,6 +100,7 @@ namespace BelzontAdr
             writer.Write(junctionNode);
             writer.Write(signCode);
             writer.Write(conditionEndChainMeter);
+            writer.Write(chainAnchor);
         }
 
         public void Deserialize<TReader>(TReader reader) where TReader : IReader
@@ -122,6 +130,15 @@ namespace BelzontAdr
                 signCode = 0;
                 conditionEndChainMeter = NoConditionEndSentinel;
             }
+
+            if (version >= 3)
+            {
+                reader.Read(out chainAnchor);
+            }
+            else
+            {
+                chainAnchor = Entity.Null;
+            }
         }
 
         public readonly bool Equals(AdrAggregateMarkerSlot other)
@@ -130,6 +147,11 @@ namespace BelzontAdr
                 || targetChainMeters != other.targetChainMeters
                 || lateralRole != other.lateralRole
                 || junctionNode != other.junctionNode)
+            {
+                return false;
+            }
+
+            if (kind == AdrAggregateMarkerKind.Mileage && chainAnchor != other.chainAnchor)
             {
                 return false;
             }
@@ -150,6 +172,11 @@ namespace BelzontAdr
                 hash = (hash * 397) ^ targetChainMeters;
                 hash = (hash * 397) ^ (int)lateralRole;
                 hash = (hash * 397) ^ junctionNode.GetHashCode();
+                if (kind == AdrAggregateMarkerKind.Mileage)
+                {
+                    hash = (hash * 397) ^ chainAnchor.GetHashCode();
+                }
+
                 if (kind == AdrAggregateMarkerKind.WarningSign)
                 {
                     hash = (hash * 397) ^ signCode;

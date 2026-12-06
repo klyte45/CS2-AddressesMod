@@ -3,6 +3,8 @@ using Colossal.Mathematics;
 using Game.Net;
 using Game.Objects;
 using Game.SceneFlow;
+using System;
+using System.Collections.Generic;
 using System.Globalization;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -16,6 +18,9 @@ namespace BelzontAdr
     /// </summary>
     public static class AdrRoadAddressNumbering
     {
+        [ThreadStatic]
+        private static List<AdrAggregateOrientedChainUtil.OrientedChain> s_orientedChainScratch;
+
         public const int DenseSegmentCardThreshold = 10;
         public const float HalfKilometerMeters = 500f;
         public const float HalfMileMeters = 804.672f; // 0.5 * 1609.344
@@ -494,43 +499,16 @@ namespace BelzontAdr
             hwCtx = HighwayNumberingContext.FromAdrAggregate(
                 entityManager, adrMainSystem, highwayRoutesSystem, adrAggregate);
 
-            if (!TryResolveInverseAggregate(entityManager, aggregationBuffer, hwCtx.OrientationRef, out bool isInverseAggregate))
+            // Each contiguous membership chain orients independently toward OrientationRef.
+            var chains = s_orientedChainScratch ??= new List<AdrAggregateOrientedChainUtil.OrientedChain>(4);
+            if (!AdrAggregateOrientedChainUtil.TryGetChainContainingEdge(
+                    entityManager, aggregationBuffer, hwCtx.OrientationRef, edge, chains, out var chain, out int memberIndex))
             {
                 return false;
             }
 
-            float currentDistance = 0f;
-            for (int i = isInverseAggregate ? aggregationBuffer.Length - 1 : 0;
-                 isInverseAggregate ? i >= 0 : i < aggregationBuffer.Length;
-                 i += isInverseAggregate ? -1 : 1)
-            {
-                ADRNameAggregateElement aggregateElement = aggregationBuffer[i];
-                float newDistance = currentDistance;
-                bool hasCurve = entityManager.TryGetComponent(aggregateElement.m_Edge, out Curve curve);
-                if (hasCurve)
-                {
-                    newDistance += curve.m_Length;
-                }
-
-                if (aggregateElement.m_Edge != edge)
-                {
-                    currentDistance = newDistance;
-                    continue;
-                }
-
-                if (!hasCurve)
-                {
-                    return false;
-                }
-
-                bool isReversedSegment = CheckSegmentReversion(entityManager, aggregationBuffer, isInverseAggregate, i, aggregateElement);
-                var t = new Bounds1(isReversedSegment ? curvePos : 0f, isReversedSegment ? 1f : curvePos);
-                float s = math.saturate(MathUtils.Length(curve.m_Bezier, t) / math.max(1f, curve.m_Length));
-                distanceAlongMeters = math.lerp(currentDistance, newDistance, s);
-                return true;
-            }
-
-            return false;
+            return AdrAggregateOrientedChainUtil.TryGetDistanceAlongChain(
+                entityManager, chain, memberIndex, curvePos, out distanceAlongMeters);
         }
 
         private static bool TryGetAddressAlongAdr(
@@ -551,58 +529,47 @@ namespace BelzontAdr
             var hwCtx = HighwayNumberingContext.FromAdrAggregate(
                 entityManager, adrMainSystem, highwayRoutesSystem, adrAggregate);
 
-            if (!TryResolveInverseAggregate(entityManager, aggregationBuffer, hwCtx.OrientationRef, out bool isInverseAggregate))
+            var chains = s_orientedChainScratch ??= new List<AdrAggregateOrientedChainUtil.OrientedChain>(4);
+            if (!AdrAggregateOrientedChainUtil.TryGetChainContainingEdge(
+                    entityManager, aggregationBuffer, hwCtx.OrientationRef, edge, chains, out var chain, out int memberIndex)
+                || memberIndex < 0
+                || memberIndex >= chain.Members.Count)
             {
                 return false;
             }
 
-            float currentDistance = 0f;
-            for (int i = isInverseAggregate ? aggregationBuffer.Length - 1 : 0;
-                 isInverseAggregate ? i >= 0 : i < aggregationBuffer.Length;
-                 i += isInverseAggregate ? -1 : 1)
+            var member = chain.Members[memberIndex];
+            ADRNameAggregateElement aggregateElement = aggregationBuffer[member.BufferIndex];
+            road = adrAggregate;
+            bool isReversedSegment = member.TraverseEndToStart;
+            bool hasCurve = entityManager.TryGetComponent(edge, out Curve curve);
+
+            // Per-edge house-number override stays separate from highway km baseline.
+            if (aggregateElement.numberOverrideActive)
             {
-                ADRNameAggregateElement aggregateElement = aggregationBuffer[i];
-                float newDistance = currentDistance;
-                bool hasCurve = entityManager.TryGetComponent(aggregateElement.m_Edge, out Curve curve);
-                if (hasCurve)
-                {
-                    newDistance += curve.m_Length;
-                }
-
-                if (aggregateElement.m_Edge != edge)
-                {
-                    currentDistance = newDistance;
-                    continue;
-                }
-
-                road = adrAggregate;
-                bool isReversedSegment = CheckSegmentReversion(entityManager, aggregationBuffer, isInverseAggregate, i, aggregateElement);
-
-                // Per-edge house-number override stays separate from highway km baseline.
-                if (aggregateElement.numberOverrideActive)
-                {
-                    number = aggregateElement.numberOverride;
-                }
-                else if (hasCurve)
-                {
-                    var t = new Bounds1(isReversedSegment ? curvePos : 0f, isReversedSegment ? 1f : curvePos);
-                    float s = math.saturate(MathUtils.Length(curve.m_Bezier, t) / math.max(1f, curve.m_Length));
-                    float distanceAlong = math.lerp(currentDistance, newDistance, s);
-                    number = ComputeHouseNumberAtDistance(distanceAlong, hwCtx);
-                }
-                else
+                number = aggregateElement.numberOverride;
+            }
+            else if (hasCurve)
+            {
+                if (!AdrAggregateOrientedChainUtil.TryGetDistanceAlongChain(
+                        entityManager, chain, memberIndex, curvePos, out float distanceAlong))
                 {
                     return false;
                 }
 
-                if (hasCurve)
-                {
-                    ApplyBuildingSideParity(entityManager, sideEntity, curve, curvePos, isReversedSegment, ref number);
-                }
-                return true;
+                number = ComputeHouseNumberAtDistance(distanceAlong, hwCtx);
+            }
+            else
+            {
+                return false;
             }
 
-            return false;
+            if (hasCurve)
+            {
+                ApplyBuildingSideParity(entityManager, sideEntity, curve, curvePos, isReversedSegment, ref number);
+            }
+
+            return true;
         }
 
         private static bool TryGetAddressAlongVanilla(

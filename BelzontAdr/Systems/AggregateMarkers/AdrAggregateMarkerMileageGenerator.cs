@@ -12,6 +12,7 @@ namespace BelzontAdr
         private readonly AdrHighwayRoutesSystem m_highwayRoutes;
 
         private readonly List<AdrAggregateMarkerLateralRole> m_roleScratch = new(4);
+        private readonly List<AdrAggregateOrientedChainUtil.OrientedChain> m_chainScratch = new(4);
 
         public AdrAggregateMarkerMileageGenerator(AdrMainSystem adrMain, AdrHighwayRoutesSystem highwayRoutes)
         {
@@ -37,93 +38,85 @@ namespace BelzontAdr
             }
 
             int interval = math.max(1, rules.mileageIntervalMeters);
-            if (!AdrAggregateMarkerChainUtil.TryGetChainLengthMeters(
-                    entityManager, m_adrMain, m_highwayRoutes, aggregate, elements, out float chainLength))
-            {
-                return;
-            }
-
             var hwCtx = AdrRoadAddressNumbering.HighwayNumberingContext.FromAdrAggregate(
                 entityManager, m_adrMain, m_highwayRoutes, aggregate);
-            if (!AdrRoadAddressNumbering.TryResolveInverseAggregate(
-                    entityManager, elements, hwCtx.OrientationRef, out bool isInverseAggregate))
+
+            AdrAggregateOrientedChainUtil.BuildOrientedChains(
+                entityManager, elements, hwCtx.OrientationRef, m_chainScratch);
+            if (m_chainScratch.Count == 0)
             {
                 return;
             }
 
-            // Place only where displayed mileage (baseline ± chain distance) is a multiple of the
-            // interval — not at raw geometric 0/interval/… ignoring mileage override / reverse.
-            int maxChainMeters = (int)math.floor(chainLength + 0.001f);
-            int firstChainMeters = FirstChainMetersForDisplayMultiple(
-                (int)math.round(hwCtx.ChainStartBaselineMeters),
-                interval,
-                hwCtx.ReverseCounting);
-            for (int chainMeters = firstChainMeters; chainMeters <= maxChainMeters; chainMeters += interval)
+            int baselineMeters = (int)math.round(hwCtx.ChainStartBaselineMeters);
+
+            for (int c = 0; c < m_chainScratch.Count; c++)
             {
-                if (!AdrAggregateMarkerChainUtil.TryMapChainDistanceToEdge(
-                        entityManager,
-                        m_adrMain,
-                        m_highwayRoutes,
-                        aggregate,
-                        elements,
-                        chainMeters,
-                        out Entity edge,
-                        out float curvePos,
-                        out bool isReveresed))
+                var chain = m_chainScratch[c];
+                if (chain.Members.Count == 0 || chain.LengthMeters <= 0.001f)
                 {
                     continue;
                 }
 
-                if (edge == Entity.Null || !entityManager.Exists(edge))
+                // Orient per chain toward origin; numbering continues via NumberingOffsetMeters (no restart).
+                int offsetMeters = (int)math.round(chain.NumberingOffsetMeters);
+                int effectiveBaseline = hwCtx.ReverseCounting
+                    ? baselineMeters - offsetMeters
+                    : baselineMeters + offsetMeters;
+                int firstLocalMeters = FirstChainMetersForDisplayMultiple(
+                    effectiveBaseline, interval, hwCtx.ReverseCounting);
+                int maxLocalMeters = (int)math.floor(chain.LengthMeters + 0.001f);
+                for (int localMeters = firstLocalMeters; localMeters <= maxLocalMeters; localMeters += interval)
                 {
-                    continue;
-                }
-
-                int segmentIndex = IndexOfEdge(elements, edge);
-                bool segmentReversed = segmentIndex >= 0
-                    && AdrRoadAddressNumbering.CheckSegmentReversion(
-                        entityManager, elements, isInverseAggregate, segmentIndex, elements[segmentIndex]) ^ isReveresed;
-
-                var crossSection = AdrAggregateMarkerPoseUtil.AnalyzeCrossSection(entityManager, edge);
-                m_roleScratch.Clear();
-                AdrAggregateMarkerPoseUtil.AddLateralRoles(crossSection, m_roleScratch);
-
-                for (int r = 0; r < m_roleScratch.Count; r++)
-                {
-                    var role = m_roleScratch[r];
-                    AdrAggregateMarkerPoseUtil.ComputeWorldPose(
-                        entityManager,
-                        edge,
-                        curvePos,
-                        role,
-                        segmentReversed,
-                        crossSection,
-                        out float3 worldPos,
-                        out quaternion rotation);
-
-                    output.Add(new AdrAggregateMarkerDesiredSlot
+                    if (!AdrAggregateOrientedChainUtil.TryMapLocalDistanceToEdge(
+                            entityManager,
+                            chain,
+                            localMeters,
+                            out Entity edge,
+                            out float curvePos,
+                            out bool traverseEndToStart))
                     {
-                        slot = new AdrAggregateMarkerSlot(AdrAggregateMarkerKind.Mileage, chainMeters, role),
-                        edge = edge,
-                        curvePos = curvePos,
-                        worldPosition = worldPos,
-                        rotation = rotation
-                    });
+                        continue;
+                    }
+
+                    if (edge == Entity.Null || !entityManager.Exists(edge))
+                    {
+                        continue;
+                    }
+
+                    int aggregateChainMeters = offsetMeters + localMeters;
+                    var crossSection = AdrAggregateMarkerPoseUtil.AnalyzeCrossSection(entityManager, edge);
+                    m_roleScratch.Clear();
+                    AdrAggregateMarkerPoseUtil.AddLateralRoles(crossSection, m_roleScratch);
+
+                    for (int r = 0; r < m_roleScratch.Count; r++)
+                    {
+                        var role = m_roleScratch[r];
+                        AdrAggregateMarkerPoseUtil.ComputeWorldPose(
+                            entityManager,
+                            edge,
+                            curvePos,
+                            role,
+                            traverseEndToStart,
+                            crossSection,
+                            out float3 worldPos,
+                            out quaternion rotation);
+
+                        output.Add(new AdrAggregateMarkerDesiredSlot
+                        {
+                            slot = new AdrAggregateMarkerSlot(
+                                AdrAggregateMarkerKind.Mileage,
+                                aggregateChainMeters,
+                                role,
+                                chainAnchor: chain.AnchorEdge),
+                            edge = edge,
+                            curvePos = curvePos,
+                            worldPosition = worldPos,
+                            rotation = rotation
+                        });
+                    }
                 }
             }
-        }
-
-        private static int IndexOfEdge(DynamicBuffer<ADRNameAggregateElement> buffer, Entity edge)
-        {
-            for (int i = 0; i < buffer.Length; i++)
-            {
-                if (buffer[i].m_Edge == edge)
-                {
-                    return i;
-                }
-            }
-
-            return -1;
         }
 
         /// <summary>
