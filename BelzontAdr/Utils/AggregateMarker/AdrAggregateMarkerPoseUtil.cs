@@ -181,12 +181,6 @@ namespace BelzontAdr.Utils.AggregateMarker
                     faceDir = -faceDir;
                 }
 
-                // One-way: snap facing already tracks Curve/start→end; applying chain
-                // segmentReversed would cancel the reverse-tool yaw change.
-                if (segmentReversed && !section.IsOneWay)
-                {
-                    faceDir = -faceDir;
-                }
 
                 rotation = ToolUtils.CalculateRotation(faceDir);
                 return;
