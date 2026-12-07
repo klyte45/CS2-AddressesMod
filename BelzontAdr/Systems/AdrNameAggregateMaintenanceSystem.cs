@@ -2,6 +2,7 @@ using BelzontAdr.Psl;
 using Colossal.Entities;
 using Game.Common;
 using Game.Net;
+using Game.Objects;
 using Game.Tools;
 using System.Collections.Generic;
 using Unity.Collections;
@@ -185,6 +186,13 @@ namespace BelzontAdr
                     continue;
                 }
 
+                bool geometryDirty = geometryDirtyAggregates != null && geometryDirtyAggregates.Contains(aggregate);
+                if (((changed && hadAppliedRemap) || geometryDirty)
+                    && SuspendOwnedMarkersForMaintenance(aggregate, oldToNew, geometryDirty))
+                {
+                    changed = true;
+                }
+
                 if (HealOrphanMemberLinks(aggregate))
                 {
                     changed = true;
@@ -201,7 +209,7 @@ namespace BelzontAdr
                     changed = true;
                 }
 
-                if (geometryDirtyAggregates != null && geometryDirtyAggregates.Contains(aggregate))
+                if (geometryDirty)
                 {
                     // Reverse / curve update: markers must rebuild; membership order usually unchanged.
                     AdrAggregateMarkerReconcileSystem.MarkMarkersDirty(EntityManager, aggregate);
@@ -1016,6 +1024,104 @@ namespace BelzontAdr
             {
                 EntityManager.AddComponentData(edge, link);
             }
+        }
+
+        /// <summary>
+        /// Drop <see cref="Updated"/> so vanilla <see cref="Game.Objects.SearchSystem"/> will not
+        /// call <see cref="Game.Net.SearchSystem.GetLayers"/> on stale owners mid-tool. Do not add
+        /// <see cref="Deleted"/> here — <see cref="Game.EndFrameBarrier"/> may still play ECB
+        /// commands against these entities later in the frame.
+        /// </summary>
+        private bool SuspendOwnedMarkersForMaintenance(
+            Entity aggregate,
+            Dictionary<Entity, List<Entity>> oldToNew,
+            bool memberEdgesUpdatedInPlace)
+        {
+            if (!EntityManager.TryGetBuffer(aggregate, true, out DynamicBuffer<ADRNameAggregateMarker> markers)
+                || markers.Length == 0)
+            {
+                return false;
+            }
+
+            var liveMemberEdges = new HashSet<Entity>();
+            if (EntityManager.TryGetBuffer(aggregate, true, out DynamicBuffer<ADRNameAggregateElement> members))
+            {
+                for (int i = 0; i < members.Length; i++)
+                {
+                    Entity memberEdge = members[i].m_Edge;
+                    if (memberEdge != Entity.Null)
+                    {
+                        liveMemberEdges.Add(memberEdge);
+                    }
+                }
+            }
+
+            bool changed = false;
+            for (int i = 0; i < markers.Length; i++)
+            {
+                Entity marker = markers[i].m_Marker;
+                if (marker == Entity.Null
+                    || !EntityManager.Exists(marker)
+                    || EntityManager.HasComponent<Deleted>(marker)
+                    || !EntityManager.TryGetComponent(marker, out ADRNameAggregateOwnedMarker owned)
+                    || owned.m_Aggregate != aggregate)
+                {
+                    continue;
+                }
+
+                Entity edge = owned.m_Edge;
+                bool suspend = edge == Entity.Null
+                    || !EntityManager.Exists(edge)
+                    || EntityManager.HasComponent<Deleted>(edge)
+                    || oldToNew.ContainsKey(edge)
+                    || !liveMemberEdges.Contains(edge);
+
+                EntityManager.TryGetComponent(marker, out Owner owner);
+                if (memberEdgesUpdatedInPlace)
+                {
+                    if (EntityManager.HasComponent<Updated>(edge)
+                        || (owner.m_Owner != Entity.Null && EntityManager.HasComponent<Updated>(owner.m_Owner)))
+                    {
+                        suspend = true;
+                    }
+                }
+
+                if (!suspend && owner.m_Owner != Entity.Null)
+                {
+                    Entity ownerEdge = owner.m_Owner;
+                    if (ownerEdge != edge
+                        && (oldToNew.ContainsKey(ownerEdge)
+                            || !EntityManager.Exists(ownerEdge)
+                            || EntityManager.HasComponent<Deleted>(ownerEdge)))
+                    {
+                        suspend = true;
+                    }
+                }
+
+                if (!suspend)
+                {
+                    continue;
+                }
+
+                if (EntityManager.HasComponent<Updated>(marker))
+                {
+                    EntityManager.RemoveComponent<Updated>(marker);
+                    changed = true;
+                }
+
+                if (EntityManager.HasComponent<BatchesUpdated>(marker))
+                {
+                    EntityManager.RemoveComponent<BatchesUpdated>(marker);
+                    changed = true;
+                }
+            }
+
+            if (changed)
+            {
+                AdrAggregateMarkerReconcileSystem.MarkMarkersDirty(EntityManager, aggregate);
+            }
+
+            return changed;
         }
 
         private void MarkDirty(Entity entity)
