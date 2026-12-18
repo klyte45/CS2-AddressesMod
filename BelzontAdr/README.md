@@ -1,63 +1,106 @@
 # Addresses & Names Mod for Cities Skylines 2
 ## _Name it all as you wish_
 
-This mod is the successor of the CS1 homonymous mod. It allows changing vanilla methods of name generation to custom name sets, and lets you build custom road (and other network) name groups with shared house numbering.
+Successor to the CS1 **Addresses & Names** mod. Customize how the game generates names (people, pets, roads, districts, stations) and build **A&N (Addresses & Names) groups** — parallel name aggregates that share one road name and one house-number sequence across many network segments.
 
-You can find several name files at [Addresses Files repository at GitHub](https://github.com/klyte45/AddressesFiles). These files will work for both CS1 and CS2 versions of this mod.
+Community name lists live in the [Addresses Files repository](https://github.com/klyte45/AddressesFiles) (CS1 and CS2).
 
-**NOTICE:** 
-- Surname files are not compatible with the CS2 version. To make them compatible, open the file and remove all text like `{0}` from the file.
-- Road qualifier files aren't compatible with CS2.
+**File compatibility (CS1 → CS2):**
+- **Surnames:** remove placeholder tokens such as `{0}` from surname files before use in CS2.
+- **Road qualifier files** from CS1 are not compatible with CS2.
 
-## Current features
+## Requirements & optional mods
 
-- Settings available in the vanilla `Mods` menu through the Universal Mod Menu integration. Extra UI Screens is not required.
-- **Road Grouping tool:** fork vanilla aggregations into custom A&N groups that share one name and one house-number sequence. Join or split membership with click, endpoint drag, and fixed pin; overlays show membership and number ranges. Options cover custom name, naming seed, and highway data. Enable the tool and its hotkey in mod options.
-- **Multi-kind network groups:** roads, pathways, train/tram/subway, waterways, and taxiways. Street and highway may share a road group; mixing different network kinds is blocked with clear feedback. Non-road groups get kind-colored name labels.
-- **Citywide convert / remove:** on Roads & Districts settings, convert selected network kinds to A&N aggregations, or remove A&N aggregations (optionally keeping highway groups).
-- **A&N road name labels:** while the mod is loaded, road name labels are drawn by A&N (one-way arrows unchanged). Clicking a label selects the A&N group when applicable. Label sizing / automatic distance options are in General settings.
-- **Highway settings editor:** register highways in the region settings UI. Assign route, direction, and mileage on an **A&N road group** from the Addresses selected-info panel or Road Grouping tool options. Highway name labels show a yellow route-code line (`prefix-suffix`, with optional direction). Useful with Write Everywhere and without it.
-- **Road marker asset:** placeable props for Write Everywhere and custom numeric parameters. Markers are visual; they do not author highway route or mileage (that lives on the A&N group).
-- **Neighbor cities editor:** register neighbor cities to be used when retrieving the outside connection name. They can be reached by land, water, air or any combination of them. A map shows them in the in-game settings UI.
-- Edit names of any clickable object in the editor (and save changes to send with the maps created)
-- Change sources references for stations names and seeds for roads and districts names in the selected info panel
-- In-game filename viewer, showing the weight of each word.
-  - Words with a higher weight tends to appear more frequently
-  - Raise word weight by creating several lines with same content in the name file.
-- Organize your file names using subfolders in the names folder
-- Choose files to override name generation of:
-  - Male cims
-  - Female cims
-  - Surnames (are last names as default, but may be inverted to follow oriental standard)
-	- To use gendered surnames, in the surname files add the female and male version of the surname separated by a semicolon (;)
-  - Dogs
-  - Roads (Global and by district)
-  - Districts
-- Roads qualifier rules editor
-  - Use ingame UI to create several rules to differentiate streets, avenues, highways, etc by their characteristics
-  - Very limited options to customization at this moment, might be enhanced later
-- Use district and road names to name your public transport stations!
+- **Universal Mod Menu** — Mod settings in the vanilla **Mods** menu (Extra UI Screens not required).
+- **[Write Everywhere](https://mods.paradoxplaza.com/mods/92908/Windows)** (optional) — **Dynamic** route numbers, mileage, street plates, and sign metadata on markers. **Not required** for highway markers—they work as normal **props** (mod defaults or your custom placeable assets). WE is for labels baked into the prop via WE layouts. Also provides PSL formulas and **street address number ranges** on buildings when installed.
 
-Now it's possible to setup the mod to generate up to 5 given names and up to 5 surnames! Notice that very large names might be truncated by game limitations... This feature may receive a tunning in future releases to be more configurable.
+Enable the **Road Grouping** tool and its hotkey under mod options when you want to edit A&N membership in the world.
 
-## Road marker: Write Everywhere integration
+---
 
-Any modder interested on create WE Modules that serves content to road markers might want to describe the available settings to show in the game UI. Addresses offers two integer parameters that can be used as desired by module designers.
+## Naming & generation (core)
 
-To generate the metadata, [this repository might be useful](https://github.com/klyte45/CS2-ADR-WE-road-marker-metadata). It's filled with the data describing how Addresses Marker as Signs Pack uses the two parameters.
+- Override generation with custom name files (subfolders under the mod names folder are supported).
+- Targets: male/female cims, surnames (optional `female;male` per line for gendered surnames), dogs, roads (global and per district), districts.
+- Up to **five given names** and **five surnames** per person (very long names may be truncated by the game).
+- **Surname order** option (e.g. family-name-first).
+- **Road qualifier rules** editor — limited rule set today; more customization may come later.
+- **Public transport stations** can take names from district and road context.
+- **In-game filename viewer** with per-word weights (duplicate lines increase weight).
+- **Neighbor cities** editor in region settings — land/water/air links and map placement for outside-connection naming.
+- Edit names of clickable objects in the map editor; changes save with the map.
+- Selected-info panel: change name **sources** (stations) and **seeds** (roads, districts).
 
-Making story short, the parameters can be worked as bits groups, and can use dropdowns or integer inputs to set the values at UI. Simple conditions can be used to make a field be visible or not.
+---
 
-Highway route, direction, and mileage for Write Everywhere formulas are resolved from the **owning A&N road group**, not from the marker itself.
+## A&N road groups & Road Grouping tool
 
-## Next steps
+ADR uses its **own name-aggregate system** (vanilla aggregation is left intact for unassociated segments).
 
-For 0.5+, it's planned to expand the Highway settings like the CS1 version did before. Expect for features like Highway shields editor, exit roads marking, procedural/automatic usages for the A&N Markers (mileage markes, exit information signs, etc.). For the A&N markers, it will can also be used for enhance automatic detailing for rails (auto place signaling) and other land type ways. All those markers feature expansion will rely on future WE performance updates planned for soon to make them as static as possible.
+- **Road Grouping tool:** fork vanilla chains into A&N groups; join/split with click, endpoint drag, and fixed pin; overlays show membership and number ranges.
+- Per-group options: custom name, naming seed, **highway route data** (when applicable).
+- **Multi-kind groups:** roads, pathways, train/tram/subway, waterways, taxiways. Street and highway may share one **road** group; mixing incompatible network kinds is blocked with clear feedback. Non-road groups use kind-colored name labels.
+- Per-edge controls: `preventPropagation`, optional **number override** (gap-fill between propagating endpoints).
+- **Citywide convert / remove** on **Roads & Districts** settings — convert selected kinds to A&N aggregations or strip A&N data (optionally keeping highway groups).
 
-The road for 1.0 is longer, since there are a lot of other features from original mod that are missing yet.
+### House numbers & units
 
-## Experimental mod warning!
-This mod may cause issues in the game due to its early stage of development. Treat it as experimental until it reaches version 1.0.
+- A&N groups control **house-number sequencing** on member edges.
+- **Imperial (US) addressing:** distances use **milli-miles** (miles ÷ 1000), aligned with metric meter-style stepping — not yards. Road Grouping mileage UI uses normalized mile formatting.
+
+---
+
+## Road name labels & highways
+
+- While the mod is loaded, **road name labels** are drawn by A&N (one-way arrows stay vanilla). Click a label to select the A&N group when the segment belongs to one. Sizing and automatic spacing live under **General** settings.
+- **Highway registry** in region settings; assign **route, direction, and chain mileage** on an **A&N road group** from the Addresses selected-info panel or Road Grouping options.
+- Segments on a group with a highway route prefer the **authored registry name** over vanilla names where the game resolves labels.
+- Highway labels show a **yellow route-code** line (`prefix-suffix`); **direction is omitted on two-way** segments.
+
+---
+
+## Highway markers — manual and aggregate-owned
+
+### Placeable road marker
+
+Object-tool **`K45_ADR_HighwayMarker`** prop for custom placement—or use **any placeable asset** you assign in aggregate marker presets. Markers are fully usable **without Write Everywhere** as static props; with WE installed, route, direction, and mileage for formulas come from the **owning A&N road group** (not per-marker authorship). Two integer **CUSTOM** parameters are available for WE module designers — see [CS2-ADR-WE-road-marker-metadata](https://github.com/klyte45/CS2-ADR-WE-road-marker-metadata).
+
+### Opt-in generated markers (highway A&N groups with a route)
+
+All generated markers are **owned by the aggregate**, reconciled when membership or rules change, and **do not** open as editable `RoadMark` in the selection panel. Manual markers **coexist** and are never removed by the reconciler.
+
+- **Mileage markers** — Posts at chain **0** and every configured interval along the oriented member chain; shoulder / median lateral roles (up to four posts on divided two-ways). Configure in the highway aggregate panel, Road Grouping, and **Addresses → aggregate marker defaults**.
+- **Road entrance markers** — Reassurance / highway-ID style signs **300 m** down-chain from junctions where a **non-member** road meets the aggregate (drive-side shoulder; mileage-aware anchoring). Configure per-aggregate model (off / presets) and global preset cards.
+- **Automated warning signs** — Procedural **advance warning** placement along the aggregate chain: junction and curve detection, spacing and precedence, per-sign-type preset bindings. Configure via regional **Setup with first** / **Remove all** / **Advanced**, and per-highway binding UI.
+
+**Automated warning signs (detail):** Signs are chosen and placed from your highway layout—curves, merges, intersections, and similar hazards—with upstream spacing handled for you. In settings you can show **reference labels** in familiar families (**MUTCD**, **Vienna Convention** text, **MBST plate**, and others) so each sign type is easy to match to the warning plates on your chosen assets. Internally, every warning type is keyed by its **MBST-style code** (the mod’s stable category id); when you pick another reference family for display, labels may **still include that MBST code** so similar plates from different standards do not get confused in the UI. Detection and spacing in-game **use the MBST sign catalog as a reference**, not a line-by-line copy of Brazil’s **Manual Brasileiro de Sinalização de Trânsito** (MBST — *Brazilian Traffic Signaling Manual*); many rules are inspired by it, but distances and logic are adapted for CS2 networks and gameplay. The catalog also includes **extra warning types** that appear in **MUTCD** or the **Vienna Convention** but have **no MBST equivalent**, so you can bind assets for those standards too. **The mod does not claim regulatory compliance in any country** — placement is a gameplay aid; always verify real-world signage against your local code.
+
+**Named model presets (up to 20 per marker kind):** mileage and road entrance use preset ids on the aggregate; global defaults support mod props or **custom placeable assets** (offsets, rotation). Optional WE **`CUSTOM_N`** layouts apply only when Write Everywhere is installed.
+
+**Props vs Write Everywhere:** Generated and manual highway markers **spawn and stay placed without WE** using bundled or custom prefabs (mileage posts, reassurance signs, warning plates). Install Write Everywhere when you want **live text** on those props (route shield, chain mileage, sign advance distances, etc.); the mod registers formulae and refreshes them from the **owning aggregate**. Street **building address ranges** on edges are a separate WE integration and also optional.
+
+> **Planned:** the same aggregate-owned marker pattern is intended for **railways** once a suitable highway-style registry workflow exists for rail groups.
+
+---
+
+## Roadmap (planned)
+
+- **Highway shields** on world labels, richer label recipes — researched; product strategy still open.
+- **Exit numbers / full ramp signage** — not current scope (distinct from road-entrance reassurance signs).
+- **Rail auto-signaling** — out of scope for automated warning signs; rail mileage markers depend on rail registry work.
+- **CS1 parity & polish** — many legacy features remain before a **1.0** target (qualifier editor depth, configurability, etc.).
+- **Denser procedural markers** — tied partly to WE performance / staticization for large cities.
+
+See [changelog.md](changelog.md) for release notes.
+
+---
+
+## Stability
+
+The mod is under **active development** (pre-1.0). Saves are widely used, but treat breaking changes and bugs as possible — especially after game or mod updates.
 
 ## Support
-The most up to date information about installation and known issues and bugs is at the [forum topic](https://forum.paradoxplaza.com/forum/threads/addresses-names-mod-for-cs2.1651551/).
+
+Installation, known issues, and discussion: [Paradox forum thread](https://forum.paradoxplaza.com/forum/threads/addresses-names-mod-for-cs2.1651551/).
+
+Source: [CS2-AddressesMod on GitHub](https://github.com/klyte45/CS2-AddressesMod).
