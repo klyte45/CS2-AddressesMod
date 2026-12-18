@@ -635,9 +635,9 @@ namespace BelzontAdr
 #endif
                 return negativeSide switch
                 {
-                    < 60 => AdrDoc26Case2PlateCode.A13b_ConfluenciaDireita,
+                    < 60 => AdrDoc26Case2PlateCode.A13a_ConfluenciaEsquerda,
                     < 120 => AdrDoc26Case2PlateCode.A8_IntersecaoT,
-                    _ => AdrDoc26Case2PlateCode.A13a_ConfluenciaEsquerda,
+                    _ => AdrDoc26Case2PlateCode.A13b_ConfluenciaDireita,
                 };
             }
 

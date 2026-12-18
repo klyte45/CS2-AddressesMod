@@ -519,12 +519,7 @@ namespace BelzontAdr
             }
 
             var role = owned.slot.lateralRole;
-            if (role == AdrAggregateMarkerLateralRole.MedianLeft)
-            {
-                return true;
-            }
-
-            return role == AdrAggregateMarkerPoseUtil.GetOppositeDriveSideShoulderRole(section);
+            return role == AdrAggregateMarkerLateralRole.MedianLeft || role == AdrAggregateMarkerLateralRole.Left;
         }
 
         private static ADRNameAggregateHighwayData.RouteDirection InvertRouteDirection(

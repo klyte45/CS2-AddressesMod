@@ -107,7 +107,7 @@ namespace BelzontAdr
                             slot = new AdrAggregateMarkerSlot(
                                 AdrAggregateMarkerKind.Mileage,
                                 aggregateChainMeters,
-                                role,
+                                traverseEndToStart ? (AdrAggregateMarkerLateralRole)((int)role ^ 0x1) : role,
                                 chainAnchor: chain.AnchorEdge),
                             edge = edge,
                             curvePos = curvePos,

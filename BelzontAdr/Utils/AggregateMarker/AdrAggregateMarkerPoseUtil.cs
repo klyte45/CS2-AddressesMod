@@ -200,10 +200,6 @@ namespace BelzontAdr.Utils.AggregateMarker
                     medianDir = -medianDir;
                 }
 
-                if (segmentReversed && !section.IsOneWay)
-                {
-                    medianDir = -medianDir;
-                }
 
                 rotation = ToolUtils.CalculateRotation(medianDir);
                 return;
