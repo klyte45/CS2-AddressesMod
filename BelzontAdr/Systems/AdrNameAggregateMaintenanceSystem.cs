@@ -40,6 +40,13 @@ namespace BelzontAdr
         private EntityQuery m_adrLinkedEdgesQuery;
         private EntityQuery m_updatedAdrMemberEdgesQuery;
 
+        private ComponentLookup<ADRNameAggregated> m_adrLinkedLookup;
+
+        /// <summary>Per-aggregate member edge sets for orphan heal (cleared/rebuilt each heal pass).</summary>
+        private readonly Dictionary<Entity, HashSet<Entity>> m_healMemberIndex = new Dictionary<Entity, HashSet<Entity>>();
+
+        private readonly HashSet<Entity> m_healedAggregates = new HashSet<Entity>();
+
         protected override void OnCreate()
         {
             base.OnCreate();
@@ -130,6 +137,8 @@ namespace BelzontAdr
                 }
             });
 
+            m_adrLinkedLookup = GetComponentLookup<ADRNameAggregated>(true);
+
             RequireAnyForUpdate(
                m_tempEdgesQuery,
                m_createdTempEdgesQuery,
@@ -193,12 +202,6 @@ namespace BelzontAdr
                     changed = true;
                 }
 
-                if (HealOrphanMemberLinks(aggregate))
-                {
-                    changed = true;
-                    touched = true;
-                }
-
                 if (absorbedChains != null && absorbedChains.Contains(aggregate))
                 {
                     changed = true;
@@ -220,6 +223,22 @@ namespace BelzontAdr
                 {
                     m_membership.ResortMembers(aggregate);
                     MarkDirty(aggregate);
+                    anyChanged = true;
+                }
+            }
+
+            if (netTopologyChanged)
+            {
+                HealAllOrphanMemberLinks(aggregates);
+                foreach (Entity healedAggregate in m_healedAggregates)
+                {
+                    if (!m_membership.IsAdrNameAggregate(healedAggregate))
+                    {
+                        continue;
+                    }
+
+                    m_membership.ResortMembers(healedAggregate);
+                    MarkDirty(healedAggregate);
                     anyChanged = true;
                 }
             }
@@ -736,42 +755,42 @@ namespace BelzontAdr
         }
 
         /// <summary>
-        /// Edges that still carry <see cref="ADRNameAggregated"/> for this aggregate but are missing
-        /// from the element buffer (failed remap after Temp strip) are re-inserted with mirrored flags.
+        /// Edges that still carry <see cref="ADRNameAggregated"/> for an aggregate but are missing
+        /// from that aggregate's element buffer (failed remap after Temp strip) are re-inserted once,
+        /// with mirrored flags — O(A + E) single pass over linked edges.
         /// </summary>
-        private bool HealOrphanMemberLinks(Entity aggregate)
+        private void HealAllOrphanMemberLinks(NativeArray<Entity> aggregates)
         {
-            if (!m_membership.IsAdrNameAggregate(aggregate)
-                || m_adrLinkedEdgesQuery.IsEmptyIgnoreFilter)
+            m_healedAggregates.Clear();
+            if (m_adrLinkedEdgesQuery.IsEmptyIgnoreFilter)
             {
-                return false;
+                return;
             }
 
-            var buffer = EntityManager.GetBuffer<ADRNameAggregateElement>(aggregate);
-            var members = new HashSet<Entity>(buffer.Length);
-            for (int i = 0; i < buffer.Length; i++)
-            {
-                Entity edge = buffer[i].m_Edge;
-                if (edge != Entity.Null)
-                {
-                    members.Add(edge);
-                }
-            }
+            BuildHealMemberIndex(aggregates);
 
-            bool healed = false;
+            m_adrLinkedLookup.Update(this);
+
             using var linked = m_adrLinkedEdgesQuery.ToEntityArray(Allocator.Temp);
             for (int i = 0; i < linked.Length; i++)
             {
                 Entity edge = linked[i];
-                if (!EntityManager.TryGetComponent(edge, out ADRNameAggregated link)
-                    || link.m_Aggregate != aggregate
+                if (!m_adrLinkedLookup.HasComponent(edge))
+                {
+                    continue;
+                }
+
+                ADRNameAggregated link = m_adrLinkedLookup[edge];
+                Entity aggregate = link.m_Aggregate;
+                if (aggregate == Entity.Null
+                    || !m_membership.IsAdrNameAggregate(aggregate)
+                    || !m_healMemberIndex.TryGetValue(aggregate, out HashSet<Entity> members)
                     || members.Contains(edge))
                 {
                     continue;
                 }
 
-                // Re-acquire buffer — Add/structural changes invalidate handles.
-                buffer = EntityManager.GetBuffer<ADRNameAggregateElement>(aggregate);
+                DynamicBuffer<ADRNameAggregateElement> buffer = EntityManager.GetBuffer<ADRNameAggregateElement>(aggregate);
                 var element = new ADRNameAggregateElement(edge)
                 {
                     preventPropagation = link.preventPropagation,
@@ -781,10 +800,43 @@ namespace BelzontAdr
                 buffer.Add(element);
                 ApplyLink(edge, aggregate, element);
                 members.Add(edge);
-                healed = true;
+                m_healedAggregates.Add(aggregate);
+            }
+        }
+
+        private void BuildHealMemberIndex(NativeArray<Entity> aggregates)
+        {
+            foreach (HashSet<Entity> members in m_healMemberIndex.Values)
+            {
+                members.Clear();
             }
 
-            return healed;
+            m_healMemberIndex.Clear();
+
+            for (int a = 0; a < aggregates.Length; a++)
+            {
+                Entity aggregate = aggregates[a];
+                if (!m_membership.IsAdrNameAggregate(aggregate))
+                {
+                    continue;
+                }
+
+                if (!m_healMemberIndex.TryGetValue(aggregate, out HashSet<Entity> members))
+                {
+                    members = new HashSet<Entity>();
+                    m_healMemberIndex[aggregate] = members;
+                }
+
+                DynamicBuffer<ADRNameAggregateElement> buffer = EntityManager.GetBuffer<ADRNameAggregateElement>(aggregate);
+                for (int i = 0; i < buffer.Length; i++)
+                {
+                    Entity edge = buffer[i].m_Edge;
+                    if (edge != Entity.Null)
+                    {
+                        members.Add(edge);
+                    }
+                }
+            }
         }
 
         private bool RemapAndDropDeadMembers(
