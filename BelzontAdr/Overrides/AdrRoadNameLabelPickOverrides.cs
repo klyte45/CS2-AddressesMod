@@ -1,6 +1,5 @@
 using Belzont.Utils;
 using Colossal.Entities;
-using Colossal.UI.Binding;
 using Game.Common;
 using Game.Net;
 using Game.Prefabs;
@@ -9,6 +8,7 @@ using Game.UI;
 using Game.UI.InGame;
 using Game.UI.Tooltip;
 using HarmonyLib;
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -39,146 +39,59 @@ namespace BelzontAdr
 
         public void DoPatches(World world)
         {
-            s_toolSystem = world.GetOrCreateSystemManaged<ToolSystem>();
-            s_defaultTool = world.GetOrCreateSystemManaged<DefaultToolSystem>();
-            s_toolRaycastSystem = world.GetOrCreateSystemManaged<ToolRaycastSystem>();
-            s_imageSystem = world.GetOrCreateSystemManaged<ImageSystem>();
-            s_tooltip = AccessTools.FieldRefAccess<RaycastNameTooltipSystem, NameTooltip>("m_Tooltip");
-            s_addMouseTooltip = AccessTools.Method(typeof(TooltipSystemBase), "AddMouseTooltip");
-            s_visibleBacking = AccessTools.FieldRefAccess<InfoSectionBase, bool>("<visible>k__BackingField");
-
-            var performRaycast = typeof(RaycastSystem).GetMethod("PerformRaycast", RedirectorUtils.allFlags);
-            AddRedirect(performRaycast, null, null,
-                GetType().GetMethod(nameof(PerformRaycast_Transpiler), RedirectorUtils.allFlags));
-
-            var roadSection = typeof(RoadSection);
-            AddRedirect(
-                roadSection.GetMethod("OnUpdate", RedirectorUtils.allFlags),
-                null,
-                GetType().GetMethod(nameof(RoadSection_OnUpdate_Postfix), RedirectorUtils.allFlags));
-            AddRedirect(
-                roadSection.GetMethod("OnProcess", RedirectorUtils.allFlags),
-                GetType().GetMethod(nameof(RoadSection_OnProcess_Prefix), RedirectorUtils.allFlags));
-
-            AddRedirect(
-                typeof(TitleSection).GetMethod(nameof(TitleSection.GetVirtualKeyboardLocaleKey), RedirectorUtils.allFlags),
-                GetType().GetMethod(nameof(GetVirtualKeyboardLocaleKey_Prefix), RedirectorUtils.allFlags));
-            PatchRoadTitle();
-
-            AddRedirect(
-                typeof(ImageSystem).GetMethod(nameof(ImageSystem.GetInstanceIcon), RedirectorUtils.allFlags, null,
-                    new[] { typeof(Entity), typeof(Entity) }, null),
-                null,
-                GetType().GetMethod(nameof(GetInstanceIcon_Postfix), RedirectorUtils.allFlags));
-
-            AddRedirect(
-                typeof(RaycastNameTooltipSystem).GetMethod("OnUpdate", RedirectorUtils.allFlags),
-                GetType().GetMethod(nameof(RaycastNameTooltip_OnUpdate_Prefix), RedirectorUtils.allFlags));
-
-            AddRedirect(
-                typeof(ActionsSection).GetMethod("OnProcess", RedirectorUtils.allFlags),
-                null,
-                GetType().GetMethod(nameof(ActionsSection_OnProcess_Postfix), RedirectorUtils.allFlags));
-
-            var trafficRoutes = typeof(TrafficRoutesSystem);
-            AddRedirect(
-                trafficRoutes.GetMethod("OnUpdate", RedirectorUtils.allFlags),
-                GetType().GetMethod(nameof(TrafficRoutes_OnUpdate_Prefix), RedirectorUtils.allFlags),
-                GetType().GetMethod(nameof(TrafficRoutes_OnUpdate_Postfix), RedirectorUtils.allFlags));
-        }
-
-        private void PatchRoadTitle()
-        {
-            var writeProperties = AccessTools.DeclaredMethod(typeof(TitleSection),
-                nameof(TitleSection.OnWriteProperties), new[] { typeof(IJsonWriter) });
-            if (writeProperties == null)
+            try
             {
-                LogUtils.DoWarnLog("[ADR] Road title patch skipped: TitleSection.OnWriteProperties was not found.");
-                return;
+                s_toolSystem = world.GetOrCreateSystemManaged<ToolSystem>();
+                s_defaultTool = world.GetOrCreateSystemManaged<DefaultToolSystem>();
+                s_toolRaycastSystem = world.GetOrCreateSystemManaged<ToolRaycastSystem>();
+                s_imageSystem = world.GetOrCreateSystemManaged<ImageSystem>();
+                s_tooltip = AccessTools.FieldRefAccess<RaycastNameTooltipSystem, NameTooltip>("m_Tooltip");
+                s_addMouseTooltip = AccessTools.Method(typeof(TooltipSystemBase), "AddMouseTooltip");
+                s_visibleBacking = AccessTools.FieldRefAccess<InfoSectionBase, bool>("<visible>k__BackingField");
+
+                var performRaycast = typeof(RaycastSystem).GetMethod("PerformRaycast", RedirectorUtils.allFlags);
+                AddRedirect(performRaycast, null, null,
+                    GetType().GetMethod(nameof(PerformRaycast_Transpiler), RedirectorUtils.allFlags));
+
+                var roadSection = typeof(RoadSection);
+                AddRedirect(
+                    roadSection.GetMethod("OnUpdate", RedirectorUtils.allFlags),
+                    null,
+                    GetType().GetMethod(nameof(RoadSection_OnUpdate_Postfix), RedirectorUtils.allFlags));
+                AddRedirect(
+                    roadSection.GetMethod("OnProcess", RedirectorUtils.allFlags),
+                    GetType().GetMethod(nameof(RoadSection_OnProcess_Prefix), RedirectorUtils.allFlags));
+
+                AddRedirect(
+                    typeof(TitleSection).GetMethod(nameof(TitleSection.GetVirtualKeyboardLocaleKey), RedirectorUtils.allFlags),
+                    GetType().GetMethod(nameof(GetVirtualKeyboardLocaleKey_Prefix), RedirectorUtils.allFlags));
+
+                AddRedirect(
+                    typeof(ImageSystem).GetMethod(nameof(ImageSystem.GetInstanceIcon), RedirectorUtils.allFlags, null,
+                        new[] { typeof(Entity), typeof(Entity) }, null),
+                    null,
+                    GetType().GetMethod(nameof(GetInstanceIcon_Postfix), RedirectorUtils.allFlags));
+
+                AddRedirect(
+                    typeof(RaycastNameTooltipSystem).GetMethod("OnUpdate", RedirectorUtils.allFlags),
+                    GetType().GetMethod(nameof(RaycastNameTooltip_OnUpdate_Prefix), RedirectorUtils.allFlags));
+
+                AddRedirect(
+                    typeof(ActionsSection).GetMethod("OnProcess", RedirectorUtils.allFlags),
+                    null,
+                    GetType().GetMethod(nameof(ActionsSection_OnProcess_Postfix), RedirectorUtils.allFlags));
+
+                var trafficRoutes = typeof(TrafficRoutesSystem);
+                AddRedirect(
+                    trafficRoutes.GetMethod("OnUpdate", RedirectorUtils.allFlags),
+                    GetType().GetMethod(nameof(TrafficRoutes_OnUpdate_Prefix), RedirectorUtils.allFlags),
+                    GetType().GetMethod(nameof(TrafficRoutes_OnUpdate_Postfix), RedirectorUtils.allFlags));
             }
-
-            AddRedirect(writeProperties, null, null,
-                GetType().GetMethod(nameof(TitleSection_OnWriteProperties_Transpiler), RedirectorUtils.allFlags));
-        }
-
-        private static IEnumerable<CodeInstruction> TitleSection_OnWriteProperties_Transpiler(
-            IEnumerable<CodeInstruction> instructions)
-        {
-            var bindName = AccessTools.DeclaredMethod(typeof(NameSystem), nameof(NameSystem.BindName),
-                new[] { typeof(IJsonWriter), typeof(Entity) });
-            var bindTitle = AccessTools.DeclaredMethod(typeof(AdrRoadNameLabelPickOverrides), nameof(BindRoadTitle));
-            bool replaced = false;
-            foreach (var instruction in instructions)
+            catch (Exception e)
             {
-                if (instruction.Calls(bindName))
-                {
-                    instruction.opcode = OpCodes.Call;
-                    instruction.operand = bindTitle;
-                    replaced = true;
-                }
-                yield return instruction;
-            }
-
-            if (!replaced)
-            {
-                LogUtils.DoWarnLog("[ADR] Road title patch skipped: NameSystem.BindName call was not found.");
+                LogUtils.DoWarnLog("Failed patching road name!");
             }
         }
-
-        private static void BindRoadTitle(NameSystem nameSystem, IJsonWriter writer, Entity selected)
-        {
-            Entity aggregate = ResolveVanillaRoadTitleOwner(nameSystem.EntityManager, selected);
-            if (aggregate != Entity.Null
-                && (aggregate == selected || !nameSystem.TryGetCustomName(selected, out _)))
-            {
-                string labelName = nameSystem.GetRenderedLabelName(aggregate);
-                if (!string.IsNullOrWhiteSpace(labelName))
-                {
-                    NameSystem.Name.CustomName(labelName).Write(writer);
-                    return;
-                }
-            }
-
-            nameSystem.BindName(writer, selected);
-        }
-
-        private static Entity ResolveVanillaRoadTitleOwner(EntityManager em, Entity selected)
-        {
-            if (selected != Entity.Null && em.TryGetComponent(selected, out Temp temp))
-            {
-                selected = temp.m_Original;
-            }
-
-            if (selected != Entity.Null && em.HasComponent<Edge>(selected))
-            {
-                if (!IsVanillaRoadEdge(em, selected) || !em.TryGetComponent(selected, out Aggregated link))
-                {
-                    return Entity.Null;
-                }
-                selected = link.m_Aggregate;
-            }
-
-            if (!AdrNameAggregateMembershipHelper.IsS1Owner(em, selected) || em.HasComponent<Deleted>(selected))
-            {
-                return Entity.Null;
-            }
-
-            var edges = em.GetBuffer<AggregateElement>(selected, true);
-            for (int i = 0; i < edges.Length; i++)
-            {
-                if (IsVanillaRoadEdge(em, edges[i].m_Edge))
-                {
-                    return selected;
-                }
-            }
-
-            return Entity.Null;
-        }
-
-        private static bool IsVanillaRoadEdge(EntityManager em, Entity edge)
-            => AdrNetKindUtil.IsRoadEdge(em, edge)
-                && !em.HasComponent<Deleted>(edge)
-                && !AdrNameAggregateMembershipHelper.IsAdrAssociated(em, edge);
 
         private static Entity s_tempAggregateTag;
 

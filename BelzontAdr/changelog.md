@@ -1,6 +1,6 @@
-# v0.5.0r7 (27-DEC-26)
+# v0.5.0r8 (27-DEC-26)
 
-- Fixed compatibility issue with Placemaker mod - Thanks **Qing-98**!
+- Fixed compatibility issue with any mod that may delay the ending of the mod loading process.
 
 ## FROM v0.5.0r4 (27-DEC-26)
 - **Mileage markers** (and placement along the same rules) now respect **position offsets** from your aggregate marker defaults, not only rotation.
