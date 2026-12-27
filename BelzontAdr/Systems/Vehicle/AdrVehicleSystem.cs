@@ -538,7 +538,7 @@ namespace BelzontAdr
                     m_ownerLookup = GetComponentLookup<Owner>(),
 
                 };
-                job.ScheduleParallel(m_vehicleToUpdateConvoyId, Dependency);
+                Dependency = job.ScheduleParallel(m_vehicleToUpdateConvoyId, Dependency);
 
             }
 
@@ -563,8 +563,8 @@ namespace BelzontAdr
                     m_controllerLkp = GetComponentLookup<Controller>(),
 
                 };
-                var deps = job.ScheduleParallel(m_buildingWithVehicleToUpdateConvoyId, Dependency);
-                job.Dispose(deps);
+                Dependency = job.ScheduleParallel(m_buildingWithVehicleToUpdateConvoyId, Dependency);
+                job.Dispose(Dependency);
             }
             Dependency.Complete();
         }
