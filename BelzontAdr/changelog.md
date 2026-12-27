@@ -1,9 +1,19 @@
-# v0.5.0r3  (06-DEC-26)
+# v0.5.0r4  (27-DEC-26)
+
+- **Mileage markers** (and placement along the same rules) now respect **position offsets** from your aggregate marker defaults, not only rotation.
+- Fixed a **crash** when flipping a road’s travel direction quickly while many highway markers are on that network.
+- Fixed slowdown while drawing roads
+- **Mileage posts**, **road entrance signs**, and other shoulder-based highway markers should sit on the **correct side** again, including on **two-way** roads when a segment’s start/end is inverted relative to its neighbors.
+- **Chain mileage** on highway groups that have **more than one chain** should follow the right orientation along each part of the group.
+- The neighbor-city list in **regional settings** no longer extends past the bottom of the panel.
+- **Automated warning signs** near junctions should pick the intended sign type more reliably when several hazards are close together.
+
+## FROM v0.5.0r3  (06-DEC-26)
 
 - Added more formulas to help when creating reassurance signs and mileage markers layouts on WE
 - Making labels of highways do not show the direction if the segment is two-way
 
-## FROM v0.5.0r2  (03-DEC-26)
+# v0.5.0r2  (03-DEC-26)
 
 - Performance fixes
 
