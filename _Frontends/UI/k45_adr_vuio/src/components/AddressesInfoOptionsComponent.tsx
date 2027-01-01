@@ -4,11 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import { translate } from "utility/translate";
 import { SeedManagementOptionsComponent } from "./SeedManagementOptions";
 import { HighwayAggregateSettings } from "./HighwayAggregateSettings";
+import { SelectedJunction } from "./Junctions";
 import { StationBuildingOptionsComponent } from "./StationBuildingOptions";
 import { VehicleDataDetailSection } from "./VehicleDataDetailSection";
 import { RoadMarkSettings } from "./RoadMarkSettings";
 import { VehicleSourceSettings } from "./VehicleSourceSettings";
 import { selectedInfo } from "cs2/bindings";
+import { useValue } from "cs2/api";
 
 type Props = { isEditor?: boolean, onChange?: () => any };
 
@@ -24,11 +26,11 @@ export const AddressesInfoOptionsComponent = ({ onChange }: Props) => {
 
     const [optionsResult, setOptionsResult] = useState([] as SelectedInfoOptions[]);
 
-    const entity = toEntityTyped(selectedInfo.selectedEntity$.value)
+    const entity = toEntityTyped(useValue(selectedInfo.selectedEntity$))
 
     useEffect(() => {
         loadOptions(entity)
-    }, [entity.Index, selectedInfo.titleSection$.value])
+    }, [entity.Index, entity.Version, selectedInfo.titleSection$.value])
 
     const loadOptions = async (entity: Entity) => {
         if (!entity) {
@@ -37,7 +39,8 @@ export const AddressesInfoOptionsComponent = ({ onChange }: Props) => {
         }
         const call = SelectInfoPanelService.getEntityOptions(entity);
         const result = await call
-        setOptionsResult(result)
+        const current = selectedInfo.selectedEntity$.value;
+        if (current.index === entity.Index && current.version === entity.Version) setOptionsResult(result)
     }
 
     const onValueChanged = async () => {
@@ -60,6 +63,8 @@ export const AddressesInfoOptionsComponent = ({ onChange }: Props) => {
                 return <SeedManagementOptionsComponent onChanged={() => onValueChanged()} response={optionResult} />
             case AdrEntityType.HighwayAggregate:
                 return <HighwayAggregateSettings onChanged={() => onValueChanged()} response={optionResult} />
+            case AdrEntityType.Junction:
+                return <SelectedJunction id={optionResult.junctionId!} />
             case AdrEntityType.Vehicle:
                 return <VehicleDataDetailSection />
             case AdrEntityType.RoadMark:
@@ -77,6 +82,7 @@ export const AddressesInfoOptionsComponent = ({ onChange }: Props) => {
                 return translate("AddressesInfoOptions.ExtraDataInformationFor");
             case AdrEntityType.RoadMark:
             case AdrEntityType.VehicleSource:
+            case AdrEntityType.Junction:
             case AdrEntityType.HighwayAggregate:
                 return translate("AddressesInfoOptions.SettingsFor");
             default:
@@ -101,7 +107,7 @@ export const AddressesInfoOptionsComponent = ({ onChange }: Props) => {
                 key={"adr_sip_" + blockKey}
                 disableFocus={true}
                 className="k45_modding"
-                initialExpanded={getAdrSipFoldoutExpanded(blockKey)}
+                initialExpanded={valueType === "Junction" || getAdrSipFoldoutExpanded(blockKey)}
                 onToggleExpanded={(expanded: boolean) => onToggleFoldout(blockKey, expanded)}
                 tooltip={<>{translate("AddressesInfoOptions.Tooltip." + valueType)}</>}
                 header={titleRow}

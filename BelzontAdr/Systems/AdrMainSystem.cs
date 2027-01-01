@@ -193,6 +193,7 @@ namespace BelzontAdr
 
         internal void MarkRoadsDirty()
         {
+            World.GetExistingSystemManaged<AdrJunctionSystem>()?.Invalidate();
             if (!isDirtyRoads)
             {
                 isDirtyRoads = true;

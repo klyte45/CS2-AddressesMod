@@ -22,6 +22,20 @@ namespace BelzontAdr
 
         public bool IsSelected => m_ToolSystem.activeTool == this;
 
+        internal AdrJunctionSystem Junctions { get; private set; }
+        internal bool EditingRamp => Junctions?.Picking == true
+            && UnityEngine.InputSystem.Keyboard.current?.ctrlKey.isPressed == true;
+
+        internal void BeginJunctionSelection(AdrJunctionSystem junctions)
+        {
+            Junctions = junctions;
+            ClearDrag();
+            ClearFixedMembership();
+            m_Controller.ClearSelection();
+            CurrentHoverJoinResult = AdrNetKindJoinResult.Ok;
+            Select();
+        }
+
         public Entity HoveredEdge { get; private set; }
 
         /// <summary>Terminal end-handle under cursor while a group is focused (or while dragging).</summary>
@@ -185,6 +199,7 @@ namespace BelzontAdr
         protected override void OnStopRunning()
         {
             base.OnStopRunning();
+            if (Junctions?.Picking == true) Junctions.Cancel();
             SetMouseActionEnabled(m_MouseApplyState, false);
             SetMouseActionEnabled(m_MouseCancelState, false);
             if (m_ToggleAction != null)
@@ -251,6 +266,41 @@ namespace BelzontAdr
 
         protected override JobHandle OnUpdate(JobHandle inputDeps)
         {
+            if (Junctions?.Picking == true)
+            {
+                // Never run the normal fork/join logic while picking ranges.
+                SetMouseActionEnabled(m_MouseApplyState, true);
+                SetMouseActionEnabled(m_MouseCancelState, true);
+                if (m_ToggleAction != null) m_ToggleAction.shouldBeEnabled = false;
+                SetHintInactive(m_ToggleHint);
+                ClearMouseHint(m_MouseApplyState);
+                ClearMouseHint(m_MouseCancelState);
+                HoveredEdge = HoveredDragHandle = Entity.Null;
+                bool overUI = InputManager.instance.mouseOverUI;
+                bool control = EditingRamp;
+                var mouse = UnityEngine.InputSystem.Mouse.current;
+                bool right = WasMouseCancelPressed() || mouse?.rightButton.wasPressedThisFrame == true;
+                if (!overUI && GetRaycastResult(out Entity target, out RaycastHit point))
+                {
+                    if (!control) HoveredDragHandle = ResolveHoverNode(target, point);
+                    HoveredEdge = ResolveHoverEdge(target);
+                }
+                // CS2 also fires Cancel on right-click. Consume modified clicks
+                // before either Undo or Cancel, even on a miss or over the panel.
+                if (control && (right || mouse?.leftButton.wasPressedThisFrame == true))
+                {
+                    if (!overUI) Junctions.EditRamp(HoveredEdge, add: !right);
+                }
+                else if (right)
+                {
+                    if (!overUI) Junctions.Undo();
+                }
+                else if (cancelAction.WasPressedThisFrame()) Junctions.Cancel();
+                else if (!control && HoveredDragHandle != Entity.Null && WasMouseApplyPressed())
+                    Junctions.Pick(HoveredDragHandle, HoveredEdge);
+                return inputDeps;
+            }
+
             if (WasMouseCancelPressed() || cancelAction.WasPressedThisFrame())
             {
                 HandleCancel();

@@ -39,6 +39,7 @@ namespace BelzontAdr
 
         private EntityQuery m_adrLinkedEdgesQuery;
         private EntityQuery m_updatedAdrMemberEdgesQuery;
+        private EntityQuery m_changedJunctionRampsQuery;
 
         private ComponentLookup<ADRNameAggregated> m_adrLinkedLookup;
 
@@ -79,6 +80,15 @@ namespace BelzontAdr
                     ComponentType.ReadOnly<Deleted>(),
                     ComponentType.ReadOnly<Temp>()
                 }
+            });
+
+            // Ramp edges are deliberately ungrouped. A node move, split or
+            // removal can change their connections without touching an ADR member.
+            m_changedJunctionRampsQuery = GetEntityQuery(new EntityQueryDesc
+            {
+                All = new[] { ComponentType.ReadOnly<ADRJunctionRamp>() },
+                Any = new[] { ComponentType.ReadOnly<Updated>(), ComponentType.ReadOnly<Deleted>() },
+                None = new[] { ComponentType.ReadOnly<Temp>() }
             });
 
             m_createdTempEdgesQuery = GetEntityQuery(new EntityQueryDesc
@@ -143,11 +153,20 @@ namespace BelzontAdr
                m_tempEdgesQuery,
                m_createdTempEdgesQuery,
                m_createdPermanentEdgesQuery,
+               m_changedJunctionRampsQuery,
                m_updatedAdrMemberEdgesQuery);
         }
 
         protected override void OnUpdate()
         {
+            if (!m_changedJunctionRampsQuery.IsEmptyIgnoreFilter)
+            {
+                World.GetExistingSystemManaged<AdrJunctionSystem>()?.Invalidate();
+                if (m_tempEdgesQuery.IsEmptyIgnoreFilter && m_createdTempEdgesQuery.IsEmptyIgnoreFilter
+                    && m_createdPermanentEdgesQuery.IsEmptyIgnoreFilter && m_updatedAdrMemberEdgesQuery.IsEmptyIgnoreFilter)
+                    return;
+            }
+
             // Replacement/modify temps: copy ADR from original, or strip if original had none.
             SyncTempEdgesFromOriginal();
             PruneKnownReplacements();
@@ -246,10 +265,9 @@ namespace BelzontAdr
             // Drop consumed remaps only after remap/heal had a chance to use them.
             PrunePendingRemaps(oldToNew);
 
-            if (anyChanged)
-            {
-                m_roadGroupingController.InvalidateSegmentCards();
-            }
+            if (anyChanged) m_roadGroupingController.InvalidateSegmentCards();
+            if (anyChanged || netTopologyChanged)
+                World.GetExistingSystemManaged<AdrJunctionSystem>()?.OnRoadsChanged(anyChanged, oldToNew);
         }
 
         /// <summary>

@@ -411,6 +411,7 @@ namespace BelzontAdr
                 reader.ReadNullCheck(out HighwayData highwayData);
                 highwaysDataRegistry[highwayData.Id] = highwayData;
             }
+            World.GetExistingSystemManaged<AdrJunctionSystem>()?.Invalidate();
         }
 
         public void Serialize<TWriter>(TWriter writer) where TWriter : IWriter
@@ -425,6 +426,8 @@ namespace BelzontAdr
 
         public void SetDefaults(Context context)
         {
+            highwaysDataRegistry.Clear();
+            World.GetExistingSystemManaged<AdrJunctionSystem>()?.Invalidate();
         }
         #endregion
     }

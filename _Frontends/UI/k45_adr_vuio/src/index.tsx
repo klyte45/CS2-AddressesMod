@@ -1,5 +1,6 @@
 import { configureVuioCommons, WhatsNewHost } from "@klyte45/vuio-commons";
 import { ModRegistrar } from "cs2/modding";
+import { JunctionMap } from "components/Junctions";
 import { AdrEditorToolbar } from "mods/AdrEditorToolbar";
 import { AddressesLayoutRegistering } from "mods/AddressesLayoutRegistering";
 import { EditorBindings } from "mods/EditorBindings";
@@ -79,6 +80,11 @@ const register: ModRegistrar = (moduleRegistry) => {
         "game-ui/game/components/game-main-screen.tsx",
         "GameMainScreen",
         RoadGroupingNumberCardsHost,
+    );
+    moduleRegistry.extend(
+        "game-ui/game/components/game-main-screen.tsx",
+        "GameMainScreen",
+        (Component: any) => (props: any) => <><Component {...props} /><JunctionMap /></>,
     );
     moduleRegistry.append("UniversalModMenu", AdrUniversalModButton);
 };

@@ -14,6 +14,7 @@ import { ObjectTyped } from "object-typed";
 import { CSSProperties, useEffect, useState } from "react";
 import { translate } from "utility/translate";
 import { WarningSignAdvancedModal } from "settings/tabs/aggregateMarkers/WarningSignAdvancedModal";
+import { JunctionPanel } from "./Junctions";
 
 /** Matches ADRNameAggregateHighwayData.RouteDirection ordinals. */
 export enum AdrHighwayRouteDirection {
@@ -763,7 +764,10 @@ const HighwayAggregateSettingsTool = ({ ui, onChanged }: { ui: HighwayUiState; o
 export const HighwayAggregateSettings = ({ response, onChanged, hostEntity, surface = "sip" }: Props) => {
     const ui = useHighwayAggregateUi(response, onChanged, hostEntity);
     if (!VanillaComponentResolver.instance || !ui) return <></>;
-    return surface === "tool"
-        ? <HighwayAggregateSettingsTool ui={ui} onChanged={onChanged} />
-        : <HighwayAggregateSettingsSip ui={ui} onChanged={onChanged} />;
+    return <>
+        {surface === "tool"
+            ? <HighwayAggregateSettingsTool ui={ui} onChanged={onChanged} />
+            : <HighwayAggregateSettingsSip ui={ui} onChanged={onChanged} />}
+        {ui.hasHighwayRoute && <JunctionPanel key={ui.currentHighwayId} route={ui.currentHighwayId} />}
+    </>;
 };

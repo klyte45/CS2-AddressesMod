@@ -224,6 +224,12 @@ namespace BelzontAdr
             var selected = m_Controller.SelectedAggregation?.Value ?? Entity.Null;
             m_HoveredEndHandle = m_Tool.HoveredDragHandle;
 
+            if (m_Tool.Junctions?.Picking == true)
+            {
+                DrawJunctionPreview(m_Tool.Junctions);
+                return;
+            }
+
             if (selected == Entity.Null)
             {
                 // Pick preview: ADR membership if hovered edge is ADR-linked; else vanilla remainder.
@@ -279,6 +285,39 @@ namespace BelzontAdr
             BuildFixedMembershipOverlay();
             // Preview: drag add (highlight) + remove (orange), or hovered non-member.
             BuildHighlightPreview(selected, isAdrSelection: false);
+        }
+
+        private void DrawJunctionPreview(AdrJunctionSystem junctions)
+        {
+            var preview = junctions.Preview;
+            var hovered = m_Tool.EditingRamp ? m_Tool.HoveredEdge : Entity.Null;
+            foreach (Entity edge in preview.Through)
+                AddEdgeSegment(edge, m_BelongingSegments, ref m_BelongingBounds);
+            foreach (Entity edge in preview.Ramps)
+                if (edge != hovered) AddEdgeSegment(edge, m_FixedSegments, ref m_FixedBounds);
+            if (hovered != Entity.Null && !preview.Through.Contains(hovered))
+            {
+                m_PreviewDrawColor = preview.Ramps.Contains(hovered) ? RemovePreviewColor
+                    : junctions.CanAddRamp(hovered) ? HoverPreviewColor : UnsupportedHoverColor;
+                AddEdgeSegment(hovered, m_PreviewSegments, ref m_PreviewBounds);
+                SaturateOpacities(m_PreviewSegments);
+                m_HasPreview = m_PreviewSegments.Length > 0;
+            }
+            m_HasBelonging = m_BelongingSegments.Length > 0;
+            m_HasFixed = m_FixedSegments.Length > 0;
+            if (m_HasBelonging) SaturateOpacities(m_BelongingSegments);
+            if (m_HasFixed) SaturateOpacities(m_FixedSegments);
+
+            var buffer = m_OverlayRenderSystem.GetBuffer(out JobHandle dependencies);
+            dependencies.Complete();
+            float size = math.max(8f, EndHandleDiameter);
+            foreach (Entity node in preview.Nodes)
+                if (EntityManager.TryGetComponent(node, out Node selected))
+                    buffer.DrawCircle(HighlightColor, selected.m_Position, size * 0.7f);
+            if (EntityManager.TryGetComponent(junctions.FirstNode, out Node first))
+                buffer.DrawCircle(FixedMembershipColor, first.m_Position, size);
+            if (EntityManager.TryGetComponent(m_HoveredEndHandle, out Node hover))
+                buffer.DrawCircle(EndHandleHoverColor, hover.m_Position, size * 1.2f);
         }
 
         private void BuildFixedMembershipOverlay()

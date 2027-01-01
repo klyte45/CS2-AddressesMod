@@ -520,3 +520,52 @@ K45::ADR.vuio[warningSign.setAllByNameApply]	应用
 K45::ADR.vuio[warningSign.setAllByNameEmpty]	无名称
 K45::ADR.vuio[MileageUnit.Kilometer]	公里
 K45::ADR.vuio[MileageUnit.Mile]	英里
+K45::ADR.vuio[junctions.title]	出口与互通
+K45::ADR.vuio[junctions.mark]	标记出口或互通
+K45::ADR.vuio[junctions.exit]	出口
+K45::ADR.vuio[junctions.interchange]	互通
+K45::ADR.vuio[junctions.ramps]	段匝道
+K45::ADR.vuio[junctions.previewTitle]	范围预览
+K45::ADR.vuio[junctions.rangeCount]	范围数
+K45::ADR.vuio[junctions.nodeCount]	已选节点
+K45::ADR.vuio[junctions.apply]	应用更改
+K45::ADR.vuio[junctions.discard]	放弃更改
+K45::ADR.vuio[junctions.start]	点击已分组道路的起点。为每条连接道路重复操作。
+K45::ADR.vuio[junctions.end]	选择同组的终点，或再次点击起点。
+K45::ADR.vuio[junctions.preview]	绿色为主路，黄色为匝道。右键撤销。
+K45::ADR.vuio[junctions.manual]	Ctrl + 左键添加单段匝道，Ctrl + 右键移除单段匝道。
+K45::ADR.vuio[junctions.pickRamp]	请点击两个节点之间的未分组道路。
+K45::ADR.vuio[junctions.finishRanges]	请先完成至少两个范围的选择，再编辑匝道。
+K45::ADR.vuio[junctions.local]	地方道路
+K45::ADR.vuio[junctions.brokenRange]	缺失的范围
+K45::ADR.vuio[junctions.removeRange]	移除范围
+K45::ADR.vuio[junctions.name]	名称
+K45::ADR.vuio[junctions.note]	备注
+K45::ADR.vuio[junctions.length]	名称最多 100 个字符，备注最多 300 个字符。
+K45::ADR.vuio[junctions.failed]	保存失败。请重新打开并重试。
+K45::ADR.vuio[junctions.confirm]	从所有公路中移除该标记并恢复道路名称显示？道路本身将保留。
+K45::ADR.vuio[junctions.remove]	移除
+K45::ADR.vuio[junctions.cancel]	取消
+K45::ADR.vuio[junctions.save]	保存
+K45::ADR.vuio[junctions.undo]	撤销
+K45::ADR.vuio[junctions.ranges]	编辑范围
+K45::ADR.vuio[junctions.sequence]	顺序编号
+K45::ADR.vuio[junctions.distance]	里程编号
+K45::ADR.vuio[junctions.repair]	需修复
+K45::ADR.vuio[junctions.broken]	道路已改变或端点不在同一连续路段。请重新选择范围。
+K45::ADR.vuio[junctions.overlap]	范围可以共用节点，但不能重复选择同一路段。
+K45::ADR.vuio[junctions.groups]	请至少选择两个不同的 A&N 道路组。
+K45::ADR.vuio[junctions.highway]	至少一个选定道路组必须关联已注册的公路。
+K45::ADR.vuio[junctions.highwayOnly]	搜索范围超过 1,024 段道路，仅自动选取采用高速公路规则的连接道路。
+K45::ADR.vuio[junctions.noHighwayPath]	搜索范围超过 1,024 段道路，且仅沿采用高速公路规则的道路无法连通所选范围。请缩小范围或将相邻街道分组。
+K45::ADR.vuio[junctions.limit]	仅搜索采用高速公路规则的道路仍超过 1,024 段。请缩小范围或将相邻道路分组。
+K45::ADR.vuio[junctions.empty]	这些范围之间没有相连的未分组道路。
+K45::ADR.vuio[junctions.unused]	每个范围都必须与匝道相连。
+K45::ADR.vuio[junctions.owned]	匝道已属于其他出口或互通。请编辑原标记或缩小范围。
+K45::ADR.vuio[junctions.pick]	请点击节点附近的已分组道路。两个端点必须属于同一组。
+K45::ADR.vuio[junctions.changed]	预览已更改。请确认黄色匝道后再次保存。
+K45::ADR.vuio[junctions.number]	出口编号
+K45::ADR.vuio[junctions.mileage]	里程
+K45::ADR.vuio[junctions.info]	查看详情
+K45::ADR.vuio[AdrEntityType.Junction]	出口或互通
+K45::ADR.vuio[AddressesInfoOptions.Tooltip.Junction]	编辑出口或互通，查看各条公路上的出口编号和里程。

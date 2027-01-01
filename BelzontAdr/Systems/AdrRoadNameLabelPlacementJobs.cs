@@ -34,6 +34,8 @@ namespace BelzontAdr
             [ReadOnly] public ComponentLookup<NetCompositionData> m_NetCompositionData;
             [ReadOnly] public BufferLookup<ConnectedEdge> m_ConnectedEdges;
             [ReadOnly] public ComponentLookup<ADRNameAggregated> m_AdrAggregated;
+            [ReadOnly] public ComponentLookup<ADRJunctionRamp> m_Ramps;
+            [ReadOnly] public ComponentLookup<Temp> m_TempEdges;
             [ReadOnly] public ComponentTypeHandle<Temp> m_TempType;
             public bool m_UseExtentsHalfHeight;
             public float m_RefHalfHeight;
@@ -83,6 +85,11 @@ namespace BelzontAdr
                     for (int e = 0; e < aggregateElements.Length; e++)
                     {
                         Entity edge = aggregateElements[e].m_Edge;
+                        // Skip only the marked edge, including selection previews
+                        // that point back to it. Leave the vanilla name intact.
+                        if (m_Ramps.HasComponent(edge)
+                            || (m_TempEdges.TryGetComponent(edge, out Temp temp)
+                                && m_Ramps.HasComponent(temp.m_Original))) continue;
                         if (includeAdrEdges || !m_AdrAggregated.HasComponent(edge))
                         {
                             edgeList.Add(edge);
