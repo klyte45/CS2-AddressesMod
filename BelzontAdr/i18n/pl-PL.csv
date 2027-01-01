@@ -520,3 +520,52 @@ K45::ADR.vuio[warningSign.setAllByNameApply]	Zastosuj
 K45::ADR.vuio[warningSign.setAllByNameEmpty]	Brak nazw
 K45::ADR.vuio[MileageUnit.Kilometer]	kilometr
 K45::ADR.vuio[MileageUnit.Mile]	mil
+K45::ADR.vuio[junctions.title]	Zjazdy i węzły
+K45::ADR.vuio[junctions.mark]	Oznacz zjazd lub węzeł
+K45::ADR.vuio[junctions.exit]	Zjazd
+K45::ADR.vuio[junctions.interchange]	Węzeł
+K45::ADR.vuio[junctions.ramps]	segm. łącznic
+K45::ADR.vuio[junctions.previewTitle]	Podgląd odcinków
+K45::ADR.vuio[junctions.rangeCount]	Odcinki
+K45::ADR.vuio[junctions.nodeCount]	Wybrane węzły
+K45::ADR.vuio[junctions.apply]	Zastosuj zmiany
+K45::ADR.vuio[junctions.discard]	Odrzuć zmiany
+K45::ADR.vuio[junctions.start]	Kliknij pierwszy węzeł na drodze należącej do grupy. Powtórz tę czynność dla każdego wlotu.
+K45::ADR.vuio[junctions.end]	Wybierz ostatni węzeł w tej samej grupie lub ponownie kliknij pierwszy węzeł.
+K45::ADR.vuio[junctions.preview]	Drogi główne oznaczono na zielono, a łącznice na żółto. Kliknij prawym przyciskiem myszy, aby cofnąć ostatnią czynność.
+K45::ADR.vuio[junctions.manual]	Ctrl + lewy przycisk myszy dodaje pojedynczy segment. Ctrl + prawy przycisk myszy go usuwa.
+K45::ADR.vuio[junctions.pickRamp]	Kliknij między dwoma węzłami segment drogi, który nie należy do żadnej grupy.
+K45::ADR.vuio[junctions.finishRanges]	Przed edycją łącznic zakończ wybieranie co najmniej dwóch odcinków.
+K45::ADR.vuio[junctions.local]	Droga lokalna
+K45::ADR.vuio[junctions.brokenRange]	Brak odcinka
+K45::ADR.vuio[junctions.removeRange]	Usuń odcinek
+K45::ADR.vuio[junctions.name]	Nazwa
+K45::ADR.vuio[junctions.note]	Notatka
+K45::ADR.vuio[junctions.length]	Nazwa może mieć do 100 znaków, a notatka do 300.
+K45::ADR.vuio[junctions.failed]	Nie udało się zapisać zmian. Otwórz ponownie szczegóły zjazdu lub węzła i spróbuj jeszcze raz.
+K45::ADR.vuio[junctions.confirm]	Usunąć to oznaczenie ze wszystkich autostrad i przywrócić wyświetlanie nazw dróg? Drogi pozostaną na miejscu.
+K45::ADR.vuio[junctions.remove]	Usuń
+K45::ADR.vuio[junctions.cancel]	Anuluj
+K45::ADR.vuio[junctions.save]	Zapisz
+K45::ADR.vuio[junctions.undo]	Cofnij
+K45::ADR.vuio[junctions.ranges]	Edytuj odcinki
+K45::ADR.vuio[junctions.sequence]	Kolejno
+K45::ADR.vuio[junctions.distance]	Według odległości
+K45::ADR.vuio[junctions.repair]	Wymaga naprawy
+K45::ADR.vuio[junctions.broken]	Układ dróg się zmienił lub końce odcinka leżą na różnych ciągach drogowych. Wybierz ten odcinek ponownie.
+K45::ADR.vuio[junctions.overlap]	Odcinki mogą mieć wspólne węzły, ale każdy segment drogi można wybrać tylko raz.
+K45::ADR.vuio[junctions.groups]	Wybierz odcinki w co najmniej dwóch różnych grupach dróg A&N.
+K45::ADR.vuio[junctions.highway]	Przypisz zarejestrowaną autostradę do co najmniej jednej z wybranych grup.
+K45::ADR.vuio[junctions.highwayOnly]	Wyszukiwanie objęło ponad 1024 segmenty. Automatycznie uwzględniane są tylko drogi z regułami autostradowymi.
+K45::ADR.vuio[junctions.noHighwayPath]	Wyszukiwanie objęło ponad 1024 segmenty. Tych odcinków nie da się połączyć wyłącznie drogami z regułami autostradowymi. Skróć odcinki lub zgrupuj sąsiednie ulice.
+K45::ADR.vuio[junctions.limit]	Nawet po ograniczeniu wyszukiwania do dróg z regułami autostradowymi liczba segmentów przekroczyła 1024. Skróć odcinki lub zgrupuj sąsiednie drogi.
+K45::ADR.vuio[junctions.empty]	Żadna droga spoza grup nie łączy tych odcinków.
+K45::ADR.vuio[junctions.unused]	Każdy odcinek musi łączyć się z co najmniej jedną łącznicą.
+K45::ADR.vuio[junctions.owned]	Łącznica należy już do innego zjazdu lub węzła. Edytuj tamto oznaczenie lub skróć odcinki.
+K45::ADR.vuio[junctions.pick]	Wybierz drogę należącą do grupy w pobliżu węzła. Oba końce odcinka muszą należeć do tej samej grupy.
+K45::ADR.vuio[junctions.changed]	Podgląd się zmienił. Sprawdź łącznice zaznaczone na żółto i zapisz ponownie.
+K45::ADR.vuio[junctions.number]	Numer zjazdu
+K45::ADR.vuio[junctions.mileage]	Kilometraż
+K45::ADR.vuio[junctions.info]	Pokaż szczegóły
+K45::ADR.vuio[AdrEntityType.Junction]	Zjazd lub węzeł
+K45::ADR.vuio[AddressesInfoOptions.Tooltip.Junction]	Edytuj zjazd lub węzeł i sprawdź numer zjazdu oraz kilometraż dla każdej autostrady.

@@ -520,3 +520,52 @@ K45::ADR.vuio[warningSign.setAllByNameApply]	Применить
 K45::ADR.vuio[warningSign.setAllByNameEmpty]	Без имён
 K45::ADR.vuio[MileageUnit.Kilometer]	километр
 K45::ADR.vuio[MileageUnit.Mile]	миля
+K45::ADR.vuio[junctions.title]	Съезды и развязки
+K45::ADR.vuio[junctions.mark]	Отметить съезд или развязку
+K45::ADR.vuio[junctions.exit]	Съезд
+K45::ADR.vuio[junctions.interchange]	Развязка
+K45::ADR.vuio[junctions.ramps]	сегм. съездов
+K45::ADR.vuio[junctions.previewTitle]	Предпросмотр участков
+K45::ADR.vuio[junctions.rangeCount]	Участки
+K45::ADR.vuio[junctions.nodeCount]	Выбрано узлов
+K45::ADR.vuio[junctions.apply]	Применить изменения
+K45::ADR.vuio[junctions.discard]	Отменить изменения
+K45::ADR.vuio[junctions.start]	Щёлкните по первому узлу дороги, входящей в группу. Повторите для каждого подъезда.
+K45::ADR.vuio[junctions.end]	Выберите последний узел в той же группе или ещё раз щёлкните по первому узлу.
+K45::ADR.vuio[junctions.preview]	Основные дороги выделены зелёным, съезды — жёлтым. Щелчок правой кнопкой мыши отменяет последнее действие.
+K45::ADR.vuio[junctions.manual]	Ctrl + левая кнопка мыши добавляет один сегмент. Ctrl + правая кнопка мыши исключает его.
+K45::ADR.vuio[junctions.pickRamp]	Щёлкните между двумя узлами по сегменту дороги, который не входит ни в одну группу.
+K45::ADR.vuio[junctions.finishRanges]	Прежде чем редактировать съезды, завершите выбор как минимум двух участков.
+K45::ADR.vuio[junctions.local]	Местная дорога
+K45::ADR.vuio[junctions.brokenRange]	Участок не найден
+K45::ADR.vuio[junctions.removeRange]	Убрать участок
+K45::ADR.vuio[junctions.name]	Название
+K45::ADR.vuio[junctions.note]	Заметка
+K45::ADR.vuio[junctions.length]	Название может содержать до 100 символов, а заметка — до 300.
+K45::ADR.vuio[junctions.failed]	Не удалось сохранить изменения. Снова откройте сведения о съезде или развязке и повторите попытку.
+K45::ADR.vuio[junctions.confirm]	Удалить эту отметку со всех автомагистралей и вернуть подписи дорог? Сами дороги останутся на месте.
+K45::ADR.vuio[junctions.remove]	Удалить
+K45::ADR.vuio[junctions.cancel]	Отмена
+K45::ADR.vuio[junctions.save]	Сохранить
+K45::ADR.vuio[junctions.undo]	Отменить действие
+K45::ADR.vuio[junctions.ranges]	Изменить участки
+K45::ADR.vuio[junctions.sequence]	По порядку
+K45::ADR.vuio[junctions.distance]	По расстоянию
+K45::ADR.vuio[junctions.repair]	Нужно исправить
+K45::ADR.vuio[junctions.broken]	Дороги изменились или концы участка находятся на разных цепочках сегментов. Выберите этот участок заново.
+K45::ADR.vuio[junctions.overlap]	У участков могут быть общие узлы, но каждый сегмент дороги можно выбрать только один раз.
+K45::ADR.vuio[junctions.groups]	Выберите участки как минимум в двух разных группах дорог A&N.
+K45::ADR.vuio[junctions.highway]	Назначьте зарегистрированную автомагистраль хотя бы одной из выбранных групп.
+K45::ADR.vuio[junctions.highwayOnly]	Поиск охватил более 1 024 сегментов. Автоматически учитываются только дороги с правилами движения по автомагистрали.
+K45::ADR.vuio[junctions.noHighwayPath]	Поиск охватил более 1 024 сегментов. Соединить участки только по дорогам с правилами движения по автомагистрали не удалось. Сократите участки или сгруппируйте соседние улицы.
+K45::ADR.vuio[junctions.limit]	Даже при поиске только по дорогам с правилами движения по автомагистрали найдено более 1 024 сегментов. Сократите участки или сгруппируйте соседние дороги.
+K45::ADR.vuio[junctions.empty]	Между этими участками нет соединительных дорог вне групп.
+K45::ADR.vuio[junctions.unused]	К каждому участку должен примыкать хотя бы один съезд.
+K45::ADR.vuio[junctions.owned]	Один из съездов уже относится к другой отметке. Измените её или сократите участки.
+K45::ADR.vuio[junctions.pick]	Выберите рядом с узлом дорогу, входящую в группу. Оба конца участка должны принадлежать одной группе.
+K45::ADR.vuio[junctions.changed]	Предпросмотр изменился. Проверьте съезды, выделенные жёлтым, и сохраните ещё раз.
+K45::ADR.vuio[junctions.number]	Номер съезда
+K45::ADR.vuio[junctions.mileage]	Километраж
+K45::ADR.vuio[junctions.info]	Показать сведения
+K45::ADR.vuio[AdrEntityType.Junction]	Съезд или развязка
+K45::ADR.vuio[AddressesInfoOptions.Tooltip.Junction]	Измените съезд или развязку и посмотрите номер съезда и километраж для каждой автомагистрали.

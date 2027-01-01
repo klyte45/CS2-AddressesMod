@@ -520,3 +520,52 @@ K45::ADR.vuio[warningSign.setAllByNameApply]	套用
 K45::ADR.vuio[warningSign.setAllByNameEmpty]	無名稱
 K45::ADR.vuio[MileageUnit.Kilometer]	公里
 K45::ADR.vuio[MileageUnit.Mile]	英里
+K45::ADR.vuio[junctions.title]	出口與交流道
+K45::ADR.vuio[junctions.mark]	標記出口或交流道
+K45::ADR.vuio[junctions.exit]	出口
+K45::ADR.vuio[junctions.interchange]	交流道
+K45::ADR.vuio[junctions.ramps]	段匝道
+K45::ADR.vuio[junctions.previewTitle]	範圍預覽
+K45::ADR.vuio[junctions.rangeCount]	範圍數
+K45::ADR.vuio[junctions.nodeCount]	已選節點數
+K45::ADR.vuio[junctions.apply]	套用變更
+K45::ADR.vuio[junctions.discard]	捨棄變更
+K45::ADR.vuio[junctions.start]	按一下已分組道路上的第一個節點。每條聯外道路都要重複此步驟。
+K45::ADR.vuio[junctions.end]	選取同一群組中的最後一個節點，或再按一下第一個節點。
+K45::ADR.vuio[junctions.preview]	主線以綠色顯示，匝道以黃色顯示。按滑鼠右鍵可復原上一步。
+K45::ADR.vuio[junctions.manual]	按住 Ctrl 並按滑鼠左鍵可新增單一路段，按住 Ctrl 並按滑鼠右鍵可移除該路段。
+K45::ADR.vuio[junctions.pickRamp]	請按一下兩個節點之間未分組的路段。
+K45::ADR.vuio[junctions.finishRanges]	編輯匝道前，請先完成至少兩個範圍的選取。
+K45::ADR.vuio[junctions.local]	地方道路
+K45::ADR.vuio[junctions.brokenRange]	範圍遺失
+K45::ADR.vuio[junctions.removeRange]	移除範圍
+K45::ADR.vuio[junctions.name]	名稱
+K45::ADR.vuio[junctions.note]	備註
+K45::ADR.vuio[junctions.length]	名稱最多可輸入 100 個字元，備註最多可輸入 300 個字元。
+K45::ADR.vuio[junctions.failed]	儲存失敗。請重新開啟出口或交流道的詳細資料後再試一次。
+K45::ADR.vuio[junctions.confirm]	要從所有高速公路移除此標記，並恢復顯示道路名稱嗎？道路本身會保留。
+K45::ADR.vuio[junctions.remove]	移除
+K45::ADR.vuio[junctions.cancel]	取消
+K45::ADR.vuio[junctions.save]	儲存
+K45::ADR.vuio[junctions.undo]	復原
+K45::ADR.vuio[junctions.ranges]	編輯範圍
+K45::ADR.vuio[junctions.sequence]	依序編號
+K45::ADR.vuio[junctions.distance]	依里程編號
+K45::ADR.vuio[junctions.repair]	需要修復
+K45::ADR.vuio[junctions.broken]	道路已變更，或兩個端點不在同一段連續的道路上。請重新選取受影響的範圍。
+K45::ADR.vuio[junctions.overlap]	不同範圍可以共用節點，但每個路段只能選取一次。
+K45::ADR.vuio[junctions.groups]	請在至少兩個不同的 A&N 道路群組中分別選取範圍。
+K45::ADR.vuio[junctions.highway]	請為至少一個已選取的群組指定已登錄的高速公路。
+K45::ADR.vuio[junctions.highwayOnly]	搜尋範圍超過 1,024 個路段。系統只會自動納入採用高速公路規則的道路。
+K45::ADR.vuio[junctions.noHighwayPath]	搜尋範圍超過 1,024 個路段。僅靠採用高速公路規則的道路無法連通所選範圍。請縮小範圍或將相鄰街道分組。
+K45::ADR.vuio[junctions.limit]	即使只搜尋採用高速公路規則的道路，仍超過 1,024 個路段。請縮小範圍或將相鄰道路分組。
+K45::ADR.vuio[junctions.empty]	沒有未分組的道路連通這些範圍。
+K45::ADR.vuio[junctions.unused]	每個範圍都必須與匝道相連。
+K45::ADR.vuio[junctions.owned]	有匝道已屬於其他出口或交流道。請編輯原有標記或縮小範圍。
+K45::ADR.vuio[junctions.pick]	請選取節點附近已分組的道路。兩個端點必須屬於同一群組。
+K45::ADR.vuio[junctions.changed]	預覽已變更。請檢查黃色匝道後再次儲存。
+K45::ADR.vuio[junctions.number]	出口編號
+K45::ADR.vuio[junctions.mileage]	里程
+K45::ADR.vuio[junctions.info]	顯示詳細資料
+K45::ADR.vuio[AdrEntityType.Junction]	出口或交流道
+K45::ADR.vuio[AddressesInfoOptions.Tooltip.Junction]	編輯出口或交流道，並查看各條高速公路的出口編號與里程。

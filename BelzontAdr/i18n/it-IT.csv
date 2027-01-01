@@ -520,3 +520,52 @@ K45::ADR.vuio[warningSign.setAllByNameApply]	Applica
 K45::ADR.vuio[warningSign.setAllByNameEmpty]	Nessun nome
 K45::ADR.vuio[MileageUnit.Kilometer]	chilometro
 K45::ADR.vuio[MileageUnit.Mile]	miglio
+K45::ADR.vuio[junctions.title]	Uscite e svincoli
+K45::ADR.vuio[junctions.mark]	Contrassegna uscita o svincolo
+K45::ADR.vuio[junctions.exit]	Uscita
+K45::ADR.vuio[junctions.interchange]	Svincolo
+K45::ADR.vuio[junctions.ramps]	segmenti di rampa
+K45::ADR.vuio[junctions.previewTitle]	Anteprima dei tratti
+K45::ADR.vuio[junctions.rangeCount]	Tratti
+K45::ADR.vuio[junctions.nodeCount]	Nodi selezionati
+K45::ADR.vuio[junctions.apply]	Applica modifiche
+K45::ADR.vuio[junctions.discard]	Scarta modifiche
+K45::ADR.vuio[junctions.start]	Fai clic sul primo nodo di una strada che fa parte di un gruppo. Ripeti per ogni accesso.
+K45::ADR.vuio[junctions.end]	Seleziona l’ultimo nodo dello stesso gruppo o fai di nuovo clic sul primo.
+K45::ADR.vuio[junctions.preview]	Le strade principali sono in verde e le rampe in giallo. Fai clic con il tasto destro per annullare l’ultima azione.
+K45::ADR.vuio[junctions.manual]	Ctrl + clic sinistro aggiunge un segmento. Ctrl + clic destro lo rimuove.
+K45::ADR.vuio[junctions.pickRamp]	Fai clic tra due nodi su un segmento di strada non raggruppato.
+K45::ADR.vuio[junctions.finishRanges]	Completa la selezione di almeno due tratti prima di modificare le rampe.
+K45::ADR.vuio[junctions.local]	Strada locale
+K45::ADR.vuio[junctions.brokenRange]	Tratto mancante
+K45::ADR.vuio[junctions.removeRange]	Rimuovi tratto
+K45::ADR.vuio[junctions.name]	Nome
+K45::ADR.vuio[junctions.note]	Nota
+K45::ADR.vuio[junctions.length]	Usa al massimo 100 caratteri per il nome e 300 per la nota.
+K45::ADR.vuio[junctions.failed]	Salvataggio non riuscito. Riapri la scheda dell’uscita o dello svincolo e riprova.
+K45::ADR.vuio[junctions.confirm]	Rimuovere questo contrassegno da tutte le autostrade e mostrare di nuovo i nomi delle strade? Le strade rimarranno al loro posto.
+K45::ADR.vuio[junctions.remove]	Rimuovi
+K45::ADR.vuio[junctions.cancel]	Annulla
+K45::ADR.vuio[junctions.save]	Salva
+K45::ADR.vuio[junctions.undo]	Annulla ultima azione
+K45::ADR.vuio[junctions.ranges]	Modifica tratti
+K45::ADR.vuio[junctions.sequence]	Sequenziale
+K45::ADR.vuio[junctions.distance]	Per distanza
+K45::ADR.vuio[junctions.repair]	Da riparare
+K45::ADR.vuio[junctions.broken]	Le strade sono cambiate o gli estremi si trovano su catene di segmenti diverse. Seleziona di nuovo il tratto interessato.
+K45::ADR.vuio[junctions.overlap]	I tratti possono condividere i nodi, ma ogni segmento stradale può essere selezionato una sola volta.
+K45::ADR.vuio[junctions.groups]	Seleziona tratti appartenenti ad almeno due gruppi di strade A&N diversi.
+K45::ADR.vuio[junctions.highway]	Assegna un’autostrada registrata ad almeno uno dei gruppi selezionati.
+K45::ADR.vuio[junctions.highwayOnly]	La ricerca ha trovato più di 1.024 segmenti. Vengono incluse automaticamente solo le strade con regole autostradali.
+K45::ADR.vuio[junctions.noHighwayPath]	La ricerca ha trovato più di 1.024 segmenti. Nessun percorso collega questi tratti usando solo strade con regole autostradali. Accorcia i tratti o raggruppa le strade adiacenti.
+K45::ADR.vuio[junctions.limit]	La ricerca ha trovato più di 1.024 segmenti anche limitandosi alle strade con regole autostradali. Accorcia i tratti o raggruppa le strade adiacenti.
+K45::ADR.vuio[junctions.empty]	Nessuna strada non raggruppata collega questi tratti.
+K45::ADR.vuio[junctions.unused]	Ogni tratto deve essere collegato a una rampa.
+K45::ADR.vuio[junctions.owned]	Una rampa appartiene già a un’altra uscita o a un altro svincolo. Modifica il relativo contrassegno o accorcia i tratti.
+K45::ADR.vuio[junctions.pick]	Seleziona una strada raggruppata vicino al nodo. Entrambi gli estremi devono appartenere allo stesso gruppo.
+K45::ADR.vuio[junctions.changed]	L’anteprima è cambiata. Controlla le rampe in giallo e salva di nuovo.
+K45::ADR.vuio[junctions.number]	Numero di uscita
+K45::ADR.vuio[junctions.mileage]	Progressiva chilometrica
+K45::ADR.vuio[junctions.info]	Mostra dettagli
+K45::ADR.vuio[AdrEntityType.Junction]	Uscita o svincolo
+K45::ADR.vuio[AddressesInfoOptions.Tooltip.Junction]	Modifica l’uscita o lo svincolo e consulta il numero di uscita e la progressiva chilometrica di ogni autostrada.
