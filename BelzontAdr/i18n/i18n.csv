@@ -520,3 +520,53 @@ K45::ADR.vuio[warningSign.setAllByNameApply]	Apply	Aplicar
 K45::ADR.vuio[warningSign.setAllByNameEmpty]	No names	Sem nomes
 K45::ADR.vuio[MileageUnit.Kilometer]	kilometer	quilômetro
 K45::ADR.vuio[MileageUnit.Mile]	mile	milha
+K45::ADR.vuio[junctions.title]	Exits & interchanges	Saídas e entroncamentos
+K45::ADR.vuio[junctions.mark]	Mark exit or interchange	Marcar saída ou entroncamento
+K45::ADR.vuio[junctions.exit]	Exit	Saída
+K45::ADR.vuio[junctions.interchange]	Interchange	Entroncamento
+K45::ADR.vuio[junctions.ramps]	ramp segments	trechos de rampa
+K45::ADR.vuio[junctions.previewTitle]	Range preview	Prévia dos trechos
+K45::ADR.vuio[junctions.rangeCount]	Ranges	Trechos
+K45::ADR.vuio[junctions.nodeCount]	Selected nodes	Nós selecionados
+K45::ADR.vuio[junctions.apply]	Apply changes	Aplicar alterações
+K45::ADR.vuio[junctions.discard]	Discard changes	Descartar alterações
+K45::ADR.vuio[junctions.start]	Click the first node on a grouped road. Repeat for each approach.	Clique no primeiro nó de uma via agrupada. Repita para cada acesso.
+K45::ADR.vuio[junctions.end]	Pick the last node on the same group, or click the first node again.	Selecione o último nó no mesmo grupo ou clique novamente no primeiro nó.
+K45::ADR.vuio[junctions.preview]	Green shows through roads. Yellow shows ramps. Right-click to undo.	Verde indica vias principais. Amarelo indica rampas. Clique com o botão direito para desfazer.
+K45::ADR.vuio[junctions.manual]	Ctrl + left-click adds one segment. Ctrl + right-click removes it.	Ctrl + clique esquerdo adiciona um trecho. Ctrl + clique direito o remove.
+K45::ADR.vuio[junctions.pickRamp]	Click an ungrouped road segment between two nodes.	Clique em um trecho de via sem grupo entre dois nós.
+K45::ADR.vuio[junctions.finishRanges]	Finish selecting at least two ranges before editing ramps.	Conclua a seleção de pelo menos dois trechos antes de editar as rampas.
+K45::ADR.vuio[junctions.local]	Local road	Via local
+K45::ADR.vuio[junctions.brokenRange]	Missing range	Trecho ausente
+K45::ADR.vuio[junctions.removeRange]	Remove range	Remover trecho
+K45::ADR.vuio[junctions.name]	Name	Nome
+K45::ADR.vuio[junctions.note]	Note	Nota
+K45::ADR.vuio[junctions.length]	Use up to 100 characters for the name and 300 for the note.	Use até 100 caracteres no nome e 300 na nota.
+K45::ADR.vuio[junctions.failed]	Could not save. Reopen the junction and try again.	Não foi possível salvar. Reabra o acesso e tente novamente.
+K45::ADR.vuio[junctions.confirm]	Remove this marking from all highways and restore road labels? Roads will remain in place.	Remover a marcação de todas as rodovias e restaurar os nomes? As vias serão mantidas.
+K45::ADR.vuio[junctions.remove]	Remove	Remover
+K45::ADR.vuio[junctions.cancel]	Cancel	Cancelar
+K45::ADR.vuio[junctions.save]	Save	Salvar
+K45::ADR.vuio[junctions.undo]	Undo	Desfazer
+K45::ADR.vuio[junctions.ranges]	Edit ranges	Editar trechos
+K45::ADR.vuio[junctions.sequence]	Sequential	Sequencial
+K45::ADR.vuio[junctions.distance]	By distance	Por distância
+K45::ADR.vuio[junctions.repair]	Needs repair	Requer revisão
+K45::ADR.vuio[junctions.broken]	Roads have changed or the endpoints are on different chains. Reselect the affected range.	As vias mudaram ou os nós estão em cadeias diferentes. Selecione o trecho novamente.
+K45::ADR.vuio[junctions.overlap]	Ranges may share nodes, but each road segment can only be selected once.	Os trechos podem compartilhar nós, mas cada segmento de via só pode ser selecionado uma vez.
+K45::ADR.vuio[junctions.groups]	Select ranges on at least two different A&N road groups.	Selecione trechos em pelo menos dois grupos de vias A&N diferentes.
+K45::ADR.vuio[junctions.highway]	Assign a registered highway to at least one selected group.	Atribua uma rodovia registrada a pelo menos um grupo selecionado.
+K45::ADR.vuio[junctions.highwayOnly]	The search reached over 1,024 segments. Only roads using highway rules are included automatically.	A busca alcançou mais de 1.024 trechos. Somente vias com regras de rodovia são incluídas automaticamente.
+K45::ADR.vuio[junctions.noHighwayPath]	The search reached over 1,024 segments. No path using only highway rules connects these ranges. Narrow the ranges or group adjoining streets.	A busca alcançou mais de 1.024 trechos. Nenhum caminho só com regras de rodovia liga estes trechos. Reduza a seleção ou agrupe as ruas vizinhas.
+K45::ADR.vuio[junctions.limit]	Even with highway rules only, the search exceeded 1,024 segments. Narrow the ranges or group adjoining roads.	Mesmo só com regras de rodovia, a busca ultrapassou 1.024 trechos. Reduza a seleção ou agrupe as vias vizinhas.
+K45::ADR.vuio[junctions.empty]	No ungrouped roads connect these ranges.	Nenhuma via sem grupo liga estes trechos.
+K45::ADR.vuio[junctions.unused]	Each range must touch a connecting ramp.	Cada trecho deve tocar uma rampa de ligação.
+K45::ADR.vuio[junctions.owned]	A ramp already belongs to another junction. Edit that marking or narrow the ranges.	Uma rampa já pertence a outro acesso. Edite a marcação ou reduza a seleção.
+K45::ADR.vuio[junctions.pick]	Pick a grouped road near the node. Both endpoints must share a group.	Escolha uma via agrupada perto do nó. Os dois nós devem estar no mesmo grupo.
+K45::ADR.vuio[junctions.changed]	The preview has changed. Review the yellow ramps and save again.	A prévia mudou. Confira as rampas amarelas e salve novamente.
+K45::ADR.vuio[junctions.number]	Exit number	Número da saída
+K45::ADR.vuio[junctions.mileage]	Mileage	Quilometragem
+K45::ADR.vuio[junctions.info]	Show details	Ver detalhes
+K45::ADR.vuio[AdrEntityType.Junction]	Exit or interchange	Saída ou entroncamento
+K45::ADR.vuio[AddressesInfoOptions.Tooltip.Junction]	Edit the junction and see the exit number and mileage for each highway.	Edite o acesso e veja o número da saída e a quilometragem de cada rodovia.
+K45::ADR.vuio[junctions.showNames]	Show junction names outside this tool	Mostrar nomes dos acessos fora desta ferramenta

@@ -520,3 +520,53 @@ K45::ADR.vuio[warningSign.setAllByNameApply]	Aplicar
 K45::ADR.vuio[warningSign.setAllByNameEmpty]	Sin nombres
 K45::ADR.vuio[MileageUnit.Kilometer]	kilómetro
 K45::ADR.vuio[MileageUnit.Mile]	milla
+K45::ADR.vuio[junctions.title]	Salidas y enlaces
+K45::ADR.vuio[junctions.mark]	Marcar salida o enlace
+K45::ADR.vuio[junctions.exit]	Salida
+K45::ADR.vuio[junctions.interchange]	Enlace
+K45::ADR.vuio[junctions.ramps]	segmentos de ramal
+K45::ADR.vuio[junctions.previewTitle]	Vista previa de tramos
+K45::ADR.vuio[junctions.rangeCount]	Tramos
+K45::ADR.vuio[junctions.nodeCount]	Nodos seleccionados
+K45::ADR.vuio[junctions.apply]	Aplicar cambios
+K45::ADR.vuio[junctions.discard]	Descartar cambios
+K45::ADR.vuio[junctions.start]	Haga clic en el primer nodo de una carretera agrupada. Repita el proceso en cada acceso.
+K45::ADR.vuio[junctions.end]	Seleccione el último nodo del mismo grupo o vuelva a hacer clic en el primero.
+K45::ADR.vuio[junctions.preview]	Las vías principales se muestran en verde y los ramales en amarillo. Haga clic derecho para deshacer.
+K45::ADR.vuio[junctions.manual]	Ctrl + clic izquierdo añade un segmento. Ctrl + clic derecho lo quita.
+K45::ADR.vuio[junctions.pickRamp]	Haga clic entre dos nodos en un segmento de carretera sin agrupar.
+K45::ADR.vuio[junctions.finishRanges]	Complete la selección de al menos dos tramos antes de editar los ramales.
+K45::ADR.vuio[junctions.local]	Carretera local
+K45::ADR.vuio[junctions.brokenRange]	Falta un tramo
+K45::ADR.vuio[junctions.removeRange]	Quitar tramo
+K45::ADR.vuio[junctions.name]	Nombre
+K45::ADR.vuio[junctions.note]	Nota
+K45::ADR.vuio[junctions.length]	El nombre admite hasta 100 caracteres y la nota hasta 300.
+K45::ADR.vuio[junctions.failed]	No se ha podido guardar. Vuelva a abrir la marca e inténtelo de nuevo.
+K45::ADR.vuio[junctions.confirm]	¿Quitar esta marca de todas las autopistas y volver a mostrar los nombres de las vías? Las vías se conservarán.
+K45::ADR.vuio[junctions.remove]	Quitar
+K45::ADR.vuio[junctions.cancel]	Cancelar
+K45::ADR.vuio[junctions.save]	Guardar
+K45::ADR.vuio[junctions.undo]	Deshacer
+K45::ADR.vuio[junctions.ranges]	Editar tramos
+K45::ADR.vuio[junctions.sequence]	Secuencial
+K45::ADR.vuio[junctions.distance]	Por distancia
+K45::ADR.vuio[junctions.repair]	Requiere reparación
+K45::ADR.vuio[junctions.broken]	Las vías han cambiado o los extremos están en cadenas de segmentos distintas. Vuelva a seleccionar el tramo afectado.
+K45::ADR.vuio[junctions.overlap]	Los tramos pueden compartir nodos, pero cada segmento de carretera solo se puede seleccionar una vez.
+K45::ADR.vuio[junctions.groups]	Seleccione tramos de al menos dos grupos de carreteras de A&N distintos.
+K45::ADR.vuio[junctions.highway]	Asigne una autopista registrada a uno o más de los grupos seleccionados.
+K45::ADR.vuio[junctions.highwayOnly]	La búsqueda ha superado los 1024 segmentos. Solo se incluyen automáticamente las vías con reglas de autopista.
+K45::ADR.vuio[junctions.noHighwayPath]	La búsqueda ha superado los 1024 segmentos. Ningún recorrido conecta estos tramos usando solo vías con reglas de autopista. Acorte los tramos o agrupe las calles adyacentes.
+K45::ADR.vuio[junctions.limit]	La búsqueda ha superado los 1024 segmentos incluso al limitarla a vías con reglas de autopista. Acorte los tramos o agrupe las vías adyacentes.
+K45::ADR.vuio[junctions.empty]	Ninguna vía sin agrupar conecta estos tramos.
+K45::ADR.vuio[junctions.unused]	Cada tramo debe estar conectado a un ramal.
+K45::ADR.vuio[junctions.owned]	Un ramal ya pertenece a otra salida o enlace. Edite esa marca o acorte los tramos.
+K45::ADR.vuio[junctions.pick]	Seleccione una carretera agrupada cerca del nodo. Ambos extremos deben pertenecer al mismo grupo.
+K45::ADR.vuio[junctions.changed]	La vista previa ha cambiado. Revise los ramales amarillos y vuelva a guardar.
+K45::ADR.vuio[junctions.number]	Número de salida
+K45::ADR.vuio[junctions.mileage]	Punto kilométrico
+K45::ADR.vuio[junctions.info]	Ver detalles
+K45::ADR.vuio[AdrEntityType.Junction]	Salida o enlace
+K45::ADR.vuio[AddressesInfoOptions.Tooltip.Junction]	Edite la salida o el enlace y consulte el número de salida y el punto kilométrico de cada autopista.
+K45::ADR.vuio[junctions.showNames]	Mostrar nombres de salidas y enlaces fuera de la herramienta

@@ -46,6 +46,7 @@ namespace BelzontAdr
             updateSystem.UpdateAt<AdrRoadNameLabelRenderSystem>(SystemUpdatePhase.Rendering);
             // LBL-05 H1: rewrite CreationDefinition AggregateElement (S1 remainder / S2 ADR) before highlight.
             updateSystem.UpdateBefore<AdrAggregateHighlightRewriteSystem, GenerateAggregatesSystem>(SystemUpdatePhase.Modification1);
+            updateSystem.UpdateBefore<AdrJunctionHighlightSystem, RequiredBatchesSystem>(SystemUpdatePhase.ModificationEnd);
             updateSystem.UpdateAt<AdrVehicleSystem>(SystemUpdatePhase.UIUpdate);
             updateSystem.UpdateAt<RoadVehiclePlateEditorController>(SystemUpdatePhase.UIUpdate);
             updateSystem.UpdateAt<RailVehiclePlateEditorController>(SystemUpdatePhase.UIUpdate);
@@ -61,6 +62,7 @@ namespace BelzontAdr
             updateSystem.UpdateAt<AdrRegionsSystem>(SystemUpdatePhase.ModificationEnd);
             // UIUpdate: segment number-card projection tracks camera like SelectedInfoUISystem.
             updateSystem.UpdateAt<AdrRoadGroupingController>(SystemUpdatePhase.UIUpdate);
+            updateSystem.UpdateAt<AdrJunctionSystem>(SystemUpdatePhase.UIUpdate);
             updateSystem.UpdateAt<AdrRoadGroupingUISystem>(SystemUpdatePhase.UIUpdate);
             // Route-style GPU ribbons + Overlay absolute node markers (squares/circles).
             updateSystem.UpdateBefore<AdrRoadGroupingOverlayRenderSystem, OverlayRenderSystem>(SystemUpdatePhase.Rendering);

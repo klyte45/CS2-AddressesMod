@@ -520,3 +520,53 @@ K45::ADR.vuio[warningSign.setAllByNameApply]	Anwenden
 K45::ADR.vuio[warningSign.setAllByNameEmpty]	Keine Namen
 K45::ADR.vuio[MileageUnit.Kilometer]	Kilometer
 K45::ADR.vuio[MileageUnit.Mile]	Meile
+K45::ADR.vuio[junctions.title]	Ausfahrten & Autobahnknoten
+K45::ADR.vuio[junctions.mark]	Ausfahrt oder Autobahnknoten markieren
+K45::ADR.vuio[junctions.exit]	Ausfahrt
+K45::ADR.vuio[junctions.interchange]	Autobahnknoten
+K45::ADR.vuio[junctions.ramps]	Rampensegmente
+K45::ADR.vuio[junctions.previewTitle]	Abschnittsvorschau
+K45::ADR.vuio[junctions.rangeCount]	Abschnitte
+K45::ADR.vuio[junctions.nodeCount]	Ausgewählte Knoten
+K45::ADR.vuio[junctions.apply]	Änderungen übernehmen
+K45::ADR.vuio[junctions.discard]	Änderungen verwerfen
+K45::ADR.vuio[junctions.start]	Klicken Sie auf den ersten Knoten einer gruppierten Straße. Wiederholen Sie dies für jede Zufahrt.
+K45::ADR.vuio[junctions.end]	Wählen Sie den letzten Knoten derselben Gruppe oder klicken Sie erneut auf den ersten Knoten.
+K45::ADR.vuio[junctions.preview]	Durchgehende Straßen sind grün, Rampen gelb. Ein Rechtsklick macht den letzten Schritt rückgängig.
+K45::ADR.vuio[junctions.manual]	Strg + Linksklick fügt ein Segment hinzu. Strg + Rechtsklick entfernt es.
+K45::ADR.vuio[junctions.pickRamp]	Klicken Sie zwischen zwei Knoten auf ein Straßensegment ohne Gruppe.
+K45::ADR.vuio[junctions.finishRanges]	Wählen Sie mindestens zwei vollständige Abschnitte aus, bevor Sie Rampen bearbeiten.
+K45::ADR.vuio[junctions.local]	Ortsstraße
+K45::ADR.vuio[junctions.brokenRange]	Fehlender Abschnitt
+K45::ADR.vuio[junctions.removeRange]	Abschnitt entfernen
+K45::ADR.vuio[junctions.name]	Name
+K45::ADR.vuio[junctions.note]	Notiz
+K45::ADR.vuio[junctions.length]	Der Name darf höchstens 100 Zeichen und die Notiz höchstens 300 Zeichen lang sein.
+K45::ADR.vuio[junctions.failed]	Speichern fehlgeschlagen. Öffnen Sie die Markierung erneut und versuchen Sie es noch einmal.
+K45::ADR.vuio[junctions.confirm]	Diese Markierung von allen Autobahnen entfernen und die Straßennamen wieder einblenden? Die Straßen bleiben erhalten.
+K45::ADR.vuio[junctions.remove]	Entfernen
+K45::ADR.vuio[junctions.cancel]	Abbrechen
+K45::ADR.vuio[junctions.save]	Speichern
+K45::ADR.vuio[junctions.undo]	Rückgängig
+K45::ADR.vuio[junctions.ranges]	Abschnitte bearbeiten
+K45::ADR.vuio[junctions.sequence]	Fortlaufend
+K45::ADR.vuio[junctions.distance]	Nach Entfernung
+K45::ADR.vuio[junctions.repair]	Reparatur nötig
+K45::ADR.vuio[junctions.broken]	Die Straßen haben sich geändert oder die Endpunkte liegen auf getrennten Straßenketten. Wählen Sie den betroffenen Abschnitt erneut aus.
+K45::ADR.vuio[junctions.overlap]	Abschnitte dürfen gemeinsame Knoten haben. Jedes Straßensegment kann nur einmal ausgewählt werden.
+K45::ADR.vuio[junctions.groups]	Wählen Sie Abschnitte aus mindestens zwei verschiedenen A&N-Straßengruppen aus.
+K45::ADR.vuio[junctions.highway]	Weisen Sie mindestens einer ausgewählten Gruppe eine registrierte Autobahn zu.
+K45::ADR.vuio[junctions.highwayOnly]	Die Suche erfasste über 1.024 Segmente. Nur Straßen mit Autobahnregeln werden automatisch berücksichtigt.
+K45::ADR.vuio[junctions.noHighwayPath]	Die Suche erfasste über 1.024 Segmente. Straßen mit Autobahnregeln allein verbinden diese Abschnitte nicht. Verkürzen Sie die Abschnitte oder gruppieren Sie angrenzende Straßen.
+K45::ADR.vuio[junctions.limit]	Auch die Suche nur auf Straßen mit Autobahnregeln erfasste über 1.024 Segmente. Verkürzen Sie die Abschnitte oder gruppieren Sie angrenzende Straßen.
+K45::ADR.vuio[junctions.empty]	Keine Straße ohne Gruppe verbindet diese Abschnitte.
+K45::ADR.vuio[junctions.unused]	Jeder Abschnitt muss an eine Verbindungsrampe anschließen.
+K45::ADR.vuio[junctions.owned]	Eine Rampe gehört bereits zu einer anderen Markierung. Bearbeiten Sie diese oder verkürzen Sie die Abschnitte.
+K45::ADR.vuio[junctions.pick]	Wählen Sie eine gruppierte Straße in der Nähe des Knotens. Beide Endpunkte müssen zur selben Gruppe gehören.
+K45::ADR.vuio[junctions.changed]	Die Vorschau hat sich geändert. Prüfen Sie die gelben Rampen und speichern Sie erneut.
+K45::ADR.vuio[junctions.number]	Ausfahrtnummer
+K45::ADR.vuio[junctions.mileage]	Streckenkilometer
+K45::ADR.vuio[junctions.info]	Details anzeigen
+K45::ADR.vuio[AdrEntityType.Junction]	Ausfahrt oder Autobahnknoten
+K45::ADR.vuio[AddressesInfoOptions.Tooltip.Junction]	Bearbeiten Sie die Markierung und prüfen Sie für jede Autobahn die Ausfahrtnummer und den Streckenkilometer.
+K45::ADR.vuio[junctions.showNames]	Knotennamen auch außerhalb des Werkzeugs anzeigen

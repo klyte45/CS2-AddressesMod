@@ -92,6 +92,9 @@ namespace BelzontAdr
         private List<AdrEntityBase> GetEntityOptions(Entity e)
         {
             var resultList = new List<AdrEntityBase>();
+            int junctionId = World.GetExistingSystemManaged<AdrJunctionSystem>()?.ForSelection(e) ?? 0;
+            if (junctionId > 0)
+                resultList.Add(new AdrEntityData { type = AdrEntityType.Junction, junctionId = junctionId });
             if (EntityManager.HasComponent<ADRHighwayMarkerData>(e)
                 && !EntityManager.HasComponent<ADRNameAggregateOwnedMarker>(e))
             {
@@ -817,6 +820,7 @@ namespace BelzontAdr
             /// <summary>True when <see cref="entityValue"/> is an ADR name-aggregate (not vanilla Aggregate).</summary>
             public bool isAdrAggregate;
             public string highwayDataId;
+            public int junctionId;
             public int routeDirection;
             public bool mileageOverrideActive;
             public int mileageOverrideMeters;
@@ -844,6 +848,7 @@ namespace BelzontAdr
             RoadMark,
             VehicleSource,
             HighwayAggregate,
+            Junction,
         }
 
         private class EntityOption

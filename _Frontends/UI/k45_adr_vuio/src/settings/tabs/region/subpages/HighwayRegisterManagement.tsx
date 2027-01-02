@@ -1,4 +1,5 @@
 import { HighwayData, HighwayRoutesService } from "adr";
+import { JunctionPanel } from "components/Junctions";
 import { FormLine, VanillaWidgets } from "@klyte45/vuio-commons";
 import { useEffect, useState } from "react";
 import { translate } from "../../../translate";
@@ -116,6 +117,7 @@ function HighwayRegisterForm({ selectedHw, setSelectedHw, onSave, onCancel, sele
                     </button>
                 </div>
             </FormLine>
+            {selectedHw.Id && <JunctionPanel route={selectedHw.Id} registry />}
             <div className={shared.formGap} />
             <div className={shared.bottomActions}>
                 <button type="button" className="positiveBtn" onClick={onSave}>{translate("highwayRegisterEditor.save")}</button>

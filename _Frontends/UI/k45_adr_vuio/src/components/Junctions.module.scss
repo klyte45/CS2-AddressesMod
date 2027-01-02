@@ -1,0 +1,66 @@
+.panel {
+    display: flex;
+    flex-direction: column;
+    color: #f2f7fa;
+    font-size: 14rem;
+    min-width: 278rem;
+    flex-shrink: 1;
+    padding: 6rem 8rem;
+
+    button {
+        background-color: rgba(122, 163, 189, 0.22);
+        color: #edf6ff;
+        padding: 6rem 9rem;
+        border-radius: 4rem;
+        font-size: 14rem;
+        &:hover { background-color: rgba(83, 177, 224, 0.5); }
+        &:disabled { opacity: 0.4; }
+    }
+
+    .toggle, .entry, .heading, .summary, .row, .field, .actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .toggle, .heading { font-size: 16rem; font-weight: bold; }
+    .heading { margin: 6rem 0; }
+    .summary { color: #c9dce8; margin-bottom: 6rem; }
+    .heading > span { color: #ffe393; font-size: 14rem; }
+    .details { display: flex; flex-direction: column; }
+    .route { border-top: 1rem solid rgba(172, 213, 240, 0.2); padding: 6rem 0; }
+    .list { max-height: 180rem; margin-top: 4rem; }
+    .approaches { max-height: 106rem; }
+    .row { padding: 3rem 0; color: #c9dce8; }
+    .entry, .create { width: 100%; margin-top: 3rem; }
+    .name { flex-grow: 1; margin: 0 8rem; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .shield { color: #ffdf8c; font-weight: bold; }
+    .actions { flex-wrap: wrap; justify-content: flex-start; }
+    .actions > button { margin: 6rem 4rem 0 0; }
+    .primary, .create { background-color: #126e89; }
+    .danger { color: #ffb1a4; }
+    .warning { color: #ffce81; margin: 4rem 0; }
+    .help { color: #c7e5f5; margin-bottom: 6rem; }
+    .field { margin-top: 6rem; }
+    .field > span { width: 70rem; }
+    .field > :last-child { flex: 1 1 0; min-width: 0; }
+}
+
+.layer {
+    position: fixed;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    pointer-events: none;
+}
+.label {
+    position: absolute;
+    pointer-events: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    &:hover { background: transparent; }
+}

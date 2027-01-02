@@ -117,9 +117,9 @@ namespace BelzontAdr
             WEFontManagementBridge.RegisterModFonts(typeof(AddressesCs2Mod).Assembly, fontsDirectory);
 
 
-            var objDirctory = Path.Combine(modDir, "objMeshes");
-
-            var meshes = Directory.GetFiles(objDirctory, "*.obj", SearchOption.AllDirectories);
+            var objDirectory = Path.Combine(modDir, "objMeshes");
+            if (!Directory.Exists(objDirectory)) return;
+            var meshes = Directory.GetFiles(objDirectory, "*.obj", SearchOption.AllDirectories);
             foreach (var meshFile in meshes)
             {
                 var meshName = Path.GetFileNameWithoutExtension(meshFile);

@@ -59,6 +59,20 @@ ADR uses its **own name-aggregate system** (vanilla aggregation is left intact f
 
 ---
 
+## Exits and interchanges
+
+Open **Road Grouping → Exits & interchanges → Mark exit or interchange**. Click the first and last nodes of each through-road range. Select at least two A&N road groups, including one registered highway. Grouped local roads are allowed. Leave the ramps ungrouped.
+
+Ranges can share a node. Select each approach from its own road and avoid repeating a through segment. If a highway forks one segment beyond the last selected node, the preview can include the fork automatically. An arrow shows the connection mileage. The last grouped segment stays green.
+
+If the search reaches more than 1,024 segments it retries using roads with highway rules. At a terminal fork this retry stops before an unselected surface intersection. To adjust the preview, **Ctrl + left-click** an ungrouped road to add one segment, or **Ctrl + right-click** a ramp to remove one segment. Plain right-click undoes an edit. Save to keep the changes.
+
+Check the green through roads and yellow connecting ramps. Enter a name and optional note, then save. The marking hides the ramp name labels and preserves the underlying roads. Hover over the junction name on the map to outline its active ramps. Click the name to see each highway's exit number and mileage in the Addresses & Names section. Each highway defaults to sequential numbering (1, 2, 3, …) in mileage order. To use distance-based numbers for a highway, choose **By distance** under **Exits & interchanges**.
+
+Junction names use the base game's district lettering at a smaller size. They fade at street level and at citywide zoom, and disappear in photo mode. To see them only while Road Grouping is open, turn off **Show junction names outside this tool** in the Road Grouping panel. This setting applies to all cities. Names stay hidden while you pick ranges.
+
+See the [junction design and test cases](../docs/junctions.md) for range selection, numbering and repairing a marking after road edits.
+
 ## Highway markers — manual and aggregate-owned
 
 ### Placeable road marker
@@ -86,7 +100,7 @@ All generated markers are **owned by the aggregate**, reconciled when membership
 ## Roadmap (planned)
 
 - **Highway shields** on world labels, richer label recipes — researched; product strategy still open.
-- **Exit numbers / full ramp signage** — not current scope (distinct from road-entrance reassurance signs).
+- **Full ramp signage** remains future work. Exit numbers appear in the selected junction's information panel.
 - **Rail auto-signaling** — out of scope for automated warning signs; rail mileage markers depend on rail registry work.
 - **CS1 parity & polish** — many legacy features remain before a **1.0** target (qualifier editor depth, configurability, etc.).
 - **Denser procedural markers** — tied partly to WE performance / staticization for large cities.

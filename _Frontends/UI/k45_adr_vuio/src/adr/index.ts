@@ -418,6 +418,7 @@ export type SelectedInfoOptions = {
     /** True when entityValue is an ADR name-aggregate (not vanilla Aggregate). */
     isAdrAggregate?: boolean;
     highwayDataId?: string;
+    junctionId?: number;
     routeDirection?: number;
     mileageOverrideActive?: boolean;
     /** Chain-start baseline in meters (component storage). UI converts to km/mi. */
@@ -447,6 +448,7 @@ export enum AdrEntityType {
     RoadMark,
     VehicleSource,
     HighwayAggregate,
+    Junction,
 }
 
 export type EntityOption = {

@@ -45,7 +45,12 @@ namespace BelzontAdr
         {
             roadNameLabelRefHalfHeightIndex = 0;
             displayDirectionBeforeNameLabel = false;
+            ShowJunctionNames = true;
         }
+
+        // Global preference controlled from the Road Grouping panel.
+        [SettingsUIHidden]
+        public bool ShowJunctionNames { get; set; } = true;
 
         [SettingsUISection(kGeneralTab, kToolControlsSection)]
         [SettingsUIKeyboardBinding(BindingKeyboard.A, kActionEnableRoadGrouping, ctrl: true, shift: true)]

@@ -6,6 +6,7 @@ import { FocusDisabled } from "cs2/input";
 import { ModuleRegistryExtend } from "cs2/modding";
 import { useCallback, useEffect, useState } from "react";
 import { HighwayAggregateSettings } from "components/HighwayAggregateSettings";
+import { JunctionNameToggle, JunctionPanel, JunctionPicker, useJunctionDraft } from "components/Junctions";
 import { SeedManagementOptionsComponent } from "components/SeedManagementOptions";
 import { translate } from "utility/translate";
 
@@ -68,6 +69,7 @@ export const RoadGroupingToolOptions: ModuleRegistryExtend = (Component: any) =>
 };
 
 const RoadGroupingToolPanel = () => {
+    const draft = useJunctionDraft();
     const VCR = VanillaComponentResolver.instance;
     const VW = VanillaWidgets.instance;
     const editorModule = VW.editorItemModule;
@@ -137,6 +139,8 @@ const RoadGroupingToolPanel = () => {
     const highwayOption = options.find((o) => o?.type?.value__ === AdrEntityType.HighwayAggregate);
     const isAdr = !!highwayOption || !!seedOption?.isAdrAggregate;
 
+    if (draft?.active) return <JunctionPicker draft={draft} />;
+
     return (
         <>
             <VCR.Section title={translate("roadGrouping.toolOptions.title")}>
@@ -144,6 +148,8 @@ const RoadGroupingToolPanel = () => {
                 {hasSelection && loadingOptions && <>...</>}
                 {hasSelection && !loadingOptions && (effectiveName || translate("roadGrouping.toolOptions.selected"))}
             </VCR.Section>
+            <JunctionNameToggle />
+            {!hasSelection && <JunctionPanel />}
             {hasSelection && !loadingOptions && (
                 <>
                     <VCR.InfoRow

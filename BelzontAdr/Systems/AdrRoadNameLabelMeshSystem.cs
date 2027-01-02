@@ -570,6 +570,8 @@ namespace BelzontAdr
                     m_NetCompositionData = GetComponentLookup<NetCompositionData>(true),
                     m_ConnectedEdges = GetBufferLookup<ConnectedEdge>(true),
                     m_AdrAggregated = GetComponentLookup<ADRNameAggregated>(true),
+                    m_Ramps = GetComponentLookup<ADRJunctionRamp>(true),
+                    m_TempEdges = GetComponentLookup<Temp>(true),
                     m_TempType = GetComponentTypeHandle<Temp>(true),
                     m_UseExtentsHalfHeight = useExtentsHalfHeight,
                     m_RefHalfHeight = refHalfHeight

@@ -520,3 +520,53 @@ K45::ADR.vuio[warningSign.setAllByNameApply]	Appliquer
 K45::ADR.vuio[warningSign.setAllByNameEmpty]	Aucun nom
 K45::ADR.vuio[MileageUnit.Kilometer]	kilomètre
 K45::ADR.vuio[MileageUnit.Mile]	mile
+K45::ADR.vuio[junctions.title]	Sorties et échangeurs
+K45::ADR.vuio[junctions.mark]	Marquer une sortie ou un échangeur
+K45::ADR.vuio[junctions.exit]	Sortie
+K45::ADR.vuio[junctions.interchange]	Échangeur
+K45::ADR.vuio[junctions.ramps]	segments de bretelle
+K45::ADR.vuio[junctions.previewTitle]	Aperçu des tronçons
+K45::ADR.vuio[junctions.rangeCount]	Tronçons
+K45::ADR.vuio[junctions.nodeCount]	Nœuds sélectionnés
+K45::ADR.vuio[junctions.apply]	Appliquer les modifications
+K45::ADR.vuio[junctions.discard]	Ignorer les modifications
+K45::ADR.vuio[junctions.start]	Cliquez sur le premier nœud d’une route faisant partie d’un groupe. Répétez l’opération pour chaque accès.
+K45::ADR.vuio[junctions.end]	Sélectionnez le dernier nœud du même groupe ou cliquez à nouveau sur le premier.
+K45::ADR.vuio[junctions.preview]	Les voies principales apparaissent en vert et les bretelles en jaune. Faites un clic droit pour annuler la dernière action.
+K45::ADR.vuio[junctions.manual]	Ctrl + clic gauche ajoute un segment. Ctrl + clic droit le retire.
+K45::ADR.vuio[junctions.pickRamp]	Cliquez entre deux nœuds sur un segment de route sans groupe.
+K45::ADR.vuio[junctions.finishRanges]	Terminez la sélection d’au moins deux tronçons avant de modifier les bretelles.
+K45::ADR.vuio[junctions.local]	Route locale
+K45::ADR.vuio[junctions.brokenRange]	Tronçon manquant
+K45::ADR.vuio[junctions.removeRange]	Retirer le tronçon
+K45::ADR.vuio[junctions.name]	Nom
+K45::ADR.vuio[junctions.note]	Note
+K45::ADR.vuio[junctions.length]	Le nom est limité à 100 caractères et la note à 300.
+K45::ADR.vuio[junctions.failed]	Échec de l’enregistrement. Rouvrez la fiche de la sortie ou de l’échangeur et réessayez.
+K45::ADR.vuio[junctions.confirm]	Retirer ce repère de toutes les autoroutes et réafficher les noms des routes ? Les routes resteront en place.
+K45::ADR.vuio[junctions.remove]	Retirer
+K45::ADR.vuio[junctions.cancel]	Annuler
+K45::ADR.vuio[junctions.save]	Enregistrer
+K45::ADR.vuio[junctions.undo]	Annuler la dernière action
+K45::ADR.vuio[junctions.ranges]	Modifier les tronçons
+K45::ADR.vuio[junctions.sequence]	En séquence
+K45::ADR.vuio[junctions.distance]	Par distance
+K45::ADR.vuio[junctions.repair]	À réparer
+K45::ADR.vuio[junctions.broken]	Les routes ont changé ou les extrémités se trouvent sur des chaînes de segments différentes. Sélectionnez à nouveau le tronçon concerné.
+K45::ADR.vuio[junctions.overlap]	Les tronçons peuvent partager des nœuds, mais chaque segment de route ne peut être sélectionné qu’une fois.
+K45::ADR.vuio[junctions.groups]	Sélectionnez des tronçons dans au moins deux groupes de routes A&N distincts.
+K45::ADR.vuio[junctions.highway]	Attribuez une autoroute enregistrée à au moins un des groupes sélectionnés.
+K45::ADR.vuio[junctions.highwayOnly]	La recherche a dépassé 1 024 segments. Seules les routes soumises aux règles d’autoroute sont incluses automatiquement.
+K45::ADR.vuio[junctions.noHighwayPath]	La recherche a dépassé 1 024 segments. Aucun trajet ne relie ces tronçons en empruntant uniquement des routes soumises aux règles d’autoroute. Raccourcissez les tronçons ou regroupez les rues voisines.
+K45::ADR.vuio[junctions.limit]	Même limitée aux routes soumises aux règles d’autoroute, la recherche a dépassé 1 024 segments. Raccourcissez les tronçons ou regroupez les routes voisines.
+K45::ADR.vuio[junctions.empty]	Aucune route sans groupe ne relie ces tronçons.
+K45::ADR.vuio[junctions.unused]	Chaque tronçon doit être relié à une bretelle.
+K45::ADR.vuio[junctions.owned]	Une bretelle appartient déjà à une autre sortie ou à un autre échangeur. Modifiez le repère correspondant ou raccourcissez les tronçons.
+K45::ADR.vuio[junctions.pick]	Sélectionnez une route faisant partie d’un groupe près du nœud. Les deux extrémités doivent appartenir au même groupe.
+K45::ADR.vuio[junctions.changed]	L’aperçu a changé. Vérifiez les bretelles en jaune et enregistrez à nouveau.
+K45::ADR.vuio[junctions.number]	Numéro de sortie
+K45::ADR.vuio[junctions.mileage]	Point kilométrique
+K45::ADR.vuio[junctions.info]	Voir les détails
+K45::ADR.vuio[AdrEntityType.Junction]	Sortie ou échangeur
+K45::ADR.vuio[AddressesInfoOptions.Tooltip.Junction]	Modifiez la sortie ou l’échangeur et consultez le numéro de sortie et le point kilométrique de chaque autoroute.
+K45::ADR.vuio[junctions.showNames]	Afficher les noms des sorties et échangeurs hors de cet outil
