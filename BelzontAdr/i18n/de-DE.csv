@@ -569,3 +569,4 @@ K45::ADR.vuio[junctions.mileage]	Streckenkilometer
 K45::ADR.vuio[junctions.info]	Details anzeigen
 K45::ADR.vuio[AdrEntityType.Junction]	Ausfahrt oder Autobahnknoten
 K45::ADR.vuio[AddressesInfoOptions.Tooltip.Junction]	Bearbeiten Sie die Markierung und prüfen Sie für jede Autobahn die Ausfahrtnummer und den Streckenkilometer.
+K45::ADR.vuio[junctions.showNames]	Knotennamen auch außerhalb des Werkzeugs anzeigen

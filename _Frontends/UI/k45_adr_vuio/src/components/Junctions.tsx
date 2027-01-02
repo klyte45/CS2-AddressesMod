@@ -1,5 +1,6 @@
 import { VanillaComponentResolver, VanillaWidgets } from "@klyte45/vuio-commons";
 import { selectedInfo } from "cs2/bindings";
+import { FocusDisabled } from "cs2/input";
 import { Scrollable } from "cs2/ui";
 import { useEffect, useMemo, useState } from "react";
 import { AdrSettingsPanelId } from "settings/AdrSettingsPanelId";
@@ -26,7 +27,7 @@ type Junction = {
 };
 type Catalog = { items: Junction[]; distanceRoutes: string[]; miles: boolean };
 type Draft = { active: boolean; pending: boolean; highwayOnly: boolean; message: string; item: Junction };
-type Label = { id: number; x: number; y: number };
+type Label = { id: number; line: number; x: number; y: number; width: number; height: number };
 
 const prefix = "k45::adr.junctions.";
 const t = (key: string) => translate("junctions." + key);
@@ -53,6 +54,15 @@ function useBinding<T>(key: string) {
 }
 
 export const useJunctionDraft = () => useBinding<Draft>("Draft");
+
+export function JunctionNameToggle() {
+    const show = useBinding<boolean>("ShowNames");
+    const VR = VanillaComponentResolver.instance;
+    const VW = VanillaWidgets.instance;
+    if (show === undefined) return null;
+    return <VR.InfoRow disableFocus left={<>{t("showNames")}</>}
+        right={<VW.Checkbox checked={show} onChange={value => void call("showNames", value)} />} />;
+}
 
 function highways(item: Junction) {
     const routes = new Map<string, Approach>();
@@ -145,14 +155,17 @@ function Details({ item, draft, close, registry, info }: {
             )}
             {draft?.highwayOnly && item.ramps > 0 && <div className={styles.warning}>{t("highwayOnly")}</div>}
             {message && <div className={styles.warning}>{t(message)}</div>}
-            <div className={styles.field}>
-                <span>{t("name")}</span>
-                <VW.StringInputField className={VW.editorItemModule.input} value={name} onChange={setName} />
-            </div>
-            <div className={styles.field}>
-                <span>{t("note")}</span>
-                <VW.StringInputField className={VW.editorItemModule.input} value={note} onChange={setNote} />
-            </div>
+            {/* The host's pass-through focus controller accepts only one child. */}
+            <FocusDisabled>
+                <div className={styles.field}>
+                    <span>{t("name")}</span>
+                    <VW.StringInputField className={VW.editorItemModule.input} value={name} onChange={setName} />
+                </div>
+                <div className={styles.field}>
+                    <span>{t("note")}</span>
+                    <VW.StringInputField className={VW.editorItemModule.input} value={note} onChange={setNote} />
+                </div>
+            </FocusDisabled>
             {(tooLong || failed) && <div className={styles.warning}>{t(tooLong ? "length" : "failed")}</div>}
             {confirm ? (
                 <>
@@ -250,11 +263,13 @@ export function JunctionMap() {
         {labels.map(p => {
             const item = index.get(p.id);
             if (!item) return null;
-            return <button key={item.id} type="button" className={styles.label}
-                style={{ left: (p.x * 100) + "%", top: (p.y * 100) + "%" }}
+            return <button key={item.id + "-" + p.line} type="button" className={styles.label}
+                aria-label={item.name}
+                style={{ left: (p.x * 100) + "%", top: (p.y * 100) + "%",
+                    width: (p.width * 100) + "%", height: (p.height * 100) + "%" }}
                 onMouseEnter={() => call("hover", item.id, true)}
                 onMouseLeave={() => call("hover", item.id, false)}
-                onClick={() => inspect(item)}>{item.name}</button>;
+                onClick={() => inspect(item)} />;
         })}
     </div>;
 }

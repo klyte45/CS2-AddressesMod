@@ -569,3 +569,4 @@ K45::ADR.vuio[junctions.mileage]	Point kilométrique
 K45::ADR.vuio[junctions.info]	Voir les détails
 K45::ADR.vuio[AdrEntityType.Junction]	Sortie ou échangeur
 K45::ADR.vuio[AddressesInfoOptions.Tooltip.Junction]	Modifiez la sortie ou l’échangeur et consultez le numéro de sortie et le point kilométrique de chaque autoroute.
+K45::ADR.vuio[junctions.showNames]	Afficher les noms des sorties et échangeurs hors de cet outil

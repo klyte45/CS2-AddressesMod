@@ -569,3 +569,4 @@ K45::ADR.vuio[junctions.mileage]	Progressiva chilometrica
 K45::ADR.vuio[junctions.info]	Mostra dettagli
 K45::ADR.vuio[AdrEntityType.Junction]	Uscita o svincolo
 K45::ADR.vuio[AddressesInfoOptions.Tooltip.Junction]	Modifica l’uscita o lo svincolo e consulta il numero di uscita e la progressiva chilometrica di ogni autostrada.
+K45::ADR.vuio[junctions.showNames]	Mostra i nomi di uscite e svincoli fuori dallo strumento

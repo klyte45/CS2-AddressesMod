@@ -58,22 +58,9 @@
 }
 .label {
     position: absolute;
-    transform: translate(-50%, -50%);
-    display: flex;
-    align-items: center;
-    flex-direction: column;
     pointer-events: auto;
-    background-color: transparent;
-    color: #fff;
-    font-size: 22rem;
-    font-weight: bold;
-    padding: 4rem 10rem;
-    border-radius: 6rem;
-    text-align: center;
-    text-shadow: 0 1rem 3rem #000, 0 0 6rem #000;
-    max-width: 320rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    &:hover { background-color: transparent; color: #fff; }
+    padding: 0;
+    border: 0;
+    background: transparent;
+    &:hover { background: transparent; }
 }

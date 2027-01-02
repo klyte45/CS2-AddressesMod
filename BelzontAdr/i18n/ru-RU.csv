@@ -569,3 +569,4 @@ K45::ADR.vuio[junctions.mileage]	Километраж
 K45::ADR.vuio[junctions.info]	Показать сведения
 K45::ADR.vuio[AdrEntityType.Junction]	Съезд или развязка
 K45::ADR.vuio[AddressesInfoOptions.Tooltip.Junction]	Измените съезд или развязку и посмотрите номер съезда и километраж для каждой автомагистрали.
+K45::ADR.vuio[junctions.showNames]	Показывать названия съездов и развязок вне инструмента

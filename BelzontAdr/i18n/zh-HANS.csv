@@ -569,3 +569,4 @@ K45::ADR.vuio[junctions.mileage]	里程
 K45::ADR.vuio[junctions.info]	查看详情
 K45::ADR.vuio[AdrEntityType.Junction]	出口或互通
 K45::ADR.vuio[AddressesInfoOptions.Tooltip.Junction]	编辑出口或互通，查看各条公路上的出口编号和里程。
+K45::ADR.vuio[junctions.showNames]	关闭工具后仍显示出口与互通名称

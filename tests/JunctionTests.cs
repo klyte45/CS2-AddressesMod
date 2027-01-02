@@ -288,6 +288,16 @@ public static class JunctionTests
             "No stale numbers after last removal");
     }
 
+    private static void TestLabelZoom()
+    {
+        Check(JunctionLabelStyle.Size < 1f && JunctionLabelStyle.ScaleLimit < 2100f, "Smaller than districts");
+        Check(JunctionLabelStyle.Opacity(0f) == 0f && JunctionLabelStyle.Opacity(70f) == 0f, "Street view");
+        Check(JunctionLabelStyle.Opacity(105f) == .5f, "Near fade midpoint");
+        Check(JunctionLabelStyle.Opacity(140f) == 1f && JunctionLabelStyle.Opacity(4200f) == 1f, "Readable range");
+        Check(JunctionLabelStyle.Opacity(4375f) == .5f, "Far fade midpoint");
+        Check(JunctionLabelStyle.Opacity(4550f) == 0f && JunctionLabelStyle.Opacity(6000f) == 0f, "Overview");
+    }
+
     public static int Run()
     {
         passed = 0;
@@ -298,6 +308,7 @@ public static class JunctionTests
         TestSharedNodes();
         TestRampOverrides();
         TestNumbers();
+        TestLabelZoom();
         return passed;
     }
 }

@@ -569,3 +569,4 @@ K45::ADR.vuio[junctions.mileage]	Mileage	Quilometragem
 K45::ADR.vuio[junctions.info]	Show details	Ver detalhes
 K45::ADR.vuio[AdrEntityType.Junction]	Exit or interchange	Saída ou entroncamento
 K45::ADR.vuio[AddressesInfoOptions.Tooltip.Junction]	Edit the junction and see the exit number and mileage for each highway.	Edite o acesso e veja o número da saída e a quilometragem de cada rodovia.
+K45::ADR.vuio[junctions.showNames]	Show junction names outside this tool	Mostrar nomes dos acessos fora desta ferramenta

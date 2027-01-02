@@ -61,8 +61,8 @@ namespace BelzontAdr
 
     public struct JunctionLabel
     {
-        public int id;
-        public float x, y;
+        public int id, line;
+        public float x, y, width, height;
     }
 
     public partial class AdrJunctionSystem : SystemBase, IBelzontBindable, IDefaultSerializable
@@ -73,6 +73,7 @@ namespace BelzontAdr
             public bool NeedsRepair;
             public string Name = "", Note = "";
             public float3 Anchor;
+            public float Footprint;
             public readonly List<JunctionRange> Ranges = new();
             // The confirmed automatic paths and the player's per-edge choices
             // survive independently. Only the resulting active set owns tags.
@@ -151,6 +152,7 @@ namespace BelzontAdr
         private GameBinding<JunctionCatalog> catalog;
         private GameBinding<JunctionDraft> editing;
         private GameBinding<JunctionLabel[]> labels;
+        private GameBinding<bool> showNames;
 
         internal bool Picking => draft != null;
         internal void Invalidate()
@@ -205,12 +207,14 @@ namespace BelzontAdr
             taggedRamps = GetEntityQuery(ComponentType.ReadOnly<ADRJunctionRamp>(), ComponentType.Exclude<Temp>());
             temporaryRoads = GetEntityQuery(ComponentType.ReadOnly<Temp>(), ComponentType.ReadOnly<AggregateElement>(),
                 ComponentType.Exclude<Deleted>());
+            InitializeLabels();
             GameManager.instance.userInterface.view.Listener.BindingsReleased += ReleaseBindings;
         }
 
         protected override void OnDestroy()
         {
             GameManager.instance.userInterface.view.Listener.BindingsReleased -= ReleaseBindings;
+            DisposeLabels();
             base.OnDestroy();
         }
 
@@ -222,6 +226,7 @@ namespace BelzontAdr
             catalog = null;
             editing = null;
             labels = null;
+            showNames = null;
         }
 
         public void SetupCaller(Action<string, object[]> caller)
@@ -238,6 +243,7 @@ namespace BelzontAdr
             bind(Prefix + "begin", Begin);
             bind(Prefix + "selectionTarget", SelectionTarget);
             bind(Prefix + "hover", Hover);
+            bind(Prefix + "showNames", SetShowNames);
             bind(Prefix + "cancel", Cancel);
             bind(Prefix + "undo", Undo);
             bind(Prefix + "removeRange", RemoveRange);
@@ -254,6 +260,7 @@ namespace BelzontAdr
             catalog = new(new(), Prefix + "Catalog", emit, bind);
             editing = new(new(), Prefix + "Draft", emit, bind);
             labels = new(Array.Empty<JunctionLabel>(), Prefix + "Labels", emit, bind);
+            showNames = new(AdrModData.Instance.ShowJunctionNames, Prefix + "ShowNames", emit, bind);
             dirty = true;
             PublishDraft();
         }
@@ -587,7 +594,7 @@ namespace BelzontAdr
                 resetUi = false;
                 PublishDraft();
             }
-            if (labels != null) ProjectLabels();
+            UpdateLabels();
         }
 
         private bool LiveNode(Entity node) => EntityManager.HasComponent<Node>(node)
@@ -666,9 +673,11 @@ namespace BelzontAdr
                 r.Active = r.NeedsRepair ? new() : checkedRamps.Ramps;
                 if (r.NeedsRepair) continue;
                 r.Anchor = checkedRamps.Anchor;
+                r.Footprint = checkedRamps.Footprint;
                 foreach (var edge in r.Active) desired[edge] = r.Id;
             }
             SyncRampTags(desired);
+            labelsDirty = true;
             if (requestedId != 0 && !HasRequestedTarget())
             {
                 requestedId = 0;
@@ -713,22 +722,12 @@ namespace BelzontAdr
             if (changed) World.GetOrCreateSystemManaged<AdrRoadNameLabelMeshSystem>().ForceRegenerateLabels();
         }
 
-        private void ProjectLabels()
+        private void SetShowNames(bool show)
         {
-            if (records.Count == 0 && labels.Value.Length == 0) return;
-            var camera = cameras.activeViewer?.camera ?? Camera.main;
-            visible.Clear();
-            if (camera != null && !Picking && (tools.activeTool is DefaultToolSystem || tool.IsSelected))
-            {
-                foreach (var record in records)
-                {
-                    Vector3 p = camera.WorldToViewportPoint((Vector3)record.Anchor);
-                    if (p.z <= 0 || p.z >= 6000 || p.x <= 0 || p.x >= 1 || p.y <= 0 || p.y >= 1) continue;
-                    visible.Add(new JunctionLabel { id = record.Id, x = p.x, y = 1f - p.y });
-                }
-            }
-            if (hoveredId != 0 && !visible.Any(label => label.id == hoveredId)) hoveredId = 0;
-            if (!visible.SequenceEqual(labels.Value)) labels.Value = visible.ToArray();
+            var settings = AdrModData.Instance;
+            if (settings.ShowJunctionNames == show) return;
+            settings.ShowJunctionNames = show;
+            settings.ApplyAndSave();
         }
 
         private const uint Version = 1;
@@ -817,6 +816,7 @@ namespace BelzontAdr
             nextId = 1;
             hoveredId = 0;
             ownedHighlights.Clear();
+            ClearLabelMesh();
             visible.Clear();
             records.Clear();
             watchedNodes.Clear();

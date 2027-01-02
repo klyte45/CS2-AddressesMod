@@ -569,3 +569,4 @@ K45::ADR.vuio[junctions.mileage]	Kilometraż
 K45::ADR.vuio[junctions.info]	Pokaż szczegóły
 K45::ADR.vuio[AdrEntityType.Junction]	Zjazd lub węzeł
 K45::ADR.vuio[AddressesInfoOptions.Tooltip.Junction]	Edytuj zjazd lub węzeł i sprawdź numer zjazdu oraz kilometraż dla każdej autostrady.
+K45::ADR.vuio[junctions.showNames]	Pokazuj nazwy zjazdów i węzłów poza narzędziem

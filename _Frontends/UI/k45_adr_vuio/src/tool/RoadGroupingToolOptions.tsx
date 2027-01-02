@@ -6,7 +6,7 @@ import { FocusDisabled } from "cs2/input";
 import { ModuleRegistryExtend } from "cs2/modding";
 import { useCallback, useEffect, useState } from "react";
 import { HighwayAggregateSettings } from "components/HighwayAggregateSettings";
-import { JunctionPanel, JunctionPicker, useJunctionDraft } from "components/Junctions";
+import { JunctionNameToggle, JunctionPanel, JunctionPicker, useJunctionDraft } from "components/Junctions";
 import { SeedManagementOptionsComponent } from "components/SeedManagementOptions";
 import { translate } from "utility/translate";
 
@@ -148,6 +148,7 @@ const RoadGroupingToolPanel = () => {
                 {hasSelection && loadingOptions && <>...</>}
                 {hasSelection && !loadingOptions && (effectiveName || translate("roadGrouping.toolOptions.selected"))}
             </VCR.Section>
+            <JunctionNameToggle />
             {!hasSelection && <JunctionPanel />}
             {hasSelection && !loadingOptions && (
                 <>

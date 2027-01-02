@@ -569,3 +569,4 @@ K45::ADR.vuio[junctions.mileage]	기점 거리
 K45::ADR.vuio[junctions.info]	상세 정보 보기
 K45::ADR.vuio[AdrEntityType.Junction]	출구 또는 분기점
 K45::ADR.vuio[AddressesInfoOptions.Tooltip.Junction]	출구 또는 분기점을 편집하고 고속도로별 출구 번호와 기점 거리를 확인합니다.
+K45::ADR.vuio[junctions.showNames]	도구를 닫아도 출구 및 분기점 이름 표시

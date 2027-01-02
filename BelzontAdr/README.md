@@ -69,6 +69,8 @@ If the search reaches more than 1,024 segments it retries using roads with highw
 
 Check the green through roads and yellow connecting ramps. Enter a name and optional note, then save. The marking hides the ramp name labels and preserves the underlying roads. Hover over the junction name on the map to outline its active ramps. Click the name to see each highway's exit number and mileage in the Addresses & Names section. Each highway defaults to sequential numbering (1, 2, 3, …) in mileage order. To use distance-based numbers for a highway, choose **By distance** under **Exits & interchanges**.
 
+Junction names use the base game's district lettering at a smaller size. They fade at street level and at citywide zoom, and disappear in photo mode. To see them only while Road Grouping is open, turn off **Show junction names outside this tool** in the Road Grouping panel. This setting applies to all cities. Names stay hidden while you pick ranges.
+
 See the [junction design and test cases](../docs/junctions.md) for range selection, numbering and repairing a marking after road edits.
 
 ## Highway markers — manual and aggregate-owned

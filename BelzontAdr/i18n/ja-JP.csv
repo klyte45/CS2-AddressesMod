@@ -569,3 +569,4 @@ K45::ADR.vuio[junctions.mileage]	起点からの距離
 K45::ADR.vuio[junctions.info]	詳細を表示
 K45::ADR.vuio[AdrEntityType.Junction]	出口またはジャンクション
 K45::ADR.vuio[AddressesInfoOptions.Tooltip.Junction]	出口またはジャンクションを編集し、高速道路ごとの出口番号と起点からの距離を確認できます。
+K45::ADR.vuio[junctions.showNames]	ツールを閉じた後も出口・ジャンクション名を表示

@@ -44,6 +44,7 @@ namespace BelzontAdr
         public readonly HashSet<Entity> Ramps = new();
         public bool HighwayOnly;
         public float3 Anchor;
+        public float Footprint;
         public string Error = "";
     }
 
@@ -296,6 +297,18 @@ namespace BelzontAdr
                 contacts.Add(edge.m_Start);
                 contacts.Add(edge.m_End);
             }
+            // Use the footprint of the confirmed ramps, independent of how far
+            // the player extended the approach selections.
+            float2 min = float.MaxValue, max = float.MinValue;
+            foreach (var node in contacts)
+            {
+                if (!em.TryGetComponent(node, out Node data)) continue;
+                float2 point = data.m_Position.xz;
+                min = math.min(min, point);
+                max = math.max(max, point);
+            }
+            float2 extent = math.max(max - min, 0f);
+            result.Footprint = extent.x * extent.y;
             contacts.RemoveWhere(n => !groups.ContainsKey(n.Index));
             foreach (var span in spans)
             {

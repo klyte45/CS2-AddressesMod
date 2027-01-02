@@ -569,3 +569,4 @@ K45::ADR.vuio[junctions.mileage]	里程
 K45::ADR.vuio[junctions.info]	顯示詳細資料
 K45::ADR.vuio[AdrEntityType.Junction]	出口或交流道
 K45::ADR.vuio[AddressesInfoOptions.Tooltip.Junction]	編輯出口或交流道，並查看各條高速公路的出口編號與里程。
+K45::ADR.vuio[junctions.showNames]	關閉工具後仍顯示出口與交流道名稱

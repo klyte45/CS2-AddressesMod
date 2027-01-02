@@ -11,12 +11,17 @@ const React = load("react");
 const ts = load("typescript");
 const { renderToStaticMarkup } = load("react-dom/server");
 const src = fs.readFileSync(path.join(ui, "src/components/Junctions.tsx"), "utf8");
-const translations = new Map(
-    fs
-        .readFileSync(path.join(root, "BelzontAdr/i18n/i18n.csv"), "utf8")
-        .split(/\r?\n/)
-        .map((line) => line.split("\t")),
-);
+const locales = path.join(root, "BelzontAdr/i18n");
+const readTable = (file) => fs.readFileSync(path.join(locales, file), "utf8")
+    .split(/\r?\n/).map((line) => line.split("\t"));
+const translations = new Map(readTable("i18n.csv"));
+for (const file of fs.readdirSync(locales).filter((name) => name.endsWith(".csv"))) {
+    const [header, ...rows] = readTable(file);
+    const toggleRows = rows.filter(([key]) => key === "K45::ADR.vuio[junctions.showNames]");
+    assert.equal(toggleRows.length, 1, file);
+    assert.equal(toggleRows[0].length, header.length, file);
+    for (let i = 1; i < header.length; i++) assert.ok(toggleRows[0][i].trim(), header[i]);
+}
 const component = {};
 const mocks = {
     "@klyte45/vuio-commons": {
@@ -26,11 +31,13 @@ const mocks = {
         VanillaWidgets: {
             instance: {
                 editorItemModule: {},
+                Checkbox: ({ checked }) => React.createElement("input", { type: "checkbox", defaultChecked: checked }),
                 StringInputField: ({ value }) => React.createElement("input", { defaultValue: value }),
             },
         },
     },
     "cs2/bindings": { selectedInfo: {} },
+    "cs2/input": { FocusDisabled: React.Fragment },
     "cs2/ui": { Scrollable: "section" },
     "settings/AdrSettingsPanelId": {},
     "utility/translate": {
@@ -76,8 +83,17 @@ function render(name, props, ...states) {
     initial = states;
     return renderToStaticMarkup(React.createElement(component[name], props));
 }
-const map = render("JunctionMap", {}, catalog, [{ id: 42, x: 0.4, y: 0.6 }], { active: false });
-assert.equal(map.replace(/<[^>]+>/g, ""), "Valley Junction");
+const target = { id: 42, line: 0, x: 0.4, y: 0.6, width: 0.08, height: 0.03 };
+const map = render("JunctionMap", {}, catalog, [target], { active: false });
+assert.match(map, /aria-label="Valley Junction"/);
+assert.match(map, /left:40%;top:60%;width:8%;height:3%/);
+assert.equal(map.replace(/<[^>]+>/g, ""), "", "Only the native mesh should draw the name");
+assert.equal(render("JunctionMap", {}, catalog, [], { active: false }), "");
+assert.equal((render("JunctionMap", {}, catalog, [target, {...target, line: 1}], {}).match(/<button/g) || []).length, 2);
+const toggle = render("JunctionNameToggle", {}, true);
+assert.match(toggle, /Show junction names outside this tool/);
+assert.match(toggle, /checked=""/);
+assert.doesNotMatch(render("JunctionNameToggle", {}, false), /checked=""/);
 const panel = render("JunctionPanel", { route: "B" }, catalog, true);
 assert.match(panel, /class="active">By distance/);
 const defaultPanel = render("JunctionPanel", { route: "A" }, catalog, true);
@@ -140,7 +156,7 @@ for (const error of ["noHighwayPath", "limit"]) {
 const picker = render("JunctionPicker", { draft: { active: true, item: { ...item, error: "owned" } } });
 assert.match(picker, /A ramp already belongs/);
 assert.match(picker, /disabled=""/);
-assert.equal(render("JunctionMap", {}, catalog, [{ id: 42, x: 0.4, y: 0.6 }], { active: true }), "");
+assert.equal(render("JunctionMap", {}, catalog, [target], { active: true }), "");
 
 // Exercise the map click, including the conversion to vanilla entity casing.
 async function checkSelection() {
@@ -160,7 +176,7 @@ async function checkSelection() {
             return { Index: 30, Version: 4 };
         },
     };
-    initial = [catalog, [{ id: 42, x: 0.4, y: 0.6 }], { active: false }];
+    initial = [catalog, [target], { active: false }];
     mocks.react.useState = () => [initial.shift(), () => {}];
     mocks.react.useEffect = () => {};
     mocks.react.useMemo = (factory) => factory();
@@ -171,6 +187,12 @@ async function checkSelection() {
     assert.equal(selection, undefined);
     await element.props.children[0].props.onClick();
     assert.deepEqual(selection, { index: 30, version: 4 });
+    const changes = [];
+    global.engine.call = (...args) => changes.push(args);
+    initial = [true, false];
+    component.JunctionNameToggle().props.right.props.onChange(false);
+    component.JunctionNameToggle().props.right.props.onChange(true);
+    assert.deepEqual(changes, [["k45::adr.junctions.showNames", false], ["k45::adr.junctions.showNames", true]]);
     console.log("Junction UI checks passed.");
 }
 checkSelection().catch((error) => {
